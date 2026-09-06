@@ -150,13 +150,14 @@ def fetal_plane_records(root: Path) -> list[dict]:
                     "prenatal_visual_confirmed": True,
                     "confirmation_method": "FETAL_PLANES_DB expert-labelled maternal-fetal screening ultrasound",
                     "clinical_gold_reviewed": False,
-                    "question_generation": "deterministic plane-label template, not native VQA",
+                    "question_generation": "closed-choice template constrained to the FETAL_PLANES_DB label vocabulary; still label-derived, not native VQA",
                 }
                 rows.append(
                     _record(
                         "fetal_planes",
                         row["Image_name"] + ":plane",
-                        "Which anatomical plane or region is shown in this prenatal ultrasound image?",
+                        "Which anatomical plane or region is shown in this prenatal ultrasound image? "
+                        "Answer with exactly one of: Fetal brain, Fetal thorax, Fetal femur, Fetal abdomen, Maternal cervix, Other.",
                         row["Plane"],
                         image,
                         root,
@@ -174,7 +175,8 @@ def fetal_plane_records(root: Path) -> list[dict]:
                         _record(
                             "fetal_planes",
                             row["Image_name"] + ":brain",
-                            "Which fetal brain ultrasound plane is shown?",
+                            "Which fetal brain ultrasound plane is shown? "
+                            "Answer with exactly one of: Trans-thalamic, Trans-cerebellum, Trans-ventricular, Other.",
                             brain,
                             image,
                             root,
