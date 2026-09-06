@@ -1,0 +1,44 @@
+server:
+  address: ${PUMA_BACKEND_HOST:127.0.0.1}
+  port: ${PUMA_BACKEND_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    max-part-count: 5
+    max-http-form-post-size: 11MB
+    max-swallow-size: 11MB
+spring:
+  application:
+    name: puma-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  datasource:
+    url: ${PUMA_DB_URL:jdbc:h2:file:./storage/puma;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${PUMA_DB_USERNAME:sa}
+    password: ${PUMA_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  h2:
+    console:
+      enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+puma:
+  pipeline-url: ${PUMA_PIPELINE_URL:http://127.0.0.1:8000}
+  pipeline-timeout-seconds: ${PUMA_PIPELINE_TIMEOUT_SECONDS:600}

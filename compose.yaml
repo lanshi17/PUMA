@@ -1,0 +1,45 @@
+services:
+  pipeline:
+    build: ./pipeline
+    environment:
+      PUMA_API_BASE_URL: ${PUMA_API_BASE_URL:-}
+      PUMA_API_KEY: ${PUMA_API_KEY:-}
+      PUMA_MODEL: ${PUMA_MODEL:-}
+      PUMA_DATA_DIR: /data
+      PUMA_API_TIMEOUT_SECONDS: ${PUMA_API_TIMEOUT_SECONDS:-90}
+      PUMA_API_RETRIES: ${PUMA_API_RETRIES:-1}
+      PUMA_MAX_OUTPUT_TOKENS: ${PUMA_MAX_OUTPUT_TOKENS:-1200}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      PUMA_BACKEND_HOST: 0.0.0.0
+      PUMA_PIPELINE_URL: http://pipeline:8000
+      PUMA_DB_URL: jdbc:h2:file:/app/storage/puma
+    volumes:
+      - business-data:/app/storage
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      pipeline:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  business-data:
