@@ -49,10 +49,12 @@ class Provider:
         }
         headers = {"Authorization": "Bearer " + self.settings.api_key.get_secret_value()}
         url = self.settings.api_base_url.rstrip("/") + "/chat/completions"
-        async with (
-            self.semaphore,
-            httpx.AsyncClient(timeout=self.settings.api_timeout_seconds, transport=self.transport) as client,
-        ):
+        try:
+            client = httpx.AsyncClient(timeout=self.settings.api_timeout_seconds, transport=self.transport)
+        except ImportError as exc:
+            # Typically a SOCKS proxy in *_PROXY without the optional socksio package.
+            raise ProviderError("HTTP 客户端初始化失败，请检查服务端的代理环境变量", 502) from exc
+        async with self.semaphore, client:
             for attempt in range(self.settings.api_retries + 1):
                 if on_attempt is not None:
                     on_attempt()

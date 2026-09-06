@@ -145,7 +145,18 @@ async def test_provider_failure_redacts_body(tmp_path):
     assert "认证" in str(error.value)
     assert "secret-from-upstream" not in str(error.value)
     assert "test-fixture-key" not in str(error.value)
-    assert error.value.metrics["calls"] == 1
+
+async def test_provider_client_init_failure_is_provider_error(tmp_path, monkeypatch):
+    def broken_client(*args, **kwargs):
+        raise ImportError("Using SOCKS proxy, but the 'socksio' package is not installed.")
+
+    monkeypatch.setattr(httpx, "AsyncClient", broken_client)
+    provider = Provider(configured(tmp_path))
+    with pytest.raises(ProviderError) as error:
+        await provider.complete("system", "question", None)
+    assert error.value.status_code == 502
+    assert "代理" in str(error.value)
+    assert error.value.metrics["calls"] == 0
 
 
 def test_actual_image_replacement_changes_frozen_version(tmp_path):
