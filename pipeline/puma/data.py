@@ -191,26 +191,46 @@ class DataStore:
             for score, _, r, text in scored[:limit]
         ]
 
+    BRAIN_PLANE_MARK = "Which fetal brain ultrasound plane"
+
     def evaluation_records(self, split: str, limit: int):
-        eligible = [
-            r
-            for r in self.records
-            if r.get("split") == split
-            and r.get("domain") == "prenatal_visual"
-            and r.get("image_path")
-            and r.get("answer")
-            and r.get("annotation_type") in {"native_vqa", "label_derived"}
-        ]
-        # Round-robin independent groups prevents the first article/patient dominating small runs.
-        groups = {}
-        for record in sorted(eligible, key=lambda r: hashlib.sha256(r["id"].encode()).hexdigest()):
-            groups.setdefault(record["group_id"], []).append(record)
+        eligible = []
+        for record in self.records:
+            if record.get("split") != split or record.get("domain") != "prenatal_visual":
+                continue
+            if not record.get("image_path") or not record.get("answer"):
+                continue
+            if record.get("annotation_type") not in {"native_vqa", "label_derived"}:
+                continue
+            # Brain-plane triplets need to separate thalamus/cerebellum/ventricles on
+            # the same axial head images; the pilot showed near-zero discriminative
+            # signal, so they are excluded from the main comparison and analyzed
+            # separately from the persisted per-record predictions.
+            if self.BRAIN_PLANE_MARK in record["question"]:
+                continue
+            eligible.append(record)
+
+        # Stratify by source so small strata are not crowded out by the largest one
+        # when the limit is small; within a stratum, records round-robin over
+        # independent groups in a deterministic hash order.
+        strata = {}
+        for record in eligible:
+            strata.setdefault(record["source"], {}).setdefault(record["group_id"], []).append(record)
+        queues_by_stratum = {}
+        for name, records_by_group in strata.items():
+            for members in records_by_group.values():
+                members.sort(key=lambda r: hashlib.sha256(r["id"].encode()).hexdigest())
+            queues_by_stratum[name] = [list(members) for members in records_by_group.values()]
         output = []
-        while groups and len(output) < limit:
-            for group in list(groups):
-                output.append(groups[group].pop(0))
-                if not groups[group]:
-                    del groups[group]
+        while queues_by_stratum and len(output) < limit:
+            for name in sorted(queues_by_stratum):
                 if len(output) == limit:
                     break
+                queues = queues_by_stratum[name]
+                queues.sort(key=lambda q: (len(q), hashlib.sha256(q[0]["id"].encode()).hexdigest()))
+                output.append(queues[0].pop(0))
+                if not queues[0]:
+                    queues.pop(0)
+                if not queues:
+                    del queues_by_stratum[name]
         return output

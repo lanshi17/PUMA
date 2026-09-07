@@ -100,6 +100,37 @@ def test_training_only_retrieval_and_content_fingerprint(tmp_path):
     write_records(tmp_path, records)
     assert data.version != before  # Unchanged editable manifest label cannot hide a changed dataset.
 
+def test_evaluation_records_stratify_sources_and_exclude_brain(tmp_path):
+    records = []
+    for i in range(6):
+        for source, question in (
+            ("big", "Which anatomical plane or region is shown?"),
+            ("small", "Which anatomical plane or region is shown?"),
+            ("big", "Which fetal brain ultrasound plane is shown?"),
+        ):
+            records.append(
+                {
+                    "id": f"{source}-{question[:12]}-{i}",
+                    "source": source,
+                    "question": question,
+                    "answer": "Fetal brain",
+                    "image_path": "image.png",
+                    "domain": "prenatal_visual",
+                    "group_id": f"{source}-group-{i}",
+                    "split": "validation",
+                    "annotation_type": "label_derived",
+                    "provenance": {},
+                }
+            )
+    write_records(tmp_path, records)
+    data = DataStore(tmp_path)
+    sampled = data.evaluation_records("validation", 6)
+    sources = [r["source"] for r in sampled]
+    assert sources == ["big", "small", "big", "small", "big", "small"]
+    assert all("brain" not in r["question"] for r in sampled)
+    assert len({r["group_id"] for r in sampled}) == 6
+    assert [r["id"] for r in sampled] == [r["id"] for r in data.evaluation_records("validation", 6)]
+
 
 async def test_provider_multimodal_payload_and_no_gold(tmp_path):
     requests = []
