@@ -232,10 +232,11 @@ async def test_malformed_model_answer_retains_incurred_usage(tmp_path):
         )
 
     agent = Agent(Provider(configured(tmp_path), httpx.MockTransport(respond)), DataStore(tmp_path))
-    with pytest.raises(ProviderError) as error:
-        await agent.answer("Structure?", "direct_vqa", "data:image/png;base64,fixture")
-    assert error.value.metrics["calls"] == 1
-    assert error.value.metrics["total_tokens"] == 120
+    result = await agent.answer("Structure?", "direct_vqa", "data:image/png;base64,fixture")
+    assert result["abstained"] is True
+    assert result["answer"] == ""
+    assert result["metrics"]["calls"] == 1
+    assert result["metrics"]["total_tokens"] == 120
 
 
 async def test_null_content_retains_provider_reported_usage(tmp_path):

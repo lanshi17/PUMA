@@ -5,7 +5,7 @@ import time
 from .data import DataStore
 from .provider import Provider, ProviderError
 
-PROTOCOL_VERSION = "puma-v1.0"
+PROTOCOL_VERSION = "puma-v1.1"
 SYSTEM = """You are PUMA, a prenatal ultrasound research assistant. Answer in the language of the question.
 Use the attached image as visual evidence. State only findings supported by that image or clearly attributed sources.
 Do not infer patient identity, make a definitive diagnosis, or invent measurements, gestational age or references.
@@ -31,8 +31,17 @@ def parse_answer(raw: str, evidence: list[dict]) -> dict:
             "limitations": ["模型未返回结构化答案，弃答与引用状态未经验证；本次按弃答计分。"],
             "evidence": [],
         }
-    if not isinstance(body, dict) or not isinstance(body.get("answer"), str) or not body["answer"].strip():
+    if not isinstance(body, dict):
         raise ProviderError("模型没有返回可用的答案文本")
+    if not isinstance(body.get("answer"), str) or not body["answer"].strip():
+        # A 200 response whose answer field is empty is the model declining to answer,
+        # not an infrastructure failure: score it as abstention, never as a call error.
+        return {
+            "answer": "",
+            "abstained": True,
+            "limitations": ["模型返回了结构化响应但答案为空；本次按弃答计分。"],
+            "evidence": [],
+        }
     ids = body.get("evidence_ids", [])
     ids = ids if isinstance(ids, list) else []
     allowed = {item["id"]: item for item in evidence}
