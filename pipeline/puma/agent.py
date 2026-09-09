@@ -5,7 +5,7 @@ import time
 from .data import DataStore
 from .provider import Provider, ProviderError
 
-PROTOCOL_VERSION = "puma-v1.1"
+PROTOCOL_VERSION = "puma-v1.2"
 SYSTEM = """You are PUMA, a prenatal ultrasound research assistant. Answer in the language of the question.
 Use the attached image as visual evidence. State only findings supported by that image or clearly attributed sources.
 Do not infer patient identity, make a definitive diagnosis, or invent measurements, gestational age or references.
@@ -163,7 +163,7 @@ class Agent:
             async with asyncio.timeout(240):
                 result = await run()
         except TimeoutError as exc:
-            error = ProviderError("本次问答超过 240 秒执行上限，已终止", 504)
+            error = ProviderError("本次问答超过 240 秒执行上限，已终止", 504, transient=True)
             error.metrics = {
                 **metrics,
                 "calls": attempts,

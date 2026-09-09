@@ -103,6 +103,7 @@ export interface ExperimentResult {
   total_tokens: number;
   calls: number;
   errors: number;
+  transport_errors?: number;
   usage_complete?: boolean;
   token_f1_ci95?: [number, number] | null;
   by_annotation_type?: Record<

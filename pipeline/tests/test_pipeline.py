@@ -15,7 +15,7 @@ from puma.experiments import ExperimentManager, atomic_json
 from puma.images import prepare_image, resolve_image
 from puma.provider import Provider, ProviderError
 from puma.schemas import ExperimentRequest
-from puma.scoring import aggregate, group_bootstrap, score_answer
+from puma.scoring import aggregate, group_bootstrap, lockable_censoring, paired_comparisons, score_answer
 from pydantic import SecretStr
 
 
@@ -164,6 +164,45 @@ async def test_provider_multimodal_payload_and_no_gold(tmp_path):
     assert all(p["messages"][1]["content"][1]["type"] == "image_url" for p in requests)
     assert all(p["model"] == "test-vision" for p in requests)
     assert "reference_answer" not in json.dumps(requests)
+
+
+def test_transient_failures_are_censored_not_error_scored():
+    def row(record, group, f1, censored=False, error=False):
+        base = {
+            "record_id": record,
+            "group_id": group,
+            "annotation_type": "label_derived",
+            "abstained": True,
+            "token_f1": f1,
+            "exact_match": 0.0,
+            "metrics": {"latency_ms": 10, "total_tokens": 5, "calls": 1, "usage_complete": True},
+        }
+        if error:
+            base["error"] = "模型服务拒绝认证"
+        if censored:
+            base["censored"] = True
+            base["error"] = "模型服务连接超时或网络不可达"
+        return base
+
+    clean = aggregate("direct_vqa", [row("a", "g1", 1.0), row("b", "g2", 0.0)])
+    assert clean["n"] == 2 and clean["errors"] == 0 and clean["transport_errors"] == 0
+    mixed = aggregate("direct_vqa", [row("a", "g1", 1.0), row("b", "g2", 0.0, censored=True)])
+    # The censored item is excluded from the mean and never counted as a call error.
+    assert mixed["n"] == 1 and mixed["errors"] == 0 and mixed["transport_errors"] == 1
+    assert mixed["token_f1"] == 1.0 and mixed["total_tokens"] == 10
+    hard = aggregate("direct_vqa", [row("a", "g1", 1.0), row("b", "g2", 0.0, error=True)])
+    assert hard["n"] == 2 and hard["errors"] == 1
+    # Selection tolerance: 1 censored of 20 sampled is fine; 1 of 15 crosses the 5% cap.
+    assert lockable_censoring(aggregate("direct_vqa", [row("a", f"g{i}", 1.0) for i in range(19)] + [row("z", "gz", 0.0, censored=True)])) is True
+    assert lockable_censoring(aggregate("direct_vqa", [row("a", f"g{i}", 1.0) for i in range(14)] + [row("z", "gz", 0.0, censored=True)])) is False
+    # Pairing skips censored rows on both sides so a censored baseline cannot bias deltas.
+    paired = paired_comparisons(
+        {
+            "direct_vqa": [row("a", "g1", 1.0, censored=True), row("b", "g2", 0.0)],
+            "rag_vqa": [row("a", "g1", 1.0), row("b", "g2", 1.0)],
+        }
+    )
+    assert paired[0]["token_f1_delta"] == 1.0
 
 
 async def test_provider_failure_redacts_body(tmp_path):

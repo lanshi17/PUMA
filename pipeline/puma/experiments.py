@@ -12,7 +12,7 @@ from .agent import PROTOCOL_VERSION, Agent
 from .images import image_from_record
 from .provider import ProviderError
 from .schemas import ExperimentRequest
-from .scoring import aggregate, paired_comparisons, score_answer
+from .scoring import aggregate, lockable_censoring, paired_comparisons, score_answer
 
 
 def now():
@@ -52,7 +52,7 @@ class ExperimentManager:
             "api_timeout_seconds": settings.api_timeout_seconds,
             "image_transform": "rgb-png-1600-v1",
             "retrieval": "train-obstetric-lexical-v1",
-            "scoring": "normalized-em-f1-hc2mm-v1",
+            "scoring": "normalized-em-f1-hc2mm-censored-v2",
         }
         return hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
 
@@ -189,6 +189,7 @@ class ExperimentManager:
                                 "answer": "",
                                 "abstained": True,
                                 "error": str(exc),
+                                "censored": exc.transient,
                                 "metrics": {
                                     **exc.metrics,
                                     "latency_ms": round((time.perf_counter() - started) * 1000),
@@ -207,7 +208,7 @@ class ExperimentManager:
             run["status"] = "completed"
             run["completed_at"] = now()
             run["comparisons"] = paired_comparisons(predictions)
-            valid = [r for r in run["results"] if r["errors"] == 0]
+            valid = [r for r in run["results"] if r["errors"] == 0 and lockable_censoring(r)]
             if valid and run["split"] == "validation":
                 best = max(valid, key=lambda r: (r["token_f1"], r["exact_match"], -r["mean_latency_ms"]))
                 run["recommendation"] = best["strategy"]
@@ -215,7 +216,7 @@ class ExperimentManager:
                     "当前验证样本的 token F1 优先，其次精确匹配、延迟；需检查分层指标和置信区间，不代表临床最优。"
                 )
             if not valid:
-                run.update({"status": "failed", "error": "所有策略均出现调用错误，未产生可锁定的完整比较。"})
+                run.update({"status": "failed", "error": "所有策略均出现调用错误或删失比例过高，未产生可锁定的完整比较。"})
         except asyncio.CancelledError:
             run.update({"status": "interrupted", "error": "服务停止，实验中断；预测记录已保留。"})
             raise
@@ -239,6 +240,8 @@ class ExperimentManager:
         result = next((r for r in run["results"] if r["strategy"] == strategy), None)
         if not result or result["errors"] or result["groups"] < 2:
             raise ValueError("所选策略必须完成无调用错误的评测，且至少包含两个独立数据组")
+        if not lockable_censoring(result):
+            raise ValueError("该策略基础设施删失比例超过 5%，不能作为锁定依据；请重新运行验证")
         # Idempotence prevents minting new selections to repeat the same final test.
         selection_id = hashlib.sha256((run_id + strategy).encode()).hexdigest()[:32]
         path = self.path(selection_id, selection=True)

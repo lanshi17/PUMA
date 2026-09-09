@@ -7,9 +7,13 @@ from .config import Settings
 
 
 class ProviderError(RuntimeError):
-    def __init__(self, detail: str, status_code: int = 502, calls: int = 0):
+    def __init__(self, detail: str, status_code: int = 502, calls: int = 0, transient: bool = False):
         super().__init__(detail)
         self.status_code = status_code
+        # Transient = the provider never delivered a response (connect timeout, upstream
+        # 429/5xx after retries). Such failures censor the item; they are not a model
+        # behaviour signal and must not disqualify a strategy from selection.
+        self.transient = transient
         self.metrics = {
             "prompt_tokens": 0,
             "completion_tokens": 0,
@@ -64,10 +68,17 @@ class Provider:
                     if attempt < self.settings.api_retries:
                         await asyncio.sleep(0.5 * (attempt + 1))
                         continue
-                    raise ProviderError("模型服务连接超时或网络不可达", 504, attempt + 1) from exc
+                    raise ProviderError("模型服务连接超时或网络不可达", 504, attempt + 1, transient=True) from exc
                 if response.status_code in {429, 500, 502, 503, 504} and attempt < self.settings.api_retries:
                     await asyncio.sleep(0.5 * (attempt + 1))
                     continue
+                if response.status_code in {429, 500, 502, 503, 504}:
+                    # Retries exhausted on an upstream server/rate-limit error: still transient.
+                    raise ProviderError(
+                        f"模型服务返回 HTTP {response.status_code}，请检查模型名与接口兼容性",
+                        calls=attempt + 1,
+                        transient=True,
+                    )
                 if response.status_code in {401, 403}:
                     raise ProviderError("模型服务拒绝认证，请检查服务端密钥和模型访问权限", 502, attempt + 1)
                 if response.is_error:

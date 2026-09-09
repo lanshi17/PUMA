@@ -1676,7 +1676,12 @@ function Experiments({ configured }: { configured: boolean }) {
                                 {formatNumber(result.total_tokens)}
                                 <small>{result.calls} 次调用</small>
                               </td>
-                              <td>{result.errors}</td>
+                              <td>
+                                {result.errors}
+                                {!!result.transport_errors && (
+                                  <small>删失 {result.transport_errors}</small>
+                                )}
+                              </td>
                               {active.split === "validation" && (
                                 <td>
                                   <button
@@ -1686,9 +1691,11 @@ function Experiments({ configured }: { configured: boolean }) {
                                       active.status !== "completed" ||
                                       result.n === 0 ||
                                       result.errors > 0 ||
-                                      result.groups < 2
+                                      result.groups < 2 ||
+                                      (result.transport_errors ?? 0) >
+                                        0.05 * (result.n + (result.transport_errors ?? 0))
                                     }
-                                    title="需要无调用错误且至少两个独立数据组的完整验证结果"
+                                    title="需要无调用错误、删失不超过 5% 且至少两个独立数据组的完整验证结果"
                                     onClick={() => void lock(result.strategy)}
                                   >
                                     <LockKeyhole size={13} />

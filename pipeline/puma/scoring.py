@@ -49,35 +49,63 @@ def group_bootstrap(values: list[dict], key="token_f1", iterations=1000):
     return [means[math.floor(iterations * 0.025)], means[min(iterations - 1, math.floor(iterations * 0.975))]]
 
 
+def lockable_censoring(result: dict):
+    # Selection requires infrastructure losses to stay a footnote: at most 5% of the
+    # sampled items may be censored before metrics are considered unreliable.
+    censored = result.get("transport_errors", 0)
+    return censored <= 0.05 * (result["n"] + censored)
+
+
 def aggregate(strategy: str, predictions: list[dict]):
-    count = len(predictions)
+    scored = [p for p in predictions if not p.get("censored")]
+    transport_errors = len(predictions) - len(scored)
+    count = len(scored)
     if not count:
-        raise ValueError("无法聚合空评测")
+        return {
+            "strategy": strategy,
+            "n": 0,
+            "groups": 0,
+            "exact_match": 0.0,
+            "token_f1": 0.0,
+            "coverage": 0.0,
+            "mean_latency_ms": 0.0,
+            "total_tokens": sum(p["metrics"]["total_tokens"] for p in predictions),
+            "calls": sum(p["metrics"]["calls"] for p in predictions),
+            "usage_complete": False,
+            "errors": 0,
+            "transport_errors": transport_errors,
+            "token_f1_ci95": None,
+            "by_annotation_type": {},
+            "numeric_n": 0,
+            "numeric_within_2mm": None,
+            "numeric_mae_mm": None,
+        }
     slices = {}
-    for kind in sorted({p["annotation_type"] for p in predictions}):
-        rows = [p for p in predictions if p["annotation_type"] == kind]
+    for kind in sorted({p["annotation_type"] for p in scored}):
+        rows = [p for p in scored if p["annotation_type"] == kind]
         slices[kind] = {
             "n": len(rows),
             "exact_match": sum(p["exact_match"] for p in rows) / len(rows),
             "token_f1": sum(p["token_f1"] for p in rows) / len(rows),
         }
-    numeric = [p for p in predictions if "numeric_within_2mm" in p]
+    numeric = [p for p in scored if "numeric_within_2mm" in p]
     numeric_errors = [
         p["numeric_absolute_error_mm"] for p in numeric if p["numeric_absolute_error_mm"] is not None
     ]
     return {
         "strategy": strategy,
         "n": count,
-        "groups": len({p["group_id"] for p in predictions}),
-        "exact_match": sum(p["exact_match"] for p in predictions) / count,
-        "token_f1": sum(p["token_f1"] for p in predictions) / count,
-        "coverage": sum(not p["abstained"] and not p.get("error") for p in predictions) / count,
-        "mean_latency_ms": sum(p["metrics"]["latency_ms"] for p in predictions) / count,
+        "groups": len({p["group_id"] for p in scored}),
+        "exact_match": sum(p["exact_match"] for p in scored) / count,
+        "token_f1": sum(p["token_f1"] for p in scored) / count,
+        "coverage": sum(not p["abstained"] and not p.get("error") for p in scored) / count,
+        "mean_latency_ms": sum(p["metrics"]["latency_ms"] for p in scored) / count,
         "total_tokens": sum(p["metrics"]["total_tokens"] for p in predictions),
         "calls": sum(p["metrics"]["calls"] for p in predictions),
-        "usage_complete": all(p["metrics"].get("usage_complete", False) for p in predictions),
-        "errors": sum(bool(p.get("error")) for p in predictions),
-        "token_f1_ci95": group_bootstrap(predictions),
+        "usage_complete": all(p["metrics"].get("usage_complete", False) for p in scored),
+        "errors": sum(bool(p.get("error") and not p.get("censored")) for p in predictions),
+        "transport_errors": transport_errors,
+        "token_f1_ci95": group_bootstrap(scored),
         "by_annotation_type": slices,
         "numeric_n": len(numeric),
         "numeric_within_2mm": sum(p["numeric_within_2mm"] for p in numeric) / len(numeric)
@@ -88,7 +116,7 @@ def aggregate(strategy: str, predictions: list[dict]):
 
 
 def paired_comparisons(predictions: dict[str, list[dict]]):
-    baseline = {p["record_id"]: p for p in predictions.get("direct_vqa", [])}
+    baseline = {p["record_id"]: p for p in predictions.get("direct_vqa", []) if not p.get("censored")}
     output = []
     for strategy, rows in predictions.items():
         if strategy == "direct_vqa" or not baseline:
@@ -96,7 +124,7 @@ def paired_comparisons(predictions: dict[str, list[dict]]):
         differences = [
             {"group_id": p["group_id"], "token_f1": p["token_f1"] - baseline[p["record_id"]]["token_f1"]}
             for p in rows
-            if p["record_id"] in baseline
+            if not p.get("censored") and p["record_id"] in baseline
         ]
         output.append(
             {
