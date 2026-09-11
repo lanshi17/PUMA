@@ -1,5 +1,7 @@
 # PUMA design — approved 2026-09-06
 
+**Status:** completed (approved architecture, implemented 2026-09-09)
+
 PUMA (Prenatal Ultrasound Multimodal Assistant) is a research workbench for prenatal ultrasound visual question answering. The user approved this architecture and chose an OpenAI-compatible multimodal API for the first implementation. An RTX 5060 Ti with 16 GB VRAM is available for later local-model experiments; no local training is claimed by this release.
 
 ## Architecture
