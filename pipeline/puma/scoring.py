@@ -4,6 +4,63 @@ import re
 import unicodedata
 from collections import Counter
 
+# Scoring v3 loose-match layer. Curated phrase/alias mapping for the highest-frequency
+# bilingual (zh↔en) obstetric-ultrasound vocabulary plus a small stopword set. These
+# signals detect *textual* match artifacts in token F1 (verbose answer containing the
+# reference phrase, or the same concept in the other language). They are an artifact
+# detector and a loose upper bound — NOT clinical equivalence; that requires an LLM
+# equivalence judge (puma.rescore) or physician blind review.
+_PHRASE_ALIASES = [
+    ("侧脑室", "lateral ventricle"),
+    ("丘脑", "thalamus"),
+    ("小脑", "cerebellum"),
+    ("脑室", "ventricle"),
+    ("胎盘", "placenta"),
+    ("胎儿", "fetus"),
+    ("胎头", "fetal head"),
+    ("头位", "cephalic presentation"),
+    ("臀位", "breech presentation"),
+    ("后壁", "posterior wall"),
+    ("前壁", "anterior wall"),
+    ("脐带", "umbilical cord"),
+    ("头围", "head circumference"),
+    ("经腹", "transabdominal"),
+    ("经阴道", "transvaginal"),
+    ("无回声", "anechoic"),
+    ("低回声", "hypoechoic"),
+    ("强回声", "hyperechoic"),
+    ("彩色多普勒", "color doppler"),
+    ("黑白", "grayscale"),
+    ("灰阶", "grayscale"),
+    ("black and white", "grayscale"),
+    ("grey scale", "grayscale"),
+    ("gray scale", "grayscale"),
+    ("colour doppler", "color doppler"),
+]
+# Longest first so 侧脑室 wins over 脑室.
+_PHRASE_ALIASES.sort(key=lambda pair: -len(pair[0]))
+
+_STOPWORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "of", "to", "in", "on", "and", "or",
+    "with", "for", "at", "by", "this", "that", "which", "what", "type", "shown", "shows",
+    "following", "based", "not", "no",
+}
+
+_PLURALS = {"fetuses": "fetus", "placentas": "placenta", "ventricles": "ventricle", "images": "image"}
+
+
+def aliased(text: str) -> str:
+    raw = unicodedata.normalize("NFKC", str(text)).lower()
+    for source, target in _PHRASE_ALIASES:
+        if source in raw:
+            raw = raw.replace(source, f" {target} ")
+    return " ".join(re.findall(r"[a-z0-9]+(?:\.[0-9]+)?|[\u4e00-\u9fff]", raw))
+
+
+def content_tokens(text: str) -> set[str]:
+    tokens = {_PLURALS.get(word, word) for word in aliased(text).split()}
+    return {token for token in tokens if token not in _STOPWORDS}
+
 
 def normalized(text: str) -> str:
     text = unicodedata.normalize("NFKC", str(text)).lower()
@@ -30,6 +87,18 @@ def score_answer(prediction: str, reference: str, abstained: bool = False):
             score.update({"numeric_absolute_error_mm": error, "numeric_within_2mm": float(error <= 2)})
         else:
             score.update({"numeric_absolute_error_mm": None, "numeric_within_2mm": 0.0})
+    ref_content = content_tokens(reference)
+    pred_content = content_tokens(prediction)
+    if abstained or not ref_content:
+        score.update({"reference_coverage": 0.0, "contains_reference": 0.0})
+    else:
+        covered = len(ref_content & pred_content) / len(ref_content)
+        score.update(
+            {
+                "reference_coverage": covered,
+                "contains_reference": float(ref_content <= pred_content),
+            }
+        )
     return score
 
 
@@ -79,6 +148,8 @@ def aggregate(strategy: str, predictions: list[dict]):
             "numeric_n": 0,
             "numeric_within_2mm": None,
             "numeric_mae_mm": None,
+            "contains_match": 0.0,
+            "reference_coverage": 0.0,
         }
     slices = {}
     for kind in sorted({p["annotation_type"] for p in scored}):
@@ -87,6 +158,8 @@ def aggregate(strategy: str, predictions: list[dict]):
             "n": len(rows),
             "exact_match": sum(p["exact_match"] for p in rows) / len(rows),
             "token_f1": sum(p["token_f1"] for p in rows) / len(rows),
+            "contains_match": sum(p.get("contains_reference", 0.0) for p in rows) / len(rows),
+            "reference_coverage": sum(p.get("reference_coverage", 0.0) for p in rows) / len(rows),
         }
     numeric = [p for p in scored if "numeric_within_2mm" in p]
     numeric_errors = [
@@ -107,6 +180,8 @@ def aggregate(strategy: str, predictions: list[dict]):
         "transport_errors": transport_errors,
         "token_f1_ci95": group_bootstrap(scored),
         "by_annotation_type": slices,
+        "contains_match": sum(p.get("contains_reference", 0.0) for p in scored) / count,
+        "reference_coverage": sum(p.get("reference_coverage", 0.0) for p in scored) / count,
         "numeric_n": len(numeric),
         "numeric_within_2mm": sum(p["numeric_within_2mm"] for p in numeric) / len(numeric)
         if numeric

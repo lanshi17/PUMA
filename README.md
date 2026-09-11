@@ -51,6 +51,20 @@ uv run --project pipeline python -m puma_data catalog
 uv run --project pipeline python -m puma_data bootstrap
 ```
 
+CV 测量工具（`tool_vqa` 策略）需要额外安装 torch/torchvision（CUDA 12.8 轮子，适配 Blackwell）并训练分割权重；权重写入 Git 忽略的 `data/analysis/hc18-unet/`：
+
+```sh
+uv sync --project pipeline --extra cv
+uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40   # 冒烟可加 --quick
+```
+
+离线分析命令只写 `data/analysis/`，不改动任何冻结实验产物：
+
+```sh
+uv run --project pipeline python -m puma_data measure-hc18 --splits train validation --limit 0
+uv run --project pipeline python -m puma.rescore --run <run_id> --judge --blind
+```
+
 下载和准备命令的可选参数以 `--help` 为准。下载保留源 URL、固定版本和校验记录；网页目录不被当作一个已下载的数据集。
 
 | 来源 | 在 PUMA 中的用途 |
@@ -60,7 +74,7 @@ uv run --project pipeline python -m puma_data bootstrap
 | Huatuo26M-Lite、中文妇产科对话 | 筛选产科文本用于训练分区检索；Lite 不等于下载完整 26M |
 | MedDialog | 保留来源和授权状态，未经确认的条目不进入检索 |
 | FETAL_PLANES_DB | 母胎超声切面标签构造问答，标记 `label_derived` |
-| HC18 | 胎儿头围标签构造数值问答，明确像素间距；官方无公开答案的 test 不评分 |
+| HC18 | 胎儿头围标签构造数值问答，明确像素间距；官方无公开答案的 test 不评分。头围测量替代管线（`puma_data.measure`）单独报告，见数据审计 |
 
 同患者、检查、论文、图像内容和重复文本的关联记录通过连通分组保持在同一分区。优先保留官方测试集；官方训练部分再划出验证集；无官方划分时按固定 seed 约 70/15/15 分组分配。官方训练与测试存在同图冲突时隔离训练侧。患者未知时只声称检查／论文／图像组隔离，不虚构患者标识。近重复图像与跨来源同患者身份仍需要人工复核，精确哈希去重不能保证消除所有泄漏。
 
@@ -75,6 +89,8 @@ data/
   experiments/runs/        实验状态、指标与冻结配置
   experiments/predictions/ 逐题预测与评分记录
   experiments/selections/  验证集选优记录
+  analysis/rescoring/        冻结 run 的离线重评分 sidecar、摘要与医师盲评导出
+  analysis/hc18-measurement/ HC18 头围测量替代管线的逐图结果与报告
 ```
 
 ## Agent 与评测
@@ -84,8 +100,13 @@ data/
 | `direct_vqa` | 图片和问题直接回答 |
 | `rag_vqa` | 从训练分区产科文本检索，再结合图片回答 |
 | `staged_agent` | 视觉观察 → 训练分区检索 → 回答 → 一次证据自检 |
+| `tool_vqa` | 先确定性调用 CV 头围分割测量工具，观测注入 prompt，模型对照图像核对后回答（需 `--extra cv` 与已训练权重） |
 
 默认使用相同模型、温度 0 和每题 1200 个输出 token 上限。分阶段策略按 1/4、1/2、1/4 分配输出额度；输入 token 会随阶段增加。单题总超时 240 秒，供应商调用具有有限重试。输出记录证据、限制与阶段摘要，不展示内部思维链。模型返回 200 但答案字段为空时按弃答计分并保留实际用量，不计为调用错误。没有人工验证的模型自检不能等同独立医学审核。
+
+协议 `puma-v1.3` 起采用「短标签优先」答案规范：`answer` 只放最短完整答案——闭集题输出单个标签、开放题不超过 10 个词、测量题输出「数值 + 单位」（如 `156.3 mm`）；限定条件、不确定性与读数依据一律写入 `limitations`，不再混入答案句。该规范消除了开放描述与枚举短标签在词面评分上的系统性错配，协议版本随指纹进入实验产物，旧 run 不可与新协议混用。
+
+协议 `puma-v1.4` 起新增 `tool_vqa` 策略与测量工具语义：`measurement_tool_observation` 来自 CV 分割模型而非物理卡尺，模型必须对照可见解剖核对后才可采用，图像不支持时弃答并把分歧写入 `limitations`。工具在回答前确定性预调用（不依赖模型 function-calling），运行失败只降级为无工具直答；权重缺失时实验启动前即返回 503，绝不静默混入无工具结果。测量工具模型 ID 同样进入配置指纹。
 
 在「实验对比」选择验证分区、策略和最多 200 个样本。取样先按来源／任务分层，再在层内按独立组轮流取题，避免小分层被大分层挤出；脑平面三分类题（丘脑／小脑／侧脑室）因先导实验显示无区分信号而不进入主对比，数据与逐题预测仍保留，可单独分析。系统保存样本 ID、实际数据文件哈希、模型／端点配置指纹与逐题结果。推理函数不接收参考答案；检索只使用 `train` 分区的 `obstetric_text`，不导入验证／测试问答。
 
@@ -93,13 +114,15 @@ data/
 
 报告精确匹配、token F1、覆盖率、错误数、延迟、已报告 token、调用数，以及按独立组 bootstrap 的区间和配对差值。原生 VQA 与标签构造问答分层统计；数值题另给毫米误差和预设 2 mm 容差命中率。该容差用于工程实验，并非临床合格标准。供应商不提供 usage 或重试请求缺少用量时会标记用量不完整，不把缺失费用当作零成本。
 
+评分（scoring v3）在精确匹配、token F1 之外新增两个确定性词面信号：`contains_match`（参考内容 token 是否被预测包含，经中英短语别名表归一）与 `reference_coverage`（参考内容 token 被预测覆盖的比例）。它们只度量词面证据，不度量临床正确性。`puma.rescore` 对任意冻结 run 离线重算这些字段并写出 sidecar（不改动原产物）：`--judge` 让已配置文本模型对「低 F1、词面未消解、未弃答」的原生 VQA 行做语义等价判分（equivalent/related/different），`--blind` 导出 A/B 随机化的医师盲评 CSV（对账键单独存放）。对终测 run 的实测归因：native_vqa 46 题、token F1 均值 0.073 中，41 个低分行为弃答 13、词面伪影 4、判分等价伪影 3（合计 17.1% 属评分伪影，剥离后均值 0.209）、真实语义偏差 related 13、确错 different 8——低分主体是「表述不同但内容相关/正确」与弃答，而非全部判错。
+
 自动推荐只根据本次验证样本的 token F1、精确匹配与延迟排序，不能代表临床正确性或普遍最优。真实模型结果应补充医师盲评、图像依赖对照、异常病例覆盖和费用分析。当前没有内置伪造的准确率或“已训练完成”结果。
 
 ## 验证与开发
 
 ```sh
 make test
-uv run --project pipeline ruff check --config pipeline/pyproject.toml pipeline/puma pipeline/tests/test_pipeline.py
+uv run --project pipeline ruff check --config pipeline/pyproject.toml pipeline/puma pipeline/puma_data pipeline/tests
 ```
 
 Python 测试覆盖图像安全、训练／测试隔离、供应商错误、预算、评分及实验冻结；模拟模型仅用于工程测试。Spring 测试使用真实 HTTP 本地替身验证 Python 调用和 H2 持久化。前端测试与构建位于 `frontend/`。

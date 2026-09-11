@@ -10,6 +10,8 @@ uv run --project pipeline python -m puma_data bootstrap --data-dir data
 uv run --project pipeline python -m puma_data download --sources fetal_planes --data-dir data
 uv run --project pipeline python -m puma_data prepare --data-dir data --pmc-max-articles 500
 uv run --project pipeline pytest pipeline/tests/test_data.py
+uv run --project pipeline python -m puma_data measure-hc18 --splits train validation --limit 0
+uv run --project pipeline python -m puma.rescore --judge --blind
 ```
 
 `bootstrap` 默认下载除 2.09 GB FETAL_PLANES_DB 外的注册来源并生成数据。加 `--include-large` 同时下载该影像库；已下载的完整文件校验后复用。`download --sources ...` 可单独重试失败源。`prepare` 使用本机已经完整下载的来源；不把 `.part` 当成完成文件。`PUMA_DATA_DIR` 可改变存储位置。所有生成数据被 Git 忽略，不随代码推送。
@@ -62,6 +64,26 @@ PMC 筛选只对正确的 `Question + Answer` 进行候选召回，错误选项�
 生成器检查活跃 split 不共享连通组或身份键、record ID 唯一、可评分记录具有答案、产前视觉记录具有域确认。`manifest.version` 对规范化记录和 split 策略求内容摘要；时间戳不参与版本。还分别导出 train / validation / test / quarantine / official_test_unlabeled JSONL。
 
 尚未完成语义近重复文本、感知近重复图像和隐藏患者身份的全面人工审查；精确去重结果不能宣称完全消除了所有临床泄漏风险。源图中的嵌入文字/测量标记也可能让某些任务变成读数任务，必须在正式研究中单独统计。
+
+## HC18 头围测量替代实验（2026-09-09）
+
+卡尺读取捷径被否定：原图不存在稳定的卡尺/十字标注（不同图 ≥235 亮度连通块数量相差一个量级，位置与数量均无固定模式）。gold 经核验等于标注轮廓椭圆周长（Ramanujan 近似）× pixel size，一致偏差 <0.5%，即 gold 是轮廓几何派生而非机器卡尺读数。因此构建独立测量管线（`puma_data.measure`）：工作分辨率灰度 + top-hat 双图三带差分响应，对中心/长轴/短长比/倾角做批量椭圆网格搜索与 5 维局部细化，可选环带亮像素圆锥拟合吸附；置信分低于 `min_score=0.40` 弃权。全部阈值仅在 train 分区 gold 上开发；估计器不读取任何 gold。
+
+一次性结果（全量、含弃权）：train 覆盖率 22.4%，测量均值绝对误差 11.1 mm、中位 7.0 mm，≤5 mm 33.5%、≤10 mm 72.2%；validation 覆盖率 20.3%、MAE 19.1 mm、≤10 mm 74.1%（弃权门泛化良好）；official test 覆盖率 26.3%，无公开 gold，不产生误差统计。预注册 2 mm 工程容差仅高置信子集约 11% 达标——手工特征管线显著弱于卡尺读取，不构成交付级测量能力，也不是临床替代。
+
+附带发现并修复一处离线工具缺陷：测量元数据表曾以裸文件名为键，而 HC18 train/test 编号各自从 1 重启，导致 218 张 test 图被同名训练图的头围值污染（若直接使用会伪造 test gold 误差）。发布记录 `records.jsonl` 全程按 `training_set/`、`test_set/` 路径命名空间隔离、从未受染；修复后元数据同样按 cohort 键控。
+
+### 深度学习轮廓分割测量模型（`tool_vqa` 后端，2026-09-09）
+
+手工特征管线不足以支撑交付级测量，故训练监督分割模型作为 `puma-v1.4` `tool_vqa` 策略的确定性预调用工具（`puma_data.train_hc18`，依赖只在 `--extra cv` 提供，FastAPI 生产路径无 torch）。监督信号直接采用医师轮廓 `*_Annotation.png`——与 gold 构造同源（gold 即该轮廓的椭圆周长 × 像素间距），因此几何换算的误差上限可独立证明：真值轮廓经同一 conic 拟合链与 gold 的偏差中位 0.01%、最大 0.1%（合成椭圆带噪声 ≤0.1%），端到端误差≈分割误差。
+
+模型：DeepLabV3-ResNet50（COCO 预训练权重，替换 `classifier[-1]` 为单通道头并关闭辅助头），512×512 非等比缩放输入（几何评测把预测环映射回原图像素坐标，避免长宽比畸变），AdamW 1e-4 OneCycle、BCE+Dice、bf16 混合精度，增广含翻转、±15° 旋转、0.88–1.12 缩放、γ 亮度与瑞利散斑噪声。数据划分：fit = train 分区 736 图；模型选择 = SHA-256("holdout:"+examination) 独立分组的 train 分区 15%（130 图），按 holdout HC 误差（非 loss）保留最优 epoch；validation 133 图全程不参与训练与选模，仅在最后一次性评测。official test 无公开 gold，不参与任何训练或评测。
+
+一次性结果（validation 133 图，最优 epoch 24；holdout 选优 MAE 10.85 mm、中位 2.58 mm）：validation 全部 133 个 gold 均有预测环，MAE 10.31 mm、中位 3.73 mm，≤2 mm 36.8%、≤5 mm 58.7%、≤10 mm 69.9%；误差与 holdout 无显著偏离，无过拟合迹象。服务层测量工具语义：模型环再经闭合形态学 + coverage ≥ 0.5 与 25–450 mm 量程门过滤，此门控下 validation 端到端工具观测 132/133 图可测、MAE 10.22 mm、中位 3.67 mm、≤10 mm 69.7%（1 图弃权）；观测以 `measurement_tool_observation` 注入 prompt，模型必须对照图像核对，工具值不是权威值——真机冒烟中模型对不合格观测正确选择弃答而非照抄。对照前节手工特征管线（validation 覆盖率 20.3%、MAE 19.1 mm）：分割模型在覆盖近乎全量的同时把 MAE 降至一半以上，达到辅助测量级而非临床级。
+
+Agent 级端到端对比（真 provider qwen3.8-flash、validation HC 题确定性随机抽样 16 题、每题双策略、逐题记录 `artifacts/compare-tool-vqa.json`）：无工具 `direct_vqa` 16/16 全部弃答（v1.4 短标签规范禁止无几何依据编造数值，模型诚实）；`tool_vqa` 11/16 给出测量值、5 题诚实弃权，11 个作答的平均绝对误差 3.98 mm、中位 1.67 mm、≤2 mm 6 题、≤10 mm 9 题（均值 token 2547 vs 1324）。工具在 HC 测量题上把可用回答从 0 提升到 11/16，且模型核对步骤进一步收紧了被采纳值的误差（中位 1.67 mm 低于工具观测本身的中位 3.67 mm——模型仅在图像支持时接受工具值）。
+
+本轮修复的两处缺陷：`puma_data.measure._conic_ellipse` 原实现的 reduced scatter 矩阵拼接方向错误（仅对点分布中心对称时侥幸正确，一般 rim 点集返回错误椭圆，直接压低所有测量指标）；训练 best-epoch 选择键比较方向写反（首个高误差 epoch 被永久钉为最优，前两轮 checkpoint 因此失效）。两处均以数值测试确认后重训。产物：`data/analysis/hc18-unet/{weights.pt,train_report.json}`（含完整 holdout 曲线与三条使用声明），Git 忽略，不改动任何冻结实验产物。
 
 ## 评测边界
 

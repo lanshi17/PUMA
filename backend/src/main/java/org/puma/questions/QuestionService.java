@@ -17,7 +17,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class QuestionService {
-    public static final Set<String> STRATEGIES = Set.of("direct_vqa", "rag_vqa", "staged_agent");
+    public static final Set<String> STRATEGIES = Set.of("direct_vqa", "rag_vqa", "staged_agent", "tool_vqa");
     private static final long MAX_IMAGE_BYTES = 10L * 1024 * 1024;
     private final PipelineClient pipeline;
     private final QuestionRepository repository;

@@ -17,6 +17,12 @@ export const STRATEGIES = [
     short: "Staged Agent",
     description: "按阶段观察图像、检索资料并复核答案。",
   },
+  {
+    id: "tool_vqa",
+    name: "CV 测量工具问答",
+    short: "Tool VQA",
+    description: "先调用头围分割测量工具，再由模型对照图像核验收尾。",
+  },
 ] as const;
 
 export type Strategy = (typeof STRATEGIES)[number]["id"];

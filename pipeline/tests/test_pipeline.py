@@ -429,3 +429,299 @@ def test_error_predictions_count_against_accuracy():
     assert result["exact_match"] == 0.5
     assert result["coverage"] == 0.5
     assert result["errors"] == 1
+
+
+def test_scoring_v3_loose_match_signals():
+    verbose = score_answer(
+        "The image shows a prenatal ultrasound with a posterior placenta visible along the uterine wall.",
+        "A posterior placenta.",
+    )
+    assert verbose["token_f1"] < 0.5
+    assert verbose["contains_reference"] == 1.0
+    assert verbose["reference_coverage"] == 1.0
+    wrong = score_answer("An anterior placenta is noted.", "A posterior placenta.")
+    assert wrong["contains_reference"] == 0.0
+    assert wrong["reference_coverage"] < 1.0
+    bridged = score_answer("图像显示后壁胎盘", "posterior placenta")
+    assert bridged["contains_reference"] == 1.0
+    refused = score_answer("posterior placenta", "posterior placenta", abstained=True)
+    assert refused["contains_reference"] == 0.0
+    assert refused["reference_coverage"] == 0.0
+    numeric = score_answer("123 mm", "123 mm")
+    assert numeric["numeric_within_2mm"] == 1.0
+    assert numeric["contains_reference"] == 1.0
+
+
+def test_scoring_v3_aggregate_exposes_loose_means():
+    def row(record, group, kind, f1, contains, coverage):
+        return {
+            "record_id": record, "group_id": group, "annotation_type": kind, "exact_match": 0.0,
+            "token_f1": f1, "abstained": False, "contains_reference": contains,
+            "reference_coverage": coverage,
+            "metrics": {"total_tokens": 10, "calls": 1, "latency_ms": 100, "usage_complete": True},
+        }
+    result = aggregate(
+        "rag_vqa",
+        [
+            row("a", "g1", "native_vqa", 0.1, 1.0, 1.0),
+            row("b", "g2", "label_derived", 1.0, 0.0, 0.5),
+        ],
+    )
+    assert result["contains_match"] == 0.5
+    assert result["reference_coverage"] == 0.75
+    assert result["by_annotation_type"]["native_vqa"]["contains_match"] == 1.0
+
+
+def test_rescore_sidecar_signals_and_blind_key(tmp_path):
+    from puma.rescore import rescore_rows, summarize, write_blind_review
+
+    predictions = [
+        {
+            "record_id": "r1", "group_id": "g1", "strategy": "rag_vqa", "annotation_type": "native_vqa",
+            "reference": "A posterior placenta.", "answer": "There is a posterior placenta on the ultrasound image.",
+            "abstained": False, "exact_match": 0.0, "token_f1": 0.15,
+        },
+        {
+            "record_id": "r2", "group_id": "g2", "strategy": "rag_vqa", "annotation_type": "native_vqa",
+            "reference": "Heart block.", "answer": "Tricuspid regurgitation is visible on Doppler.",
+            "abstained": False, "exact_match": 0.0, "token_f1": 0.0,
+        },
+        {
+            "record_id": "r3", "group_id": "g3", "strategy": "rag_vqa", "annotation_type": "label_derived",
+            "reference": "axial", "answer": "", "abstained": True, "censored": True,
+            "exact_match": 0.0, "token_f1": 0.0,
+        },
+    ]
+    questions = {"r1": "Where is the placenta?", "r2": "What abnormality?", "r3": "Which plane?"}
+    rows = rescore_rows(predictions, questions)
+    assert rows[0]["contains_reference"] == 1.0
+    assert rows[1]["contains_reference"] == 0.0
+    assert rows[2]["censored"] and rows[2]["judge_label"] is None
+    summary = summarize(rows, {"id": "x", "protocol": "puma-v1.2", "split": "test", "model": "m"})
+    native = summary["slices"]["rag_vqa/native_vqa"]
+    assert native["low_f1_rows"] == 2
+    assert native["low_f1_scoring_artifacts"] == 1
+    csv_path = tmp_path / "blind.csv"
+    key_path = tmp_path / "blind_key.json"
+    assert write_blind_review(rows, csv_path, key_path) == 2
+    key = json.loads(key_path.read_text())["de_anonymisation_key"]
+    import csv as csv_module
+    sheet = list(csv_module.reader(csv_path.read_text(encoding="utf-8-sig").splitlines()))
+    for entry in key:
+        columns = sheet[entry["sample"] + 1]
+        source = next(row for row in rows if row["record_id"] == entry["record_id"])
+        model_cell, gold_cell = (columns[2], columns[3]) if entry["model_answer_position"] == "A" else (columns[3], columns[2])
+        assert model_cell == source["answer"]
+        assert gold_cell == source["reference"]
+
+
+async def test_rescore_judge_calls_provider_once_per_uncleared_row(tmp_path):
+    from puma.rescore import judge_rows
+
+    requests = []
+
+    async def respond(request):
+        requests.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"message": {"content": '{"label":"equivalent","reason":"same finding stated differently"}'}}
+                ],
+                "usage": {"prompt_tokens": 40, "completion_tokens": 8, "total_tokens": 48},
+            },
+        )
+
+    provider = Provider(configured(tmp_path), httpx.MockTransport(respond))
+    rows = [
+        {
+            "record_id": "cleared", "strategy": "rag_vqa", "annotation_type": "native_vqa",
+            "question": "q", "reference": "posterior placenta", "answer": "a posterior placenta here",
+            "censored": False, "abstained": False, "token_f1": 0.1, "contains_reference": 1.0,
+            "judge_label": None, "judge_reason": None,
+        },
+        {
+            "record_id": "uncleared", "strategy": "rag_vqa", "annotation_type": "native_vqa",
+            "question": "q", "reference": "placenta previa", "answer": "前置胎盘",
+            "censored": False, "abstained": False, "token_f1": 0.0, "contains_reference": 0.0,
+            "judge_label": None, "judge_reason": None,
+        },
+        {
+            "record_id": "derived", "strategy": "rag_vqa", "annotation_type": "label_derived",
+            "question": "q", "reference": "axial", "answer": "transverse",
+            "censored": False, "abstained": False, "token_f1": 0.0, "contains_reference": 0.0,
+            "judge_label": None, "judge_reason": None,
+        },
+    ]
+    calls = await judge_rows(provider, rows)
+    assert calls == 1
+    assert len(requests) == 1
+    assert rows[1]["judge_label"] == "equivalent"
+    assert rows[0]["judge_label"] is None and rows[2]["judge_label"] is None
+    assert "image_url" not in json.dumps(requests[0])
+
+
+def test_protocol_v14_short_label_contract():
+    from puma.agent import PROTOCOL_VERSION, SYSTEM
+
+    assert PROTOCOL_VERSION == "puma-v1.4"
+    assert "Short-label-first format" in SYSTEM
+    assert "never appended to the answer" in SYSTEM
+    assert '"<number> mm"' in SYSTEM
+
+
+async def test_tool_vqa_injects_observation_and_answers_once(tmp_path):
+    requests = []
+
+    async def respond(request):
+        requests.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"answer":"HC: 450 mm","abstained":false,"limitations":[],"evidence_ids":[]}'
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            },
+        )
+
+    observed = {"status": "measured", "heads": [{"hc_mm": 450.0, "coverage": 0.9, "method": "deeplabv3"}], "largest": 450.0}
+    provider = Provider(configured(tmp_path), httpx.MockTransport(respond))
+    agent = Agent(provider, DataStore(tmp_path))
+    result = await agent.answer(
+        "What is the head circumference?",
+        "tool_vqa",
+        "data:image/png;base64,fixture",
+        measurement_tool=lambda question: observed,
+    )
+    assert len(requests) == 1
+    prompt_text = json.dumps(requests[0]["messages"][1]["content"], ensure_ascii=False)
+    assert "measurement_tool_observation" in prompt_text
+    assert "450.0" in prompt_text
+    assert result["answer"] == "HC: 450 mm"
+    assert [stage["name"] for stage in result["stages"]] == ["measure", "answer"]
+
+
+async def test_tool_vqa_survives_measurement_failure(tmp_path):
+    async def respond(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"answer":"Unable to answer.","abstained":true,"limitations":[],"evidence_ids":[]}'
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            },
+        )
+
+    def broken_tool(question):
+        raise RuntimeError("weights missing")
+
+    provider = Provider(configured(tmp_path), httpx.MockTransport(respond))
+    agent = Agent(provider, DataStore(tmp_path))
+    result = await agent.answer(
+        "What is the head circumference?", "tool_vqa", "data:image/png;base64,fixture", measurement_tool=broken_tool
+    )
+    assert result["stages"][0]["name"] == "measure"
+    assert result["stages"][0]["status"] == "failed"
+    assert result["answer"] == "Unable to answer."
+
+
+def test_measure_tool_abstains_without_weights(tmp_path):
+    from puma.measure_tool import HeadCircumferenceTool
+
+    tool = HeadCircumferenceTool(tmp_path)
+    assert tool.available is False
+    assert tool.observe("Which structure is highlighted?", "x/1.png") is None
+    observation = tool.observe("What is the head circumference?", "x/1.png")
+    assert observation["status"] == "unavailable"
+
+
+def test_head_circumference_regex_gating():
+    from puma.measure_tool import HC_QUESTION
+
+    assert HC_QUESTION.search("What is the head circumference of the infant?")
+    assert HC_QUESTION.search("测量头围")
+    assert not HC_QUESTION.search("Which structure is highlighted?")
+
+
+async def test_tool_vqa_run_rejected_without_weights(tmp_path):
+    provider = Provider(configured(tmp_path), httpx.MockTransport(lambda request: None))
+    manager = ExperimentManager(Agent(provider, DataStore(tmp_path)))
+    assert manager.measurement.available is False
+    with pytest.raises(ProviderError) as raised:
+        await manager.start(ExperimentRequest(split="validation", strategies=["tool_vqa"], limit=1))
+    assert raised.value.status_code == 503
+
+
+def _answer_client(tmp_path, prompts, observed=None):
+    async def respond(request):
+        prompts.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"answer":"HC: 210 mm","abstained":false,"limitations":[],"evidence_ids":[]}'
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10},
+            },
+        )
+
+    settings = configured(tmp_path)
+    provider = Provider(settings, httpx.MockTransport(respond))
+    measurement = None
+    if observed is not None:
+        from types import SimpleNamespace
+
+        measurement = SimpleNamespace(available=True, observe=lambda question, path: observed)
+    return httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=create_app(settings, provider, measurement)), base_url="http://test"
+    )
+
+
+async def test_answer_endpoint_tool_vqa_plain_without_weights(tmp_path):
+    prompts = []
+    async with _answer_client(tmp_path, prompts) as client:
+        response = await client.post(
+            "/v1/answer",
+            json={
+                "question": "What is the fetal head circumference in millimetres? The pixel spacing is 0.151 mm per pixel.",
+                "image_base64": base64.b64encode(png()).decode(),
+                "image_mime": "image/png",
+                "strategy": "tool_vqa",
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["answer"] == "HC: 210 mm"
+    assert len(prompts) == 1
+    assert '"measurement_tool_observation": null' in prompts[0]["messages"][1]["content"][0]["text"]
+
+
+async def test_answer_endpoint_tool_vqa_injects_measurement(tmp_path):
+    prompts = []
+    observed = {"status": "measured", "heads": [{"hc_mm": 210.4, "coverage": 0.94, "method": "m"}], "largest": 210.4}
+    async with _answer_client(tmp_path, prompts, observed) as client:
+        response = await client.post(
+            "/v1/answer",
+            json={
+                "question": "What is the fetal head circumference in millimetres?",
+                "image_base64": base64.b64encode(png()).decode(),
+                "image_mime": "image/png",
+                "strategy": "tool_vqa",
+            },
+        )
+    assert response.status_code == 200
+    assert [stage["name"] for stage in response.json()["stages"]] == ["measure", "answer"]
+    assert "210.4" in prompts[0]["messages"][1]["content"][0]["text"]

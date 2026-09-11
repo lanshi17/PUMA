@@ -2,8 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-Strategy = Literal["direct_vqa", "rag_vqa", "staged_agent"]
-STRATEGIES = ["direct_vqa", "rag_vqa", "staged_agent"]
+Strategy = Literal["direct_vqa", "rag_vqa", "staged_agent", "tool_vqa"]
+STRATEGIES = ["direct_vqa", "rag_vqa", "staged_agent", "tool_vqa"]
 
 
 class AnswerRequest(BaseModel):
@@ -22,7 +22,7 @@ class AnswerRequest(BaseModel):
 
 class ExperimentRequest(BaseModel):
     split: Literal["validation", "test"] = "validation"
-    strategies: list[Strategy] = Field(default_factory=lambda: list(STRATEGIES), min_length=1, max_length=3)
+    strategies: list[Strategy] = Field(default_factory=lambda: list(STRATEGIES), min_length=1, max_length=4)
     limit: int = Field(default=12, ge=1, le=200)
     selection_id: str | None = Field(default=None, max_length=100)
 

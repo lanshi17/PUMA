@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .agent import PROTOCOL_VERSION, Agent
 from .images import image_from_record
+from .measure_tool import HeadCircumferenceTool
 from .provider import ProviderError
 from .schemas import ExperimentRequest
 from .scoring import aggregate, lockable_censoring, paired_comparisons, score_answer
@@ -38,6 +39,7 @@ class ExperimentManager:
         self.root = agent.data.root / "experiments"
         self.tasks: set[asyncio.Task] = set()
         self.lock = asyncio.Lock()
+        self.measurement = HeadCircumferenceTool(agent.data.root)
 
     def fingerprint(self):
         settings = self.agent.provider.settings
@@ -52,7 +54,9 @@ class ExperimentManager:
             "api_timeout_seconds": settings.api_timeout_seconds,
             "image_transform": "rgb-png-1600-v1",
             "retrieval": "train-obstetric-lexical-v1",
-            "scoring": "normalized-em-f1-hc2mm-censored-v2",
+            "scoring": "normalized-em-f1-hc2mm-censored-loosematch-v3",
+            "answer_format": "short-label-first-v1",
+            "measurement_tool": self.measurement.model_id if self.measurement.available else "unavailable",
         }
         return hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
 
@@ -88,6 +92,8 @@ class ExperimentManager:
 
     async def start(self, request: ExperimentRequest):
         self.agent.provider.require_configuration()
+        if "tool_vqa" in request.strategies and not self.measurement.available:
+            raise ProviderError("tool_vqa 策略需要 CV 测量权重(data/analysis/hc18-unet/weights.pt),当前缺失", 503)
         async with self.lock:
             if any(not task.done() for task in self.tasks):
                 raise ProviderError("已有实验运行中，请等待完成后再启动", 409)
@@ -127,8 +133,9 @@ class ExperimentManager:
                     "token F1/精确匹配属于自动文本评分，不代表临床正确率。",
                     "按组抽取样本；小样本差异不能证明框架普遍优越。",
                     "三种策略共享同一每题输出 token 预算；分阶段按 1/4、1/2、1/4 分配。输入 token 与实际消耗另外统计。",
-                    "每题最多 240 秒；直接/RAG 1 次、分阶段 3 次逻辑调用，重试计入调用数。",
+                    "每题最多 240 秒;直接/RAG/工具 1 次、分阶段 3 次逻辑调用,重试计入调用数;tool_vqa 另含一次确定性 CV 测量工具预调用,工具失败降级为无工具直答并记录在阶段里。",
                     "token 用量依赖供应商返回的 usage；未报告的用量不可视为免费。",
+                    "contains_match/reference_coverage 是词面包含与别名信号，仅用于识别文本评分伪影；等价的语义判定需离线 LLM 判分或医师盲评，不代表临床正确。",
                 ],
                 "selection_id": request.selection_id,
             }
@@ -174,7 +181,15 @@ class ExperimentManager:
                     try:
                         # The reference, split, filenames and source captions never enter inference.
                         answer = await self.agent.answer(
-                            record["question"], strategy, image_url, excluded_group=record["group_id"]
+                            record["question"],
+                            strategy,
+                            image_url,
+                            excluded_group=record["group_id"],
+                            measurement_tool=(
+                                (lambda q, path=record["image_path"]: self.measurement.observe(q, path))
+                                if strategy == "tool_vqa"
+                                else None
+                            ),
                         )
                         prediction.update(
                             {
