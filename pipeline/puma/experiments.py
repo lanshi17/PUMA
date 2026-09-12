@@ -129,6 +129,7 @@ class ExperimentManager:
                     r["image_path"]: self.agent.data.image_hash(r["image_path"]) for r in records
                 },
                 "protocol": PROTOCOL_VERSION,
+                "prediction_schema": 2,
                 "notes": [
                     "token F1/精确匹配属于自动文本评分，不代表临床正确率。",
                     "按组抽取样本；小样本差异不能证明框架普遍优越。",
@@ -195,9 +196,12 @@ class ExperimentManager:
                             {
                                 "answer": answer["answer"],
                                 "abstained": answer["abstained"],
+                                "limitations": answer.get("limitations", []),
                                 "metrics": answer["metrics"],
                             }
                         )
+                        if strategy == "tool_vqa":
+                            prediction["tool_observation"] = answer.get("tool_observation")
                     except ProviderError as exc:
                         prediction.update(
                             {

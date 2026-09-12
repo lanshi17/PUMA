@@ -376,6 +376,9 @@ async def test_evaluation_lock_real_flow_and_no_reference_in_prompt(tmp_path):
     assert final["results"][0]["n"] == 2
     assert final["results"][0]["exact_match"] == 0
     assert all("SECRET_GOLD_REFERENCE" not in r for r in requests)
+    assert final["prediction_schema"] == 2
+    first_row = json.loads((manager.root / "predictions" / f"{run['id']}.jsonl").read_text().splitlines()[0])
+    assert first_row["limitations"] == [] and first_row["strategy"] == "direct_vqa" and "tool_observation" not in first_row
     selections = await asyncio.gather(*(manager.select(run["id"], "direct_vqa") for _ in range(4)))
     assert len({selection["selection_id"] for selection in selections}) == 1
     selection = selections[0]
@@ -604,6 +607,7 @@ async def test_tool_vqa_injects_observation_and_answers_once(tmp_path):
     assert "450.0" in prompt_text
     assert result["answer"] == "HC: 450 mm"
     assert [stage["name"] for stage in result["stages"]] == ["measure", "answer"]
+    assert result["tool_observation"] == observed
 
 
 async def test_tool_vqa_survives_measurement_failure(tmp_path):
@@ -632,6 +636,7 @@ async def test_tool_vqa_survives_measurement_failure(tmp_path):
     )
     assert result["stages"][0]["name"] == "measure"
     assert result["stages"][0]["status"] == "failed"
+    assert result["tool_observation"] is None
     assert result["answer"] == "Unable to answer."
 
 

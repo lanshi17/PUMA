@@ -196,7 +196,7 @@ class Agent:
                     + review,
                     verify_budget,
                 )
-            return parse_answer(draft, evidence)
+            return {**parse_answer(draft, evidence), "tool_observation": measurement_observation}
 
         try:
             async with asyncio.timeout(240):
