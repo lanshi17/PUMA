@@ -56,7 +56,11 @@ class ExperimentManager:
             "retrieval": "train-obstetric-lexical-v1",
             "scoring": "normalized-em-f1-hc2mm-censored-loosematch-v3",
             "answer_format": "short-label-first-v1",
-            "measurement_tool": self.measurement.model_id if self.measurement.available else "unavailable",
+            "measurement_tool": (
+                f"{self.measurement.model_id}|min_cov={self.measurement.min_coverage}"
+                if self.measurement.available
+                else "unavailable"
+            ),
         }
         return hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
 

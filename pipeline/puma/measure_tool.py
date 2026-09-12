@@ -24,7 +24,7 @@ def spacing_from_question(question: str) -> float | None:
 
 class HeadCircumferenceTool:
     model_id = MODEL_ID
-    def __init__(self, data_root: str | Path, min_coverage: float = 0.5, plausible_mm=(25.0, 450.0)):
+    def __init__(self, data_root: str | Path, min_coverage: float = 0.7, plausible_mm=(25.0, 450.0)):
         self.data_root = Path(data_root)
         self.weights = self.data_root / "analysis/hc18-unet/weights.pt"
         self.min_coverage = min_coverage
