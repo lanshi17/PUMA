@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 
 MODEL_ID = "deeplabv3_resnet50-contour-v2"
+# 补充视图:单视图合格分量不足时启用((offset, scale));平移不改周长,缩放视图周长按 1/scale 校正
+_EXTRA_VIEWS = [((-28, 0), 1.0), ((28, 0), 1.0), ((0, -28), 1.0), ((0, 28), 1.0), ((0, 0), 0.94), ((0, 0), 1.06)]
 HC_QUESTION = re.compile(r"head circumference|头围|head width|周长", re.IGNORECASE)
 
 SPACING = re.compile(r"pixel spacing is ([0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)", re.IGNORECASE)
@@ -56,7 +58,12 @@ class HeadCircumferenceTool:
         return self._model is not None
 
     def measure(self, image_path: str | Path, pixel_size: float | None = None) -> list[dict]:
-        """Instances sorted by descending circumference; empty list when nothing measurable."""
+        """Instances sorted by descending circumference; empty list when nothing measurable.
+
+        两段式视图策略:单视图合格分量不足时,补跑 6 视图(平移/缩放)独立分割,
+        取 coverage 最高且过门限的分量(周长按视图缩放校正)——针对环带被声影
+        遮挡导致的单视图断裂(委员会尾部诊断:14/16)。概率平均式 TTA 已被否证。
+        """
         import torch
         from puma_data.measure import load_hc18_meta
         from puma_data.train_hc18 import mask_to_head_golds, predict_mask
@@ -73,15 +80,74 @@ class HeadCircumferenceTool:
         entry = {"image": path, "pixel_size": pixel_size}
         with torch.no_grad():
             mask = predict_mask(self._model, {"image": path, "annotation": path, "pixel_size": pixel_size}, self._device)
-        heads = []
-        for perimeter, coverage in mask_to_head_golds(mask, entry):
-            if perimeter is None or coverage < self.min_coverage:
-                continue
-            if not (self.plausible[0] <= perimeter <= self.plausible[1]):
-                continue
-            heads.append({"hc_mm": round(perimeter, 1), "coverage": round(coverage, 2), "method": MODEL_ID})
+
+        def eligible(perimeters):
+            found = []
+            for perimeter, coverage in perimeters:
+                if perimeter is None or coverage < self.min_coverage:
+                    continue
+                if not (self.plausible[0] <= perimeter <= self.plausible[1]):
+                    continue
+                found.append((coverage, perimeter))
+            return found
+
+        candidates = eligible(mask_to_head_golds(mask, entry))
+        if not candidates:
+            candidates = self._bestof_views(path, pixel_size, entry)
+        heads = [
+            {"hc_mm": round(perimeter, 1), "coverage": round(coverage, 2), "method": MODEL_ID}
+            for coverage, perimeter in candidates
+        ]
         heads.sort(key=lambda head: -head["hc_mm"])
         return heads
+
+    def _bestof_views(self, path: Path, pixel_size: float | None, entry: dict) -> list[tuple[float, float]]:
+        """补充视图独立分割,返回合格分量 [(coverage, perimeter)](空列表 = 全视图不可测)。"""
+        import torch
+        from puma_data.train_hc18 import load_pair, mask_to_head_golds, resize_pair, to_tensor
+
+        image, _ = resize_pair(*load_pair({"image": path, "annotation": path}))
+        best: list[tuple[float, float]] = []
+        with torch.no_grad():
+            for (dx, dy), scale in _EXTRA_VIEWS:
+                logits = self._model(to_tensor(self._shift_crop(image, dx, dy, scale)).unsqueeze(0).to(self._device))["out"][:, 0]
+                mask = (torch.sigmoid(logits) > 0.5).cpu().numpy()[0]
+                for perimeter, coverage in mask_to_head_golds(mask, entry):
+                    if perimeter is None or coverage < self.min_coverage:
+                        continue
+                    if not (self.plausible[0] <= perimeter / scale <= self.plausible[1]):
+                        continue
+                    candidate = (coverage, perimeter / scale)
+                    if not best or candidate[0] > best[0][0]:
+                        best = [candidate]
+        return best
+
+    @staticmethod
+    def _shift_crop(image, dx: int, dy: int, scale: float):
+        import numpy as np
+        from puma_data.train_hc18 import IMAGE_SIZE
+
+        if scale != 1.0:
+            from PIL import Image as PILImage
+
+            size = max(64, int(IMAGE_SIZE * scale))
+            pil = PILImage.fromarray((image * 255.0).astype(np.uint8)).resize((size, size), PILImage.LANCZOS)
+            arr = np.asarray(pil, dtype=np.float32) / 255.0
+            if size >= IMAGE_SIZE:
+                start = (size - IMAGE_SIZE) // 2
+                image = arr[start : start + IMAGE_SIZE, start : start + IMAGE_SIZE]
+            else:
+                off = (IMAGE_SIZE - size) // 2
+                canvas = np.zeros((IMAGE_SIZE, IMAGE_SIZE), dtype=np.float32)
+                canvas[off : off + size, off : off + size] = arr
+                image = canvas
+        if dx or dy:
+            canvas = np.zeros_like(image)
+            ys, ye = max(0, dy), min(IMAGE_SIZE, IMAGE_SIZE + dy)
+            xs, xe = max(0, dx), min(IMAGE_SIZE, IMAGE_SIZE + dx)
+            canvas[ys:ye, xs:xe] = image[max(0, -dy) : max(0, -dy) + ye - ys, max(0, -dx) : max(0, -dx) + xe - xs]
+            image = canvas
+        return image
 
     def observe(
         self,

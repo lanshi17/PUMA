@@ -57,7 +57,7 @@ class ExperimentManager:
             "scoring": "normalized-em-f1-hc2mm-censored-loosematch-v3",
             "answer_format": "short-label-first-v1",
             "measurement_tool": (
-                f"{self.measurement.model_id}|min_cov={self.measurement.min_coverage}"
+                f"{self.measurement.model_id}|min_cov={self.measurement.min_coverage}|views=bestof6"
                 if self.measurement.available
                 else "unavailable"
             ),

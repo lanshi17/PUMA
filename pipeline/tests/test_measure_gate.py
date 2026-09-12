@@ -27,6 +27,7 @@ def test_observe_abstains_when_gate_filters_everything(tmp_path, monkeypatch):
     (tmp_path / "analysis" / "hc18-unet" / "weights.pt").write_bytes(b"stub")  # available 只查文件存在
     tool = mt.HeadCircumferenceTool(tmp_path)
     monkeypatch.setattr(mt.HeadCircumferenceTool, "_ensure_loaded", lambda self: True)
+    monkeypatch.setattr(mt.HeadCircumferenceTool, "_bestof_views", lambda self, path, pixel_size, entry: [])
     monkeypatch.setattr("puma_data.train_hc18.predict_mask", lambda model, entry, device: None)
     monkeypatch.setattr("puma_data.train_hc18.mask_to_head_golds", lambda mask, entry: [(300.0, 0.55)])
     monkeypatch.setattr("puma_data.measure.load_hc18_meta", lambda root: {})
