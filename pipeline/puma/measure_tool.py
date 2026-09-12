@@ -10,7 +10,7 @@
 import re
 from pathlib import Path
 
-MODEL_ID = "deeplabv3_resnet50-contour-v1"
+MODEL_ID = "deeplabv3_resnet50-contour-v2"
 HC_QUESTION = re.compile(r"head circumference|头围|head width|周长", re.IGNORECASE)
 
 SPACING = re.compile(r"pixel spacing is ([0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)", re.IGNORECASE)

@@ -56,6 +56,7 @@ CV 测量工具（`tool_vqa` 策略）需要额外安装 torch/torchvision（CUD
 ```sh
 uv sync --project pipeline --extra cv
 uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40   # 冒烟可加 --quick
+uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40 --tag <变体> [--occlude] [--rim-weight 3.0] [--no-augment | --no-pretrain]
 ```
 
 离线分析命令只写 `data/analysis/`，不改动任何冻结实验产物：

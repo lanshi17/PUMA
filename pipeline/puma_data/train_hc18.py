@@ -89,7 +89,7 @@ def resize_pair(image: Image.Image, mask: Image.Image) -> tuple[np.ndarray, np.n
     return array, np.where(ring > 0.5, 1.0, 0.0)
 
 
-def augment(image: np.ndarray, mask: np.ndarray, rng: random.Random) -> tuple[np.ndarray, np.ndarray]:
+def augment(image: np.ndarray, mask: np.ndarray, rng: random.Random, occlude: bool = False) -> tuple[np.ndarray, np.ndarray]:
     if rng.random() < 0.5:
         image, mask = image[:, ::-1], mask[:, ::-1]
     if rng.random() < 0.5:
@@ -118,14 +118,40 @@ def augment(image: np.ndarray, mask: np.ndarray, rng: random.Random) -> tuple[np
         noise = np.asarray(Image.fromarray((noise * 255).astype(np.uint8)).resize(
             (IMAGE_SIZE, IMAGE_SIZE)), dtype=np.float32) / 255.0 - 0.5
         image = np.clip(image + noise * rng.uniform(0.04, 0.16), 0.0, 1.0)
+    if occlude and rng.random() < 0.6:
+        image = occlude_ring(image, canvas_mask, rng)
     return image, np.where(canvas_mask > 0.5, 1.0, 0.0)
 
 
+def occlude_ring(image: np.ndarray, mask: np.ndarray, rng: random.Random) -> np.ndarray:
+    """合成声影:以暗色噪声扇区遮挡环带一角,mask 保持完整——监督模型补全断裂轮廓。"""
+    from scipy import ndimage
+
+    binary = mask > 0.5
+    if int(binary.sum()) < 50:
+        return image
+    ys, xs = np.nonzero(binary)
+    cy, cx = float(ys.mean()), float(xs.mean())
+    yy, xx = np.mgrid[0 : image.shape[0], 0 : image.shape[1]]
+    ang = np.arctan2(yy - cy, xx - cx)
+    gap = rng.uniform(0.0, 2.0 * np.pi)
+    half = np.radians(rng.uniform(25.0, 60.0))
+    wedge = np.abs(np.mod(ang - gap + np.pi, 2.0 * np.pi) - np.pi) < half
+    band = ndimage.binary_dilation(binary, iterations=rng.randint(6, 12)) & wedge
+    if not band.any():
+        return image
+    out = image.copy()
+    gen = np.random.default_rng(rng.randrange(1 << 32))
+    out[band] = np.clip(rng.uniform(0.02, 0.15) + gen.normal(0.0, 0.03, int(band.sum())), 0.0, 0.28)
+    return out
+
+
 class HC18Dataset(Dataset):
-    def __init__(self, entries: list[dict], train: bool, use_augment: bool = True):
+    def __init__(self, entries: list[dict], train: bool, use_augment: bool = True, occlude: bool = False):
         self.entries = entries
         self.train = train
         self.use_augment = use_augment
+        self.occlude = occlude
         self._pairs = [load_pair(entry) for entry in entries]
 
     def __len__(self):
@@ -135,7 +161,7 @@ class HC18Dataset(Dataset):
         image, mask = resize_pair(*self._pairs[i])
         if self.train and self.use_augment:
             rng = random.Random()
-            image, mask = augment(image, mask, rng)
+            image, mask = augment(image, mask, rng, occlude=self.occlude)
         return to_tensor(image), torch.from_numpy(mask).unsqueeze(0)
 
 
@@ -152,6 +178,25 @@ def dice_loss(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     probs = torch.sigmoid(logits)
     intersection = (probs * target).sum()
     return 1.0 - (2.0 * intersection + 1.0) / (probs.sum() + target.sum() + 1.0)
+
+
+
+def rim_weighted_bce(logits: torch.Tensor, target: torch.Tensor, rim_weight: float) -> torch.Tensor:
+    """rim(边界带)像素加权 BCE;rim_weight=0 时退化为普通 BCE(默认路径零开销)。"""
+    import torch.nn.functional as F
+
+    if not rim_weight:
+        return F.binary_cross_entropy_with_logits(logits.float(), target)
+    from scipy import ndimage
+
+    with torch.no_grad():
+        weights = []
+        for sample in (target[:, 0] > 0.5).cpu().numpy():
+            rim = sample ^ ndimage.binary_erosion(sample, np.ones((3, 3), dtype=bool))
+            weights.append(1.0 + rim_weight * rim.astype(np.float32))
+        w = torch.from_numpy(np.stack(weights)).unsqueeze(1).to(logits.device)
+    error = F.binary_cross_entropy_with_logits(logits.float(), target, reduction="none")
+    return (error * w).sum() / w.sum()
 
 
 def mask_to_head_golds(mask: np.ndarray, entry: dict) -> list[tuple[float | None, float]]:
@@ -219,6 +264,8 @@ def evaluate(model: torch.nn.Module, entries: list[dict], device: str) -> dict:
         "within_2mm": round(float((errors <= 2).mean()), 4) if len(errors) else None,
         "within_5mm": round(float((errors <= 5).mean()), 4) if len(errors) else None,
         "within_10mm": round(float((errors <= 10).mean()), 4) if len(errors) else None,
+        "p90_ae_mm": round(float(np.percentile(errors, 90)), 2) if len(errors) else None,
+        "tail_ge7mm": int((errors >= 7).sum()) if len(errors) else None,
         "seconds": round(time.time() - started, 1),
     }
 
@@ -236,7 +283,7 @@ def train(args: argparse.Namespace) -> dict:
     model = build_model(pretrained=not args.no_pretrain).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
     loader = DataLoader(
-        HC18Dataset(fit_entries, train=True, use_augment=not args.no_augment),
+        HC18Dataset(fit_entries, train=True, use_augment=not args.no_augment, occlude=args.occlude),
         batch_size=args.batch,
         shuffle=True,
         num_workers=args.workers,
@@ -258,7 +305,7 @@ def train(args: argparse.Namespace) -> dict:
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type="cuda" if device == "cuda" else "cpu", dtype=torch.bfloat16):
                 logits = model(image)["out"]
-                loss = torch.nn.functional.binary_cross_entropy_with_logits(logits, mask) + dice_loss(logits, mask)
+                loss = rim_weighted_bce(logits, mask, args.rim_weight) + dice_loss(logits, mask)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
@@ -294,6 +341,8 @@ def train(args: argparse.Namespace) -> dict:
             "tag": args.tag,
             "augment": not args.no_augment,
             "pretrained": not args.no_pretrain,
+            "occlude": args.occlude,
+            "rim_weight": args.rim_weight,
             "seed": args.seed,
             "epochs": args.epochs,
         },
@@ -325,6 +374,8 @@ def main() -> None:
     parser.add_argument("--tag", default=None, help="ablation variant; writes data/analysis/hc18-unet-<tag>/")
     parser.add_argument("--no-augment", action="store_true", help="ablation: disable data augmentation")
     parser.add_argument("--no-pretrain", action="store_true", help="ablation: train from random initialization")
+    parser.add_argument("--occlude", action="store_true", help="tail-targeted: synthetic acoustic-shadow occlusion on the ring band")
+    parser.add_argument("--rim-weight", type=float, default=0.0, help="tail-targeted: extra BCE weight on mask rim pixels")
     args = parser.parse_args()
     bundle = train(args)
     print(json.dumps({k: bundle[k] for k in ("fit_images", "holdout_images", "best_epoch", "validation_final")}, ensure_ascii=False, indent=1))
