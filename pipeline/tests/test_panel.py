@@ -2,7 +2,7 @@ import json
 
 import httpx
 from puma.config import Settings
-from puma.panel import load_panel_rows, majority, parse_vote, vote_row
+from puma.panel import load_panel_rows, load_prediction_rows, majority, parse_vote, vote_row
 from puma.provider import Provider
 from pydantic import SecretStr
 
@@ -98,3 +98,16 @@ def test_load_panel_rows_restores_identity(tmp_path):
     assert rows[0]["candidate"] == "150 mm" and rows[0]["reference"] == "151 mm"
     assert rows[1]["candidate"] == "延髓" and rows[1]["reference"] == "小脑"
     assert rows[0]["strategy"] == "tool_vqa"
+
+
+def test_load_prediction_rows_filters_measurement(tmp_path):
+    preds = tmp_path / "experiments" / "predictions"
+    preds.mkdir(parents=True)
+    lines = [
+        {"record_id": "a", "strategy": "tool_vqa", "abstained": False, "reference": "HC: 310.5 mm", "answer": "312 mm"},
+        {"record_id": "b", "strategy": "tool_vqa", "abstained": True, "reference": "HC: 300 mm", "answer": ""},
+        {"record_id": "c", "strategy": "direct_vqa", "abstained": False, "reference": "Maternal cervix", "answer": "cervix"},
+    ]
+    (preds / "r1.jsonl").write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
+    rows = load_prediction_rows("r1", tmp_path)
+    assert len(rows) == 1 and rows[0]["record_id"] == "a" and rows[0]["candidate"] == "312 mm"

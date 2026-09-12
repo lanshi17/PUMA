@@ -63,6 +63,32 @@ def load_panel_rows(run_id: str, data_dir: Path) -> list[dict]:
     return rows
 
 
+def load_prediction_rows(run_id: str, data_dir: Path) -> list[dict]:
+    """测量行面板：冻结预测里未弃答、金标含 mm/cm 数值的行（工具采纳阈值校准的评估对象）。"""
+    import re
+
+    path = data_dir / "experiments" / "predictions" / f"{run_id}.jsonl"
+    if not path.exists():
+        return []
+    rows = []
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        record = json.loads(line)
+        reference = (record.get("reference") or "").lower()
+        if record.get("abstained") or not re.search(r"\d+(\.\d+)?\s*(mm|cm)", reference):
+            continue
+        rows.append(
+            {
+                "sample": index,
+                "record_id": record["record_id"],
+                "strategy": record["strategy"],
+                "question": "头围超声测量：参考金标准读数与候选答案如下，评估候选。",
+                "reference": record["reference"],
+                "candidate": record["answer"],
+            }
+        )
+    return rows
+
+
 def parse_vote(text: str) -> dict:
     stripped = text.strip()
     if stripped.startswith("```"):
@@ -115,17 +141,18 @@ async def vote_row(providers: list[Provider], row: dict) -> dict:
     }
 
 
-async def run_panel(run_ids: list[str], judges: list[str], data_dir: Path) -> None:
+async def run_panel(run_ids: list[str], judges: list[str], data_dir: Path, scope: str = "blind") -> None:
     settings = get_settings()
     providers = [Provider(settings.model_copy(update={"model": model})) for model in judges]
     out_dir = data_dir / "analysis" / "rescoring"
     for run_id in run_ids:
-        rows = load_panel_rows(run_id, data_dir)
+        rows = load_panel_rows(run_id, data_dir) if scope == "blind" else load_prediction_rows(run_id, data_dir)
         if not rows:
-            print(f"[panel] {run_id}: 无盲评行，跳过")
+            print(f"[panel] {run_id}: 无 {scope} 行，跳过")
             continue
         results = await asyncio.gather(*(vote_row(providers, row) for row in rows))
-        artifact = out_dir / f"{run_id}.panel.jsonl"
+        suffix = "panel" if scope == "blind" else "panel-measurement"
+        artifact = out_dir / f"{run_id}.{suffix}.jsonl"
         with artifact.open("w", encoding="utf-8") as stream:
             for result in results:
                 stream.write(json.dumps(result, ensure_ascii=False) + "\n")
@@ -140,7 +167,7 @@ async def run_panel(run_ids: list[str], judges: list[str], data_dir: Path) -> No
                 "clinical_accept_rate": round(statistics.mean(cli), 3) if cli else None,
                 "abstained_votes": sum(1 for r in sub for v in r["votes"] if v["reason"] == "评委调用失败"),
             }
-        (out_dir / f"{run_id}.panel_summary.json").write_text(
+        (out_dir / f"{run_id}.{suffix}_summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8"
         )
         print(f"[panel] {run_id}: {len(results)} 行 -> {artifact.name}")
@@ -151,10 +178,11 @@ async def run_panel(run_ids: list[str], judges: list[str], data_dir: Path) -> No
 def main() -> None:
     parser = argparse.ArgumentParser(description="多 AI 投票委员会（AI 代理，不构成临床结论）")
     parser.add_argument("--run", required=True, help="实验 id，逗号分隔（需已有 blind.csv）")
+    parser.add_argument("--scope", choices=["blind", "measurement"], default="blind")
     parser.add_argument("--judges", default=",".join(DEFAULT_JUDGES))
     parser.add_argument("--data-dir", default="data")
     args = parser.parse_args()
-    asyncio.run(run_panel(args.run.split(","), args.judges.split(","), Path(args.data_dir)))
+    asyncio.run(run_panel(args.run.split(","), args.judges.split(","), Path(args.data_dir), args.scope))
 
 
 if __name__ == "__main__":
