@@ -122,9 +122,10 @@ def augment(image: np.ndarray, mask: np.ndarray, rng: random.Random) -> tuple[np
 
 
 class HC18Dataset(Dataset):
-    def __init__(self, entries: list[dict], train: bool):
+    def __init__(self, entries: list[dict], train: bool, use_augment: bool = True):
         self.entries = entries
         self.train = train
+        self.use_augment = use_augment
         self._pairs = [load_pair(entry) for entry in entries]
 
     def __len__(self):
@@ -132,21 +133,20 @@ class HC18Dataset(Dataset):
 
     def __getitem__(self, i):
         image, mask = resize_pair(*self._pairs[i])
-        if self.train:
+        if self.train and self.use_augment:
             rng = random.Random()
             image, mask = augment(image, mask, rng)
         return to_tensor(image), torch.from_numpy(mask).unsqueeze(0)
 
 
-def build_model() -> torch.nn.Module:
+def build_model(pretrained: bool = True) -> torch.nn.Module:
     from torchvision.models import segmentation
 
-    model = segmentation.deeplabv3_resnet50(weights="DEFAULT")
+    model = segmentation.deeplabv3_resnet50(weights="DEFAULT" if pretrained else None)
     final = model.classifier[-1]
     model.classifier[-1] = torch.nn.Conv2d(final.in_channels, 1, kernel_size=1)
     model.aux_classifier = None
     return model
-
 
 def dice_loss(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     probs = torch.sigmoid(logits)
@@ -233,10 +233,10 @@ def train(args: argparse.Namespace) -> dict:
     fit_entries = [entry for entry in train_entries if entry["examination"] not in held]
     hold_entries = [entry for entry in train_entries if entry["examination"] in held]
     torch.manual_seed(args.seed)
-    model = build_model().to(device)
+    model = build_model(pretrained=not args.no_pretrain).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
     loader = DataLoader(
-        HC18Dataset(fit_entries, train=True),
+        HC18Dataset(fit_entries, train=True, use_augment=not args.no_augment),
         batch_size=args.batch,
         shuffle=True,
         num_workers=args.workers,
@@ -248,7 +248,7 @@ def train(args: argparse.Namespace) -> dict:
     )
     history = []
     best = None
-    bundle_dir = data_dir / BUNDLE_DIR
+    bundle_dir = data_dir / (f"{BUNDLE_DIR}-{args.tag}" if args.tag else BUNDLE_DIR)
     bundle_dir.mkdir(parents=True, exist_ok=True)
     for epoch in range(args.epochs):
         model.train()
@@ -290,6 +290,13 @@ def train(args: argparse.Namespace) -> dict:
     final = evaluate(model, val_entries, device)
     bundle = {
         "model": "deeplabv3_resnet50-contour-v1",
+        "variant": {
+            "tag": args.tag,
+            "augment": not args.no_augment,
+            "pretrained": not args.no_pretrain,
+            "seed": args.seed,
+            "epochs": args.epochs,
+        },
         "device": device,
         "fit_images": len(fit_entries),
         "holdout_images": len(hold_entries),
@@ -315,6 +322,9 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=20260909)
     parser.add_argument("--quick", action="store_true", help="3-epoch smoke run")
+    parser.add_argument("--tag", default=None, help="ablation variant; writes data/analysis/hc18-unet-<tag>/")
+    parser.add_argument("--no-augment", action="store_true", help="ablation: disable data augmentation")
+    parser.add_argument("--no-pretrain", action="store_true", help="ablation: train from random initialization")
     args = parser.parse_args()
     bundle = train(args)
     print(json.dumps({k: bundle[k] for k in ("fit_images", "holdout_images", "best_epoch", "validation_final")}, ensure_ascii=False, indent=1))
