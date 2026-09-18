@@ -15,7 +15,6 @@ import {
   FileImage,
   FlaskConical,
   History,
-  ImagePlus,
   Info,
   Layers3,
   LoaderCircle,
@@ -256,9 +255,6 @@ function App() {
                     : "在验证集上比较策略，锁定配置后进行最终测试。"}
               </p>
             </div>
-            <div className="heading-mark" aria-hidden="true">
-              <currentNavigation.icon size={30} strokeWidth={1.2} />
-            </div>
           </div>
           {!checking && (serviceIssue || !configured) && (
             <div className="service-notice">
@@ -479,6 +475,7 @@ function Questions({ configured }: { configured: boolean }) {
               selectFile(event.dataTransfer.files[0]);
             }}
           >
+            <span className="stage-ruler" aria-hidden="true" />
             <div className="stage-top">
               <span>
                 <span className="small-dot" />
@@ -499,13 +496,25 @@ function Questions({ configured }: { configured: boolean }) {
                 onClick={() => input.current?.click()}
                 disabled={busy}
               >
-                <div className="scan-frame">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                  <ImagePlus size={37} strokeWidth={1.25} />
-                </div>
+                <svg
+                  className="biometry-mark"
+                  viewBox="0 0 230 170"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <ellipse
+                    className="bm-ellipse"
+                    cx="115"
+                    cy="85"
+                    rx="88"
+                    ry="64"
+                  />
+                  <g className="bm-caliper">
+                    <line x1="14" y1="85" x2="216" y2="85" />
+                    <line x1="14" y1="76" x2="14" y2="94" />
+                    <line x1="216" y1="76" x2="216" y2="94" />
+                  </g>
+                </svg>
                 <strong>拖入一张超声图像</strong>
                 <span>或点击此处选择文件</span>
                 <small>PNG、JPEG、WebP · 最大 10 MiB</small>
