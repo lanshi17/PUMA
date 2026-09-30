@@ -42,3 +42,6 @@ evidence/independent-verifier/r6b_probe_live.py
 # 保留，因为它们无法被回放。
 evidence/independent-verifier/probe_backend.json
 evidence/independent-verifier/r6b_probe_code.log
+
+# Added by ggshield
+.cache_ggshield
