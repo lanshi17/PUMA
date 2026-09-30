@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 1 | `tools/capture_parse_inputs.py:19`（硬编码） | `openapi-jvMl…` | 源码里已无硬编码（2026-09-29 改为读 `PUMA_PARSE_INPUTS_KEY`，缺失时 rc=2）；`.env` 里也没有设它；扫描器不再命中 | ✅ 已消除 |
 | 2 | `.env:7`（生效行） | `sk-83f562c05…` | 现在是 `sk-oEscjQWxE…`（长度 51）—— **值已换** | ✅ 已轮换 |
-| 2b | `.env:4`（**注释行**） | `sk-ws-H.PMXL…` | **原样留着**（整行以 `#` 开头，没有任何进程会读它） | ⚠️ 残留，见 §3 |
+| 2b | `.env:4`（**注释行**） | `sk-ws-H.PMXL…` | **已删除**（2026-09-30，用户确认该键已在 provider 侧吊销后授权删除）；删除自证：新旧文件只差这一行（行数 19 → 18），`.env` 现在只剩生效的 `sk-oEscjQW…` | ✅ 已清除 |
 
 复核用的命令与输出（都是真跑的，不是抄的）：
 
@@ -18,7 +18,7 @@
 |---|---|
 | `python3 tools/secret_scan.py --scan <16 个边界路径>` | `密钥扫描通过：16 个路径内无形态明确的凭据，也无高熵赋值常量`，**rc=0** |
 | `python3 tools/secret_scan.py --self-test` | 负控通过（3 个样本全命中、占位符不误报、无后缀 `.env` 既被选中也被报出），**rc=0** |
-| `python3 tools/secret_scan.py --report .` | 3 处**边界外提示**（不是判定）：`.env` 的两串 `sk-`（其中一串是注释里的旧值）、`evidence/independent-verifier/r6b_probe_live.py` 里验证者**自造**的高熵样本、`.git/objects/*` 里带 allow 标记的行 |
+| `python3 tools/secret_scan.py --report .` | 删除前 3 处、**删除后 4 处**（都是**边界外提示**，不是判定）：`.env` 里那串**生效的** `sk-oEscjQWxE…`（这是当前在用的键，本来就该在）、`evidence/independent-verifier/r6b_probe_live.py` 里验证者**自造**的高熵样本、`.git/objects/*` 里带 allow 标记的行。原来的 `sk-ws-H.PMXL…` 命中已消失 |
 | `git grep -n "<三个前缀>" HEAD` | 命中的**全部是被遮盖的记录**（`sk-83f562c05…`、`sk-ws-H.PMXL…`、`openapi-jvMl…` 出现在 evidence 与日志里），**没有完整值** |
 
 **更正一条我自己写错的复核命令**：原文第 4 步写 `--scan .` 期望 rc=0 —— 那是错的。`--scan .` 会把 `.env`、
@@ -34,19 +34,25 @@
   原稿那句"历史中从未出现"太绝对。这也正是"轮换优先于删文件"的理由：删文件改不了已经公开的片段，
   换值可以。
 
-## 3. 唯一残留：`.env:4` 那行注释
+## 3. 残留已清除：`.env:4` 那行注释（2026-09-30 收尾）
 
 ```
-.env:4  #PUMA_API_KEY=sk-ws-H.PM…      ← 旧键，被注释掉后留在本地
-.env:7  PUMA_API_KEY=sk-oEscjQW…      ← 当前生效（已轮换）
+删除前  .env:4  #PUMA_API_KEY=sk-ws-H.PM…      ← 旧键，注释掉的残留
+删除前  .env:7  PUMA_API_KEY=sk-oEscjQW…      ← 当前生效（已轮换）
+
+删除后  .env:6  PUMA_API_KEY=sk-oEscjQW…      ← 全文件只剩这一个凭据形状的串
 ```
 
-它不生效、不进 git（`.gitignore` 覆盖 `.env`），但两件事要你定：
+用户确认该键**已在 provider 侧吊销**，并要求删除这一行。删除动作与自证：
 
-1. 这枚 `sk-ws-…` 在 provider 侧**吊销了吗**？如果没吊销，它仍是一份有效凭据躺在磁盘上（虽然没有任何
-   程序在读它）。
-2. 要不要**删掉这一行**？删除是纯本地的、不会影响任何行为（整行被注释）。**我没有替你删**：`.env` 是
-   你的本地凭据文件，动它应该由你点头。
+* 只删这一行：删前把整个文件复制到 `.tmp/env-before-delete.txt`（`.tmp/` 不入库），删后断言
+  "旧文件 == 新文件的前半 + 这一行 + 新文件的后半"，并且**该行必须以 `#` 开头**（否则脚本拒绝执行）。
+  行数 19 → 18。
+* 删除后复扫：16 个边界路径 `rc=0`；`--report .` 里 `sk-ws-H.PMXL…` 的命中消失，`.env` 只剩生效键。
+* `.env` 依旧被 `.gitignore` 覆盖、不进任何提交 —— 这一点没有变。
+
+**结论：`evidence/CREDENTIAL-ACTION-REQUIRED.md` 这份清单已全部执行完毕**（三处凭据：源码硬编码已消除、
+生效键已轮换、注释残留已删除）。本文件保留为记录，不再是待办。
 
 ---
 
