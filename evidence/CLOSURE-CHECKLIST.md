@@ -1,17 +1,18 @@
 # 收口清单（Sign-off index）
 
-- 冻结修订（**当前**，令牌吊销 + 邮箱归属验证 + 第 6 轮盲测修复之后）：`tree_sha256 = 65819c64ba1a08d4ca99e0e6ebb74cfaef72d7633831a3680bdded2b3faf6bed`（**111 文件**）
+- 冻结修订（**当前**，第 7 轮收口：启动自述 + 护甲"改动行覆盖"的基线修复）：`tree_sha256 = c36918ee900ad3a3b7953a44d5c48adc385647a7299b2e84eb704ae6c43e1ac0`（**113 文件**，另钉 **13 个检查器脚本哈希**）
 - 复算：`python3 tools/source_state.py --verify evidence/source-state.json`
-- 最终一次新鲜运行：`tools/gauntlet-api-sdk.sh` → **13 层全过，664 s**（`evidence/gauntlet-summary.json`）
-- 上一版冻结修订（仅后端交付，已由本轮扩展取代）：`b4a9b150…`（85 文件，11 层）
+- 最终一次新鲜运行：`tools/gauntlet-api-sdk.sh` → **13 层全过，705 s**（`evidence/gauntlet-summary.json`）
+- 上一版冻结修订（令牌吊销 + 邮箱归属验证 + 第 6 轮修复，已由本轮取代）：`65819c64…`（111 文件）；再上一版（仅后端交付）：`b4a9b150…`（85 文件，11 层）
 - 本文件是**索引/签核表**，不引入新证据：每一行都指向 EVIDENCE 里已有的原始记录。
   任何"状态"栏都不允许出现"未跑却写 pass"（SPEC M8）。
 
 ## 0. 一句话状态
 
-后端 **92** / SDK **24** / pytest **103** 全绿；手工变异体 **58/58 全杀 0 活**；源码清单逐文件哈希一致
-（111 文件）；gauntlet **13 层全过（660 s）**；**独立盲测 6 轮**（第 1 轮未执行；第 2 轮找出严重鉴权绕过；
-第 3–5 轮签字；第 6 轮针对本轮 C/D 能力）。
+后端 **98** / SDK **24** / pytest **103** 全绿；手工变异体 **60/60 全杀 0 活**；源码清单逐文件哈希一致
+（113 文件 + 13 检查器）；gauntlet **13 层全过（705 s）**，其中改动行覆盖层基线 `79bfab4` **命中 3/3**；
+**独立盲测 6 轮**（第 1 轮未执行；第 2 轮找出严重鉴权绕过；第 3–5 轮签字；第 6 轮针对 C/D 能力）。
+**第 7 轮（本轮）不是盲测**：它只收掉 R6F 记下的键名层边界 + 修了护甲自身的一个误报，明细见 EVIDENCE §18。
 
 **第 6 轮（R6B）判词是"信带保留"**，并给出两处我自己没找到的真实缺陷：
 
@@ -43,10 +44,11 @@
 > 两个闭集配置（`mode`/`delivery`）的误配不再可能静默发生。在 `mode=code` + `delivery=smtp` +
 > `smtp-start-tls=true` 的正确配置下，我找不到会阻塞生产安全的问题。
 
-它同时坚持**不能**写成"生产就绪"（需要运维真的开 STARTTLS、改 delivery、看日志）。另有一条它新指出、
-我选择**如实入档而不在收口前再动代码**的边界：环境变量**键名**拼错（如 `PUMA_AUTH_OWNERSHIP_MOED=code`）
-时服务照常起、0 告警、真名保持默认 `off` —— 这是所有环境变量共有的通病（`PUMA_DB_URLL` 一样），
-建议的修法是"启动打一行生效值 INFO"或"扫描前缀已知但键名未知的项打 WARN"。见 EVIDENCE §17.8。
+它同时坚持**不能**写成"生产就绪"（需要运维真的开 STARTTLS、改 delivery、看日志）。它新指出的那条
+键名层边界（环境变量**键名**拼错时服务照常起、真名保持默认值），**本轮已按它建议的第一种修法收掉**：
+`AuthConfigReport` 启动打两行 INFO —— `puma.auth effective configuration:`（代码真正会用的值）与
+`puma.auth keys declared in the environment:`（环境里的原始拼写，含大写下划线的环境变量，凭据只报
+`(set)`）；三条真启动情形的对照表与"这只是可见、不是拦截"的边界见 EVIDENCE §18。
 
 **它明确回答过"能不能读成 `mode=code` 的生产部署已安全"：不能** —— 差的不是这两处修复，而是传输层默认明文、
 "生产必须自己把 delivery 改成 smtp"（文档已披露，属运维要求）与 `scope=mailbox` 的 TOCTOU（晚一次）。
@@ -135,7 +137,7 @@
 | **Java 改动行覆盖率** = `UNAVAILABLE` | 离线缓存只读、无 jacoco/PITest；替代证据是变异层 + 撤销实验（更接近"这条线有没有被测到"） | 有网络的构建环境 |
 | 零**真实** provider 调用 | 纪律决定：不用别人的 key 发真实请求；冒烟用 fixture（`coverage: 0.0`、`fixture_model_calls: 22`） | 凭据 owner 授权后 |
 | 人手绕过工具链跑 `mvn test` 可能被陈旧 class 骗 | 只能在"人都用 gauntlet/变异器"这条路径上防；已在第 3 轮把机制写清 | 约定俗称 |
-| 报告 JSON 的 sha256 跨次不可复现 | JSON 含每轮耗时；**跨次冻结凭据改用渲染表** `evidence/mutation-table.md`（当前 `a61cf964…`，逐字节稳定；旧值 `3b846cae…` 对应 38 行旧表） | 已处置 |
+| 报告 JSON 的 sha256 跨次不可复现 | JSON 含每轮耗时；**跨次冻结凭据改用渲染表** `evidence/mutation-table.md`（当前 `ff767a4b…`，60 行；旧值 `a61cf964…` 对应 58 行表、`3b846cae…` 对应 38 行表，均已作废） | 已处置 |
 | ~~token 吊销 / 邮箱归属验证~~ | **本轮已实现**（新 SPEC 批准 + 实现 + 护甲 + 变异体 + 第 6 轮盲测）；SSO/OIDC 仍在范围外 | 已处置；SSO 需真实 IdP |
 | ~~**真实 TLS 握手路径未测**~~ → 已覆盖并因此抓到真实缺陷 | 第 6 轮盲测用自建 CA 证明 STARTTLS **只校链不校名**（可冒充中转收割 AUTH 凭据与验证码）；已修为 endpoint identification + `SmtpMailSenderTlsTest`(3) 真握手（含 RED 演练）。残留：`AUTH LOGIN` 仍只验 base64 负载，未对真实供应商发信（离线） | 已处置（见 EVIDENCE §17.2） |
 | **`scope=mailbox` 不中断进行中的请求** | 无状态鉴权的固有性质：吊销保证"下一次请求进不来" | 设计选择，已明写 |
@@ -144,11 +146,13 @@
 | **新 SPEC 不在源码清单边界内** | 清单只钉"被验证源码集" + 原始 SPEC；新增设计文档与 `docs/*.md` 同类（见 EVIDENCE §16.7 第 8 条）。要改边界就得改工具 + 重跑，会推翻正在进行的第 6 轮验证 | 已明写；需要时下一轮再做 |
 | `docs/plans/2026-09-06-*.md` 仍描述 React/Vite 前端 | 属于历史计划文档，改动会改树、推翻当前签字 | 需要你确认是否清理 |
 | 两处历史凭据待轮换 | 需 provider 侧权限 | **你** → `evidence/CREDENTIAL-ACTION-REQUIRED.md` |
+| **拼错的键名不会被拦下**（第 7 轮） | 只做到"启动日志里可见"：两行对照能看出"配了没生效"，但服务照常起、照默认值跑。要拦下就得有合法键名清单（会腐烂，且会把 `PUMA_DB_URLL` 这类无关拼写卷进来），本轮选择不引入 —— 见 EVIDENCE §18.3 | 设计取舍，已明写 |
+| **第 7 轮没有独立盲测复核** | 这条是 R6F 建议的方向、我自己实现并自证（6 单测 + 3 次真启动 + 2 条变异体）；要按前六轮标准算数得再请一次复验 | 需要时再叫验证者 |
 
 ## 5. 五个数字怎么自己复算（30 秒–5 分钟）
 
 ```bash
-python3 tools/source_state.py --verify evidence/source-state.json   # 111 文件 + tree_sha256
+python3 tools/source_state.py --verify evidence/source-state.json   # 113 文件 + tree_sha256 + 13 检查器哈希
 tools/gauntlet-api-sdk.sh                                           # 13 层；约 10 分钟；末层自证源码未变
 python3 -c "import json;d=json.load(open('evidence/gauntlet-summary.json'));print(len(d['layers']),d['duration_seconds'])"
 python3 -c "import json;d=json.load(open('evidence/mutation-report.json'));print(d['total'],d['killed'],d['survived'])"

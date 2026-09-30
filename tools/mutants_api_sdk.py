@@ -338,6 +338,15 @@ MUTANTS: list[tuple[str, str, str, str, str, str, str]] = [
      "            accessCode.set(null);",
      "            // 一次性码继续留着",
      "S22", "mailbox 吊销后仍保留已消费的一次性码：下一次续期必然 401"),
+
+    # ---------------- 启动配置自述（第 6 轮 R6F 保留项：键名拼错不该静默）
+    ("MUT-BE-59", "backend", "backend/src/main/java/org/puma/auth/AuthConfigReport.java",
+     'return value.isBlank() ? "(empty)" : "(set)";', "return value;",
+     "S25", "日志脱敏分支被删：JWT 签名密钥与 SMTP 密码明文进启动日志"),
+    ("MUT-BE-60", "backend", "backend/src/main/java/org/puma/auth/AuthConfigReport.java",
+     "return name.toLowerCase(Locale.ROOT).replace('_', '.').startsWith(PREFIX);",
+     "return name.toLowerCase(Locale.ROOT).startsWith(PREFIX);",
+     "S25", "环境变量拼写（大写下划线）不再算本命名空间：拼错的键又变回静默"),
 ]
 
 

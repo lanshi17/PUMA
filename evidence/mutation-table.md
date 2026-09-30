@@ -1,8 +1,8 @@
 <!-- 机器生成，请勿手改（渲染脚本与命令见 EVIDENCE 第 14.9.1 节）-->
 
-`evidence/mutation-report.json` sha256 = `b6fb06d352443fdf83e50e028562fb01d9944bc22e97df2ce17701950bf1ab3f`
+`evidence/mutation-report.json` sha256 = `d038be07dd92d1a1459b2ccb0c11de3c5ff99d4e429dc43e33205092a78de289`
 
-总数 **58**，杀死 **58**，存活 **[]**，编译失败 **0**
+总数 **60**，杀死 **60**，存活 **[]**，编译失败 **0**
 
 | 变异体 | 套件 | 场景 | 文件 | 判决 | 最先失败的用例（最多 2 个） |
 |---|---|---|---|---|---|
@@ -64,3 +64,5 @@
 | MUT-SDK-8 | sdk | S20 | `sdk/HttpTransport.java` | killed | `PumaClientTest.challengeIsAnonymousEvenWhenTheClientHoldsCredentials` |
 | MUT-SDK-9 | sdk | S15 | `sdk/PumaClient.java` | killed | `PumaClientTest.mailboxRevokeForgetsTheSpentOneTimeCode`、`PumaClientTest.revokeDropsTheCachedTokenSoTheNextCallReauthenticates` |
 | MUT-SDK-10 | sdk | S22 | `sdk/PumaClient.java` | killed | `PumaClientTest.mailboxRevokeForgetsTheSpentOneTimeCode` |
+| MUT-BE-59 | backend | S25 | `auth/AuthConfigReport.java` | killed | `AuthConfigReportTest.configurationFileSpellingIsRecognisedToo`、`AuthConfigReportTest.effectiveConfigurationListsBoundValuesAndMasksCredentials` |
+| MUT-BE-60 | backend | S25 | `auth/AuthConfigReport.java` | killed | `AuthConfigReportTest.misspelledKeyAppearsInTheDeclaredLineWhileTheEffectiveValueStaysDefault` |

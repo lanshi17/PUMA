@@ -10,15 +10,24 @@ fail-closed 约定：
   * 目标文件不可读、git 取不到 diff、pytest 收集不到用例 → 退出码 2（检查器故障，不算通过）
   * 有目标行未执行 → 退出码 1（列出未命中行）
   * 全部命中 → 退出码 0
+  * 相对基线**没有任何 Python 生产文件改动** → 退出码 0，并打印 `vacuous`（本层无目标行可测，
+    这不是覆盖证明；与"边界写错"用 `pipeline/` 下是否有改动区分，后者仍是退出码 2）
   * `--self-test`：拿一个**必然不会执行**的行当目标，断言检查器确实会失败（负控）。
     负控通过只证明"已知坏例走得到失败路径"，不证明它认得出所有违反。
 
 用法：
-    pipeline/.venv/bin/python tools/coverage_changed_lines.py [--self-test]
+    pipeline/.venv/bin/python tools/coverage_changed_lines.py [--self-test] [--base REV]
+
+diff 基线取 `--base` > 环境变量 `PUMA_COVERAGE_BASE` > **上一版冻结记录的 `git_revision`**
+（`git show HEAD:evidence/source-state.json` 的 `head_commit_for_context`/`git_revision`）> `HEAD`。为什么不写死 HEAD：改动一旦提交，
+`git diff HEAD` 就空了，本层会以"检查器故障"收场 —— 第一次遇到就是本轮（Python 改动已提交、
+本轮只有 Java 改动）。记下冻结时的 HEAD，下一版才总能算"相对上一版冻结改了什么"。
 """
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -37,10 +46,30 @@ def fail_closed(message: str) -> None:
     sys.exit(2)
 
 
-def changed_lines() -> dict[str, set[int]]:
+def resolve_base() -> str:
+    """diff 基线：`--base` > `PUMA_COVERAGE_BASE` > 上一版冻结记录的 `git_revision` > `HEAD`。"""
+    explicit = os.environ.get("PUMA_COVERAGE_BASE")
+    if explicit:
+        return explicit
+    previous = subprocess.run(
+        ["git", "show", "HEAD:evidence/source-state.json"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    if previous.returncode == 0:
+        try:
+            document = json.loads(previous.stdout)
+        except json.JSONDecodeError:
+            document = {}
+        recorded = document.get("git_revision") or document.get("head_commit_for_context")
+        if isinstance(recorded, str) and recorded.strip():
+            return recorded.strip()
+    return "HEAD"
+
+
+def changed_lines(base: str) -> dict[str, set[int]]:
     """目标行来自版本控制输入（git diff），不是手抄的行号。"""
     result = subprocess.run(
-        ["git", "diff", "--unified=0", "--no-color", "--", *PRODUCTION_FILES],
+        ["git", "diff", "--unified=0", "--no-color", base, "--", *PRODUCTION_FILES],
         cwd=ROOT, capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
@@ -63,7 +92,18 @@ def changed_lines() -> dict[str, set[int]]:
                 targets[current].update(range(first, first + length))
     targets = {name: lines for name, lines in targets.items() if lines}
     if not targets:
-        fail_closed("git diff 在被验证的 Python 生产文件里没有任何改动行（边界写错了？）")
+        # 目标为空有两种可能，必须分开：本轮真的没动 Python 生产文件（合法，本层 vacuous），
+        # 或者边界写错了（比如生产文件没列全）。用"pipeline/ 下相对基线有没有任何改动"来分辨。
+        wider = subprocess.run(
+            ["git", "diff", "--name-only", base, "--", "pipeline"],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        if wider.returncode != 0:
+            fail_closed(f"git diff pipeline/ 失败：{wider.stderr.strip()}")
+        if wider.stdout.strip():
+            fail_closed("pipeline/ 下有改动（" + ", ".join(wider.stdout.split())
+                        + "）但被验证的生产文件里没有改动行 —— 边界写错了？")
+        return {}
     for name in targets:
         if not (ROOT / name).is_file():
             fail_closed(f"diff 里的文件不存在：{name}")
@@ -149,11 +189,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true",
                         help="负控：把目标换成一个必然不执行的行，断言检查器会失败")
+    parser.add_argument("--base", default=None,
+                        help="diff 基线（默认：上一版冻结记录的 git_revision，否则 HEAD）")
     args = parser.parse_args()
 
-    targets = changed_lines()
+    base = args.base or resolve_base()
+    targets = changed_lines(base)
     if args.self_test:
-        first = min(targets)
+        # 负控不依赖 diff：它证明的是"未命中会走失败路径"，所以固定拿第一个生产文件的注释行。
+        first = PRODUCTION_FILES[0]
         comment_line = find_comment_line(ROOT / first)
         if comment_line is None:
             fail_closed("找不到可用于负控的注释行")
@@ -165,6 +209,11 @@ def main() -> int:
         print("负控通过：检查器确实会失败（已知坏例走得到失败路径）")
         return 0
 
+    if not targets:
+        print(f"改动行覆盖（SUBSTITUTED，基线 {base}）：相对基线没有 {', '.join(PRODUCTION_FILES)} "
+              "的改动 → 无目标行，本层 vacuous（不构成覆盖证明）")
+        return 0
+    print(f"基线：{base}")
     return evaluate(targets, trace_suite(targets))
 
 

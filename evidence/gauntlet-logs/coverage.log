@@ -10,10 +10,11 @@ pipeline/.venv/lib/python3.12/site-packages/starlette/testclient.py:53
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 passed, 2 warnings in 6.23s
+23 passed, 2 warnings in 6.32s
 改动行覆盖（SUBSTITUTED, sys.settrace，测试集 pipeline/tests/test_records_paging.py pipeline/tests/test_data.py）：命中 0/1
   未命中 pipeline/puma/app.py:6
 负控通过：检查器确实会失败（已知坏例走得到失败路径）
+基线：79bfab448b00c7b18385a90d030971f3eaaee446
 .......................                                                  [100%]
 =============================== warnings summary ===============================
 pipeline/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
@@ -25,5 +26,5 @@ pipeline/.venv/lib/python3.12/site-packages/starlette/testclient.py:53
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 passed, 2 warnings in 6.29s
+23 passed, 2 warnings in 6.40s
 改动行覆盖（SUBSTITUTED, sys.settrace，测试集 pipeline/tests/test_records_paging.py pipeline/tests/test_data.py）：命中 3/3

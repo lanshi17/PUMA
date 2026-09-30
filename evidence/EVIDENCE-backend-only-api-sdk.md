@@ -835,6 +835,8 @@ def short_test(name):                                            # 取 Class.met
   （旧值 `3b846cae…` 对应 38 行那张表，已作废；报告 JSON 内仍含每轮耗时字段，**依旧不适合**当跨次凭据）。
 - 表内 58 行与报告 58 条一一对应，判决列全 `killed`、存活列表为空 —— 与 16.6 的数字同源。
 
+  （**该凭据已被 §18.5 取代**：表随 60 个变异体重渲染，新的跨次冻结凭据 `ff767a4b80bb56b33e59a7c87ee05913a3524039f5debaec0cf386d378c62a5a`；`a61cf964…` 对应 58 行那张，不再有效。渲染器与旧表逐字节核对过：60 行表的前 58 行与旧表完全一致。）
+
 ### 16.7 仍然诚实的边界（读这一节，别读上面的数字就完事）
 
 1. **Java 改动行覆盖率仍是 `UNAVAILABLE`**（无 jacoco，离线环境装不了）；Python 侧仍是
@@ -1043,3 +1045,103 @@ health 降级 / 非零退出码，**都属行为变更，本轮明确没做**。
 `delivery` 非法值必带 WARN 且本身 fail-closed），而键名层需要另一次完整冻结与验证周期。谁要接着做，
 这就是那一条待办。
 
+## 18. 收掉 R6F 记下的那条边界：启动自述（生效值 vs 已声明键）
+
+R6F 实测的边界是**键名层**：`PUMA_AUTH_OWNERSHIP_MOED=code` 拼错时服务照常启动、0 条告警、真正的
+`mode` 保持默认 `off`（EVIDENCE §17.8 末段）。它给的两个建议里，我选第一个——**启动打一行生效值 INFO**
+——因为第二个（扫描"前缀已知但键名未知"的环境变量）需要维护一份会腐烂的键名清单。
+
+### 18.1 做了什么
+
+| 改动 | 落点 | 说明 |
+| --- | --- | --- |
+| 新增 `AuthConfigReport` | `backend/src/main/java/org/puma/auth/AuthConfigReport.java` | `@Configuration` + 一个 `ApplicationRunner`，启动打两行 INFO，**只读不写** |
+| 新增 `AuthConfigReportTest`(6) | `backend/src/test/java/org/puma/auth/` | 生效值列举与脱敏、未设/空值写法、拼错的键可见、配置文件拼写可识别、空环境、敏感名判据 |
+| 两条变异体 | `tools/mutants_api_sdk.py` 的 `MUT-BE-59`/`MUT-BE-60` | 删掉脱敏分支 / 让环境变量拼写不被识别 —— 都必须被现有用例杀死 |
+| `.env.example` | 授权段 | 写明"键名拼错不会报错，启动两行自述可对照；凭据只报 `(set)`" |
+
+两行各管一件事：
+
+* `puma.auth effective configuration:` —— 来自**已绑定**的 `AuthProperties` / `OwnershipProperties` /
+  `RevocationProperties`，也就是代码真正会使用的值（与 `application.yml` 的键名写法一致，便于对照）。
+* `puma.auth keys declared in the environment:` —— 从 `Environment` 的各属性源里收集 `puma.auth.` 命名空间下的
+  **原始拼写**。这里把下划线先当分隔符再比前缀（`PUMA_AUTH_OWNERSHIP_MODE` → `puma.auth.ownership.mode`），
+  所以**大写下划线的环境变量也会出现**，拼错的键不会被前缀过滤掉。凭据（名字里带 secret/password/apikey）
+  只报 `(set)` / `(empty)` / `(unset)`，不报内容也不报长度（后者是可以不泄露就不泄露）。
+
+它**不是校验、也不改变启动结果**：值域那一层仍然是 `OwnershipProperties.rejectUnknownMode()` 拒启（§17.8）
+与 `MailConfig` 的两条 WARN（§17.6/17.7）。这里加的是"把静默变可见"的最后一块：**拼错的键不再无声无息**。
+
+### 18.2 真启动实测（三种情形，跑的是打包后的 jar）
+
+| 情形 | 生效行 | 声明行 | 日志里明文密钥出现次数 |
+| --- | --- | --- | --- |
+| `PUMA_AUTH_OWNERSHIP_MODE=code` | `ownership.mode=code` ✅ | `PUMA_AUTH_OWNERSHIP_MODE=code` | 0 |
+| `PUMA_AUTH_OWNERSHIP_MOED=code`（拼错） | `ownership.mode=off` ⚠️ | `PUMA_AUTH_OWNERSHIP_MOED=code` | 0 |
+| 什么都不设 | `ownership.mode=off` | 只有 `PUMA_AUTH_REQUIRED` / `PUMA_AUTH_SECRET=(set)` | 0 |
+
+第二行正是这次要的效果：**想配的值和实际生效的值并排出现**，而"配了没生效"这件事第一次变得可见。
+（三份日志在 `.tmp/report-demo/*.log`，`.tmp/` 不入库。）
+
+### 18.3 这一步**没有**消掉的东西（别读成"键名层解决了"）
+
+* 拼错的键**依然不报错、不拒启**：服务照常起来、照常按默认值跑。变的是"能看见"，不是"会被拦住"。
+* 想真正拦住就得有一份合法键名清单（或 Spring 的配置元数据）——那是一份要跟着代码一起维护、还会把
+  `PUMA_DB_URLL` 这类无关拼写一起卷进来的清单，我选择不引入。
+* 前提和 R6C/R6D 一样：**运维得去看启动日志**。这两行不阻断启动，也不进健康检查。
+* **本轮没有新的独立验证者**：这条是 R6F 建议的方向、我自己实现并自证（6 条单测 + 3 次真启动 + 2 条变异体
+  被杀死），没有第七轮盲测复核。要按前六轮的标准算数，得再请一次独立复验。
+
+### 18.4 顺手修掉的护甲缺口：改动行覆盖层在"改动已提交"时误报故障
+
+**现象**：本轮第一次重跑 gauntlet 时 `coverage` 层 `FAIL rc=1`：
+
+```
+检查器故障：git diff 在被验证的 Python 生产文件里没有任何改动行（边界写错了？）
+```
+
+**根因**：`tools/coverage_changed_lines.py` 写死用 `git diff`（工作区 vs `HEAD`）取目标行。本轮改动是
+Java-only，而 Python 改动已经在**上一次提交**里 ⇒ diff 为空 ⇒ 它按 fail-closed 报"边界写错了"。
+这个保守**本身是对的**（空目标也可能真的是边界漏列），错的只是它没有"基线"这个概念。
+
+**修法**（不改判定强度，只补基线）：
+
+| 分支 | 判据 | 退出码 |
+| --- | --- | --- |
+| 有目标行 | `git diff --unified=0 <base> -- <生产文件>` 有 hunk | 未命中 → 1；全命中 → 0 |
+| **vacuous** | 目标为空，且 `git diff --name-only <base> -- pipeline` 也为空 | 0，并打印 `vacuous（不构成覆盖证明）` |
+| 边界写错 | 目标为空，但 `pipeline/` 下有改动 | 2（fail-closed，消息点名文件） |
+
+基线取 `--base` > `PUMA_COVERAGE_BASE` > **上一版冻结记录的 `head_commit_for_context`** > `HEAD`：冻结时
+本来就会记下当时的 `HEAD`，于是"相对上一版冻结改了什么"始终可算，不再依赖"改动还没提交"这个隐含前提。
+
+**四条分支都真跑过**（`--self-test` 的负控不再依赖 diff，固定拿 `pipeline/puma/app.py` 的注释行当目标）：
+
+| 演练 | 命令 | 结果 |
+| --- | --- | --- |
+| 目标行存在 | `--base 79bfab4`（SPEC C/D 之前） | **命中 3/3**，rc=0 |
+| vacuous | `--base <交付提交>` | 打印 vacuous，rc=0 |
+| 边界写错 | 临时给 `pipeline/tests/test_data.py` 加一行 | rc=**2**，消息点名该文件 |
+| 负控 | `--self-test` | 注释行 0/1 未命中 → 走失败路径，rc=0 |
+
+演练用的临时改动已 `git checkout` 还原（`git status` 干净）。本次 gauntlet 里该层实际用的基线是
+**`79bfab4`**（Git HEAD 里那份**已提交**冻结记录的 `head_commit_for_context`），所以它这次真的在干活：
+**3/3 命中**；本次冻结会把基线推进到 `6305f53`，下一次若改动里仍没有 Python 生产文件，它会明确打印
+`vacuous` 而不是假装通过。
+
+### 18.5 本轮数字（新鲜一次运行）
+
+| 项 | 数字 | 出处 |
+| --- | --- | --- |
+| 源码清单 | **113 个文件**，`tree_sha256 = c36918ee900ad3a3b7953a44d5c48adc385647a7299b2e84eb704ae6c43e1ac0`（另钉 13 个检查器脚本哈希） | `evidence/source-state.json` |
+| 后端测试 | **98 通过 / 0 失败**（92 + `AuthConfigReportTest` 6） | `evidence/gauntlet-logs/backend.log` |
+| SDK 测试 | **24 通过 / 0 失败** | `evidence/gauntlet-logs/sdk.log` |
+| Python 测试 | **103 通过** | `evidence/gauntlet-logs/python.log` |
+| 改动行覆盖 | **3/3 命中**（基线 `79bfab4`；SUBSTITUTED，`sys.settrace`） | `evidence/gauntlet-logs/coverage.log` |
+| 变异体 | **60 / 60 杀死，0 存活，0 编译失败**（新增 `MUT-BE-59`/`MUT-BE-60`） | `evidence/mutation-report.json` |
+| Gauntlet | **13 / 13 层通过，705 s** | `evidence/gauntlet-summary.json` |
+| 跨次冻结凭据 | 渲染表 `evidence/mutation-table.md` = `ff767a4b80bb56b33e59a7c87ee05913a3524039f5debaec0cf386d378c62a5a`（60 行，逐字节稳定；旧凭据 `a61cf964…` 对应 58 行表，作废） | `sha256sum evidence/mutation-table.md` |
+
+**两条新变异体的判词**（来自变异层日志，不是我口述）：`MUT-BE-59`（删掉脱敏分支）被 4 条
+`AuthConfigReportTest` 用例杀死 —— 即"密钥明文进日志"这件事真的会红；`MUT-BE-60`（环境变量拼写不再被
+识别）被"拼错的键必须出现在声明行"那条杀死。两条都是 `killed`，不是 `invalid`（编译失败不算杀死）。

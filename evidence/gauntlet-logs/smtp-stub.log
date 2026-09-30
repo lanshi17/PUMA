@@ -15,7 +15,7 @@ WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
 [INFO] 
 [INFO] --- compiler:3.15.0:compile (default-compile) @ puma-backend ---
 [INFO] Recompiling the module because of changed source code.
-[INFO] Compiling 35 source files with javac [debug parameters release 21] to target/classes
+[INFO] Compiling 36 source files with javac [debug parameters release 21] to target/classes
 [INFO] /mnt/data/Projects/Applications/Web/PUMA/backend/src/main/java/org/puma/api/PumaController.java: 某些输入文件使用或覆盖了已过时的 API。
 [INFO] /mnt/data/Projects/Applications/Web/PUMA/backend/src/main/java/org/puma/api/PumaController.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
 [INFO] 
@@ -24,7 +24,7 @@ WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
 [INFO] 
 [INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-backend ---
 [INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 18 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] Compiling 19 source files with javac [debug parameters release 21] to target/test-classes
 [INFO] /mnt/data/Projects/Applications/Web/PUMA/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 某些输入文件使用或覆盖了已过时的 API。
 [INFO] /mnt/data/Projects/Applications/Web/PUMA/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
 [INFO] 
@@ -35,11 +35,11 @@ WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running org.puma.auth.SmtpMailSenderTest
-19:11:20.309 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: 连接被拒绝 (connect failed)
-19:11:20.316 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: invalid recipient for mail delivery
-19:11:20.316 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: invalid from for mail delivery
-19:11:21.323 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: Read timed out
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.085 s -- in org.puma.auth.SmtpMailSenderTest
+11:15:30.077 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: 连接被拒绝 (connect failed)
+11:15:30.087 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: invalid recipient for mail delivery
+11:15:30.087 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: invalid from for mail delivery
+11:15:31.098 [main] WARN org.puma.auth.SmtpMailSender -- mail delivery failed: Read timed out
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.091 s -- in org.puma.auth.SmtpMailSenderTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -48,6 +48,6 @@ WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  2.854 s
-[INFO] Finished at: 2026-09-29T19:11:21+08:00
+[INFO] Total time:  2.969 s
+[INFO] Finished at: 2026-09-30T11:15:31+08:00
 [INFO] ------------------------------------------------------------------------

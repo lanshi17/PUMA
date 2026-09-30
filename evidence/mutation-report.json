@@ -1,6 +1,6 @@
 {
-  "total": 58,
-  "killed": 58,
+  "total": 60,
+  "killed": 60,
   "survived": [],
   "invalid": 0,
   "suites": {
@@ -139,7 +139,7 @@
         "AuthDisabledModeTest.aPresentTokenIsStillVerifiedWhenAuthenticationIsOptional",
         "AuthDisabledModeTest.historyStaysScopedToTheMailboxThatOwnsIt"
       ],
-      "seconds": 11.7,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -156,7 +156,7 @@
         "PumaApiIntegrationTest.everyBusinessRouteRequiresAValidBearerToken",
         "EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded"
       ],
-      "seconds": 11.8,
+      "seconds": 12.5,
       "restored": true
     },
     {
@@ -173,7 +173,7 @@
         "PumaApiIntegrationTest.everyBusinessRouteRequiresAValidBearerToken",
         "TokenServicePropertyTest.neverAcceptsATamperedTokenAndNeverThrowsAnythingElse"
       ],
-      "seconds": 11.8,
+      "seconds": 12.5,
       "restored": true
     },
     {
@@ -188,7 +188,7 @@
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections",
         "TokenServiceTest.rejectsTamperedExpiredAndForeignTokens"
       ],
-      "seconds": 12.2,
+      "seconds": 12.6,
       "restored": true
     },
     {
@@ -203,7 +203,7 @@
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections",
         "TokenServiceTest.policyChangeInvalidatesPreviouslyIssuedTokens"
       ],
-      "seconds": 12.1,
+      "seconds": 12.5,
       "restored": true
     },
     {
@@ -217,7 +217,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 11.8,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -234,7 +234,7 @@
         "EmailPolicyPropertyTest.pinsBothDirectionsOfTheEligibilityRule",
         "EmailPolicyTest.acceptsOnlyStudentLabelsUnderEducationDomains"
       ],
-      "seconds": 11.9,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -250,7 +250,7 @@
         "EmailPolicyPropertyTest.pinsBothDirectionsOfTheEligibilityRule",
         "EmailPolicyTest.acceptsOnlyStudentLabelsUnderEducationDomains"
       ],
-      "seconds": 11.8,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -264,7 +264,7 @@
       "failing_tests": [
         "EmailPolicyPropertyTest.rejectsAddressesThatExceedThePublishedLengthLimits"
       ],
-      "seconds": 11.9,
+      "seconds": 12.2,
       "restored": true
     },
     {
@@ -278,7 +278,7 @@
       "failing_tests": [
         "PumaApiIntegrationTest.oversizedJsonBodiesAndUnsupportedMethodsHaveConsistentErrors"
       ],
-      "seconds": 12.1,
+      "seconds": 12.6,
       "restored": true
     },
     {
@@ -292,7 +292,7 @@
       "failing_tests": [
         "PumaApiIntegrationTest.historyPagingBoundsMatchTheDocumentedLimits"
       ],
-      "seconds": 11.7,
+      "seconds": 12.2,
       "restored": true
     },
     {
@@ -308,7 +308,7 @@
         "PumaApiIntegrationTest.aForeignRecordCannotBeReadOrDeletedAndItsContentNeverLeaks",
         "PumaApiIntegrationTest.historyIsPrivateToItsOwnerAndDeletable"
       ],
-      "seconds": 11.9,
+      "seconds": 12.5,
       "restored": true
     },
     {
@@ -322,7 +322,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 12.2,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -336,7 +336,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 11.9,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -350,7 +350,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 12.2,
+      "seconds": 12.3,
       "restored": true
     },
     {
@@ -364,7 +364,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 12.0,
+      "seconds": 12.2,
       "restored": true
     },
     {
@@ -378,7 +378,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 11.7,
+      "seconds": 12.7,
       "restored": true
     },
     {
@@ -392,7 +392,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.everyMailboxThePolicyAcceptsRoundTripsThroughIssueAndVerify"
       ],
-      "seconds": 12.0,
+      "seconds": 12.3,
       "restored": true
     },
     {
@@ -406,7 +406,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.everyMailboxThePolicyAcceptsRoundTripsThroughIssueAndVerify"
       ],
-      "seconds": 11.8,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -421,7 +421,7 @@
         "EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded",
         "EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler"
       ],
-      "seconds": 11.8,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -435,7 +435,7 @@
       "failing_tests": [
         "TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections"
       ],
-      "seconds": 12.0,
+      "seconds": 12.6,
       "restored": true
     },
     {
@@ -449,7 +449,7 @@
       "failing_tests": [
         "EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler"
       ],
-      "seconds": 12.0,
+      "seconds": 12.3,
       "restored": true
     },
     {
@@ -463,7 +463,7 @@
       "failing_tests": [
         "EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler"
       ],
-      "seconds": 11.8,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -480,7 +480,7 @@
         "AuthDisabledModeTest.aPresentTokenIsStillVerifiedWhenAuthenticationIsOptional",
         "AuthDisabledModeTest.historyStaysScopedToTheMailboxThatOwnsIt"
       ],
-      "seconds": 11.5,
+      "seconds": 11.8,
       "restored": true
     },
     {
@@ -494,7 +494,7 @@
       "failing_tests": [
         "PumaApiIntegrationTest.datasetProxiesCountsAndRecordsAndValidatesFilters"
       ],
-      "seconds": 12.0,
+      "seconds": 12.2,
       "restored": true
     },
     {
@@ -510,7 +510,7 @@
         "PumaApiIntegrationTest.historyIsPrivateToItsOwnerAndDeletable",
         "PumaApiIntegrationTest.historyPagingReconstructsExactlyTheOwnersRecordsAcrossMailboxes"
       ],
-      "seconds": 11.6,
+      "seconds": 12.0,
       "restored": true
     },
     {
@@ -527,7 +527,7 @@
         "TokenRevocationTest.mailboxScopeRevokesEveryTokenOfThatMailboxOnly",
         "TokenRevocationTest.revocationIsIdempotentAndTheTableStaysBounded"
       ],
-      "seconds": 11.5,
+      "seconds": 11.8,
       "restored": true
     },
     {
@@ -542,7 +542,7 @@
         "TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable",
         "TokenRevocationTest.revocationIsIdempotentAndTheTableStaysBounded"
       ],
-      "seconds": 11.7,
+      "seconds": 11.9,
       "restored": true
     },
     {
@@ -558,7 +558,7 @@
         "TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable",
         "TokenRevocationTest.mailboxScopeRevokesEveryTokenOfThatMailboxOnly"
       ],
-      "seconds": 11.8,
+      "seconds": 12.5,
       "restored": true
     },
     {
@@ -572,7 +572,7 @@
       "failing_tests": [
         "TokenRevocationTest.revocationIsIdempotentAndTheTableStaysBounded"
       ],
-      "seconds": 11.8,
+      "seconds": 12.2,
       "restored": true
     },
     {
@@ -586,7 +586,7 @@
       "failing_tests": [
         "TokenRevocationTest.aTokenWithoutAnIdCannotBeRevokedAndIsThereforeRefused"
       ],
-      "seconds": 12.0,
+      "seconds": 12.3,
       "restored": true
     },
     {
@@ -602,7 +602,7 @@
         "TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable",
         "TokenRevocationTest.mailboxScopeRevokesEveryTokenOfThatMailboxOnly"
       ],
-      "seconds": 11.8,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -617,7 +617,7 @@
         "MailboxOwnershipTest.attemptBudgetIsChargedPerChallenge",
         "MailboxOwnershipTest.wrongCodesExhaustTheAttemptBudgetAndEvenTheRightCodeThenFails"
       ],
-      "seconds": 11.9,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -631,7 +631,7 @@
       "failing_tests": [
         "MailboxOwnershipTest.theCodeFromTheMailboxUnlocksExactlyThatMailbox"
       ],
-      "seconds": 11.9,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -646,7 +646,7 @@
         "MailboxOwnershipTest.attemptBudgetIsChargedPerChallenge",
         "MailboxOwnershipTest.wrongCodesExhaustTheAttemptBudgetAndEvenTheRightCodeThenFails"
       ],
-      "seconds": 11.9,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -660,7 +660,7 @@
       "failing_tests": [
         "MailboxOwnershipTest.issuingCodesIsRateLimitedPerMailbox"
       ],
-      "seconds": 12.0,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -674,7 +674,7 @@
       "failing_tests": [
         "MailboxOwnershipDeliveryFailureTest.whenTheMailCannotBeSentTheChallengeFailsAndLeavesNoUsableCode"
       ],
-      "seconds": 11.8,
+      "seconds": 12.0,
       "restored": true
     },
     {
@@ -689,7 +689,7 @@
         "MailboxOwnershipTest.codesAreRandomEnoughThatTheyCannotBeAConstant",
         "MailboxOwnershipTest.expiredCodesAreRejectedButAFreshOneStillWorks"
       ],
-      "seconds": 11.8,
+      "seconds": 12.3,
       "restored": true
     },
     {
@@ -706,7 +706,7 @@
         "SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent",
         "SmtpMailSenderTlsTest.aTrustedCertificateForTheConnectedAddressIsAcceptedAndTheCodeIsDelivered"
       ],
-      "seconds": 11.7,
+      "seconds": 11.9,
       "restored": true
     },
     {
@@ -721,7 +721,7 @@
         "SmtpMailSenderTlsTest.aTrustedCertificateForTheConnectedAddressIsAcceptedAndTheCodeIsDelivered",
         "SmtpMailSenderTest.authenticatesWithBase64CredentialsWhenConfigured"
       ],
-      "seconds": 11.9,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -735,7 +735,7 @@
       "failing_tests": [
         "TokenRevocationTest.rejectionsAndUnsupportedScopesAreBounded"
       ],
-      "seconds": 11.9,
+      "seconds": 12.3,
       "restored": true
     },
     {
@@ -749,7 +749,7 @@
       "failing_tests": [
         "AuthDisabledModeTest.revocationStillRequiresAnIdentityWhenAuthenticationIsOptional"
       ],
-      "seconds": 12.0,
+      "seconds": 12.4,
       "restored": true
     },
     {
@@ -766,7 +766,7 @@
         "MailboxOwnershipDeliveryFailureTest.whenTheMailCannotBeSentTheChallengeFailsAndLeavesNoUsableCode",
         "MailboxOwnershipDisabledTest.ownershipDefaultsToOffAndTheOldSingleStepFlowStillWorks"
       ],
-      "seconds": 11.8,
+      "seconds": 12.1,
       "restored": true
     },
     {
@@ -780,7 +780,7 @@
       "failing_tests": [
         "PumaClientAdversarialTest.aThrottledQuestionIsNeverSubmittedTwice"
       ],
-      "seconds": 4.0,
+      "seconds": 4.4,
       "restored": true
     },
     {
@@ -794,7 +794,7 @@
       "failing_tests": [
         "TokenManagerConcurrencyTest.sixteenThreadsOnASharedClientFetchExactlyOneToken"
       ],
-      "seconds": 4.1,
+      "seconds": 4.5,
       "restored": true
     },
     {
@@ -808,7 +808,7 @@
       "failing_tests": [
         "PumaClientAdversarialTest.aHostileFileNameCannotInjectAMultipartHeaderOrPart"
       ],
-      "seconds": 3.4,
+      "seconds": 3.3,
       "restored": true
     },
     {
@@ -822,7 +822,7 @@
       "failing_tests": [
         "PumaClientAdversarialTest.aPersistentlyRejectedTokenStopsAfterABoundedNumberOfAttempts"
       ],
-      "seconds": 3.6,
+      "seconds": 3.3,
       "restored": true
     },
     {
@@ -850,7 +850,7 @@
       "failing_tests": [
         "PumaClientAdversarialTest.aThrottledQuestionIsNeverSubmittedTwice"
       ],
-      "seconds": 4.4,
+      "seconds": 4.1,
       "restored": true
     },
     {
@@ -878,7 +878,7 @@
       "failing_tests": [
         "PumaClientTest.challengeIsAnonymousEvenWhenTheClientHoldsCredentials"
       ],
-      "seconds": 3.6,
+      "seconds": 3.3,
       "restored": true
     },
     {
@@ -907,7 +907,38 @@
       "failing_tests": [
         "PumaClientTest.mailboxRevokeForgetsTheSpentOneTimeCode"
       ],
-      "seconds": 3.3,
+      "seconds": 3.7,
+      "restored": true
+    },
+    {
+      "id": "MUT-BE-59",
+      "suite": "backend",
+      "file": "backend/src/main/java/org/puma/auth/AuthConfigReport.java",
+      "scenario": "S25",
+      "bug": "日志脱敏分支被删：JWT 签名密钥与 SMTP 密码明文进启动日志",
+      "verdict": "killed",
+      "exit_code": 1,
+      "failing_tests": [
+        "AuthConfigReportTest.configurationFileSpellingIsRecognisedToo",
+        "AuthConfigReportTest.effectiveConfigurationListsBoundValuesAndMasksCredentials",
+        "AuthConfigReportTest.misspelledKeyAppearsInTheDeclaredLineWhileTheEffectiveValueStaysDefault",
+        "AuthConfigReportTest.unsetAndBlankValuesAreNamedInsteadOfPrintedAsNothing"
+      ],
+      "seconds": 12.0,
+      "restored": true
+    },
+    {
+      "id": "MUT-BE-60",
+      "suite": "backend",
+      "file": "backend/src/main/java/org/puma/auth/AuthConfigReport.java",
+      "scenario": "S25",
+      "bug": "环境变量拼写（大写下划线）不再算本命名空间：拼错的键又变回静默",
+      "verdict": "killed",
+      "exit_code": 1,
+      "failing_tests": [
+        "AuthConfigReportTest.misspelledKeyAppearsInTheDeclaredLineWhileTheEffectiveValueStaysDefault"
+      ],
+      "seconds": 12.5,
       "restored": true
     }
   ]
