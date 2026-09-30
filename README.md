@@ -73,6 +73,111 @@ make sdk    # mvn -f sdk/java/pom.xml package -> sdk/java/target/puma-sdk-0.1.0.
 
 完整用法见 [Java SDK](docs/sdk-java.md)。
 
+## 运行示例
+
+下面的 HTTP/SDK 命令都在本机实测过（Java 25 / Python 3.12）。打包走项目原有的 `make build`；如果本机 `~/.m2` 只读或需要离线，用 `mvn -o -f sdk/java/pom.xml package -DskipTests` 与 `mvn -o -f backend/pom.xml package -DskipTests` 也能得到 `sdk/java/target/puma-sdk-0.1.0.jar` 和 `backend/target/puma-backend-0.1.0.jar`（这两条同样实测过）。
+
+### 1. 起服务、看健康
+
+```sh
+make build      # SDK 与后端打包：sdk/java/target/puma-sdk-0.1.0.jar、backend/target/puma-backend-0.1.0.jar
+make pipeline   # 终端 A：Python 流水线 http://127.0.0.1:8000
+make backend    # 终端 B：后端 http://127.0.0.1:8080
+curl -s http://127.0.0.1:8080/api/v1/health
+# {"status":"degraded","pipeline":{"model":"","status":"unavailable","strategies":[],"provider_configured":false},"service":"puma-backend"}
+```
+
+`degraded` = 后端在跑、流水线没起来；流水线起来且 `.env` 配好模型后是 `ok` 并列出四个策略。健康检查是公开路由之一。
+
+### 2. 鉴权：401 → 403 → 换令牌 → 读身份
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v1/questions   # 401，无令牌
+curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8080/api/v1/auth/token \
+  -H 'Content-Type: application/json' -d '{"email":"someone@gmail.com"}'          # 403，非学生邮箱
+
+TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token \
+  -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}' \
+  | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/auth/me
+# {"email":"demo@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/strategies
+```
+
+默认 `PUMA_AUTH_OWNERSHIP_MODE=off`：一步换令牌，适合内网前置代理已完成认证的部署。
+
+### 3. 提问（图片必填；模型不可用时不造假答案）
+
+```sh
+curl -s -X POST http://127.0.0.1:8080/api/v1/questions \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'image=@scan.png;type=image/png' \
+  -F 'question=这是胎儿的哪个切面？' -F 'strategy=direct_vqa'
+```
+
+`image` 是必填部分（缺失返回 400 `invalid_request`）；成功是 201 + `Location: /api/v1/questions/<id>`。模型不可用时返回 **503**（流水线在跑、未配置模型）或 **504** `upstream_unavailable`（流水线没起来），不会返回伪造答案。历史分页与单条回读：
+
+```sh
+curl -s -H "Authorization: Bearer $TOKEN" 'http://127.0.0.1:8080/api/v1/questions?limit=10&offset=0'
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/questions/<id>
+```
+
+### 4. 邮箱归属验证（`mode=code`）
+
+以 `PUMA_AUTH_OWNERSHIP_MODE=code` 启动后：
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8080/api/v1/auth/token \
+  -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}'        # 401：没带验证码
+curl -s -X POST http://127.0.0.1:8080/api/v1/auth/challenge \
+  -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}'
+# {"email":"demo@stu.pku.edu.cn","expires_at":"...","delivery":"email"}  202，验证码只发到邮箱
+```
+
+本地开发看不到真邮件时，用 `PUMA_AUTH_OWNERSHIP_DELIVERY=sink PUMA_AUTH_OWNERSHIP_SINK_LOG_CODE=true` 起后端，
+日志里会出现 `mailbox-ownership code for … (delivery=sink, dev only, sink-log-code=true): 570200`；
+**默认（含 SMTP 生产路径）不落日志**，库里只存盐 + SHA-256 摘要，验证码单次使用：
+
+```sh
+TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token -H 'Content-Type: application/json' \
+  -d '{"email":"demo@stu.pku.edu.cn","code":"570200"}' \
+  | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
+```
+
+### 5. 吊销令牌
+
+```sh
+curl -s -X POST http://127.0.0.1:8080/api/v1/auth/revoke -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"scope":"token"}'      # {"revoked":1,"scope":"token"}
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/auth/me   # 401
+```
+
+`scope=mailbox` 吊销该邮箱的全部令牌（"到处登出"）；身份只取自令牌本身，请求体里的邮箱不被采信。缺 `jti` 的令牌不可吊销（401）；吊销功能被配置关闭时返回 **503**，而不是假装成功。
+
+### 6. Java SDK：同一套流程
+
+完整可运行示例是 [`scripts/sdk_smoke.java`](scripts/sdk_smoke.java)（`make smoke` 会带本地 fixture 真跑一遍，不调真实供应商）：
+
+```java
+try (PumaClient client = PumaClient.builder()
+        .baseUrl("http://127.0.0.1:8080").email("demo@stu.pku.edu.cn").build()) {
+    Health health = client.health();
+    Answer answer = client.ask(Path.of("scan.png"), "这是胎儿的哪个切面？", Strategy.DIRECT_VQA);
+    QuestionPage history = client.history(10, 0);
+    client.revoke("mailbox");
+}
+```
+
+`mode=code` 时用 `client.challenge(email)` 取码、`client.createToken(email, code)` 换令牌；失败抛 `PumaApiException`（带 `code`/`status`/`detail`）或 `PumaTransportException`。POST 不自动重试，GET 才重试。细节见 [Java SDK](docs/sdk-java.md)。
+
+### 7. 一条命令复现全部检查
+
+```sh
+make test                       # Python + 后端 + SDK 三套测试
+make smoke                      # 真 SDK → 真后端 → 本地模型替身（不需要真实供应商配置）
+bash tools/gauntlet-api-sdk.sh  # 13 层：源码清单、lint、密钥扫描、三套件、覆盖率、变异、归属端到端、SMTP、冒烟、套件健康
+```
+
 ## 数据准备
 
 实际审计、下载范围和处理结果见 [数据审计](docs/data-audit.md)。原始文件、校验和、分区清单位于 Git 忽略的 `data/`，不随代码发布。
