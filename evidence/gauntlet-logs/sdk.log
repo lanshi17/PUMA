@@ -35,11 +35,11 @@ WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running org.puma.sdk.PumaClientTest
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.709 s -- in org.puma.sdk.PumaClientTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.730 s -- in org.puma.sdk.PumaClientTest
 [INFO] Running org.puma.sdk.PumaClientAdversarialTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.801 s -- in org.puma.sdk.PumaClientAdversarialTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.788 s -- in org.puma.sdk.PumaClientAdversarialTest
 [INFO] Running org.puma.sdk.TokenManagerConcurrencyTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.071 s -- in org.puma.sdk.TokenManagerConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in org.puma.sdk.TokenManagerConcurrencyTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -48,6 +48,6 @@ WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  2.824 s
-[INFO] Finished at: 2026-09-30T11:04:53+08:00
+[INFO] Total time:  2.810 s
+[INFO] Finished at: 2026-09-30T12:20:24+08:00
 [INFO] ------------------------------------------------------------------------

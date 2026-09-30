@@ -1,0 +1,43 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-30T12:09:04.848+08:00  INFO 379 --- [puma-backend] [           main] org.puma.PumaApplication                 : Starting PumaApplication v0.1.0 using Java 25.0.4.1 with PID 379 (/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar started by lanshi in /mnt/data/Projects/Applications/Web/PUMA)
+2026-09-30T12:09:04.850+08:00  INFO 379 --- [puma-backend] [           main] org.puma.PumaApplication                 : No active profile set, falling back to 1 default profile: "default"
+2026-09-30T12:09:05.255+08:00  INFO 379 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-30T12:09:05.281+08:00  INFO 379 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 21 ms. Found 4 JPA repository interfaces.
+2026-09-30T12:09:05.587+08:00  INFO 379 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18204 (http)
+2026-09-30T12:09:05.594+08:00  INFO 379 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-30T12:09:05.595+08:00  INFO 379 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-30T12:09:05.605+08:00  INFO 379 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 725 ms
+2026-09-30T12:09:05.652+08:00 ERROR 379 --- [puma-backend] [           main] t.s.DeferredServletContainerInitializers : Error starting Tomcat context. Exception: org.springframework.beans.factory.UnsatisfiedDependencyException. Message: Error creating bean with name 'authFilter' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthFilter.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'puma.auth-org.puma.auth.AuthProperties': Could not bind properties to 'AuthProperties' : prefix=puma.auth, ignoreInvalidFields=false, ignoreUnknownFields=true
+2026-09-30T12:09:05.664+08:00  INFO 379 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Stopping service [Tomcat]
+2026-09-30T12:09:05.670+08:00  WARN 379 --- [puma-backend] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Unable to start web server
+2026-09-30T12:09:05.674+08:00  INFO 379 --- [puma-backend] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-09-30T12:09:05.686+08:00 ERROR 379 --- [puma-backend] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'puma.auth.token-ttl-days' to int:
+
+    Property: puma.auth.token-ttl-days
+    Value: "sk-live-TTL-VALUE"
+    Origin: System Environment Property "PUMA_AUTH_TOKEN_TTL_DAYS"
+    Reason: failed to convert java.lang.String to int (caused by java.lang.NumberFormatException: For input string: "sk-live-TTL-VALUE")
+
+Action:
+
+Update your application's configuration
+

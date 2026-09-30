@@ -151,6 +151,31 @@ public class AuthConfigReport {
         if (value == null) {
             return "(unset)";
         }
-        return value.isBlank() ? "(empty)" : value;
+        return value.isBlank() ? "(empty)" : escapeControlCharacters(value);
+    }
+
+    /**
+     * 值里的控制字符会把一行日志劈成两行 —— 等于让配环境变量的人往日志里插整行文本（第 7 轮复验实测：
+     * 一个带 {@code \n} 的 `student-label-prefixes` 让 marker 落在物理行首）。所以一律转义后再打。
+     * 注意这只处理"会被打印的值"：名字像凭据的键根本不打印值，所以不需要走这里。
+     */
+    static String escapeControlCharacters(String value) {
+        StringBuilder text = new StringBuilder(value.length());
+        for (int index = 0; index < value.length(); index++) {
+            char character = value.charAt(index);
+            switch (character) {
+                case '\r' -> text.append("\\r");
+                case '\n' -> text.append("\\n");
+                case '\t' -> text.append("\\t");
+                default -> {
+                    if (character < 0x20 || character == 0x7f) {
+                        text.append(String.format("\\u%04x", (int) character));
+                    } else {
+                        text.append(character);
+                    }
+                }
+            }
+        }
+        return text.toString();
     }
 }

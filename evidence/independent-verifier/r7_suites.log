@@ -1,0 +1,44 @@
+=== backend 套件（声称 98）===
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-30T12:11:12.924+08:00  INFO 111 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-30T12:11:12.926+08:00  INFO 111 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-30T12:11:12.979+08:00  INFO 111 --- [puma-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-30T12:11:12.979+08:00  INFO 111 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-30T12:11:12.980+08:00  INFO 111 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-30T12:11:12.981+08:00  INFO 111 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-09-30T12:11:12.984+08:00  INFO 111 --- [puma-backend] [           main] org.puma.AuthDisabledModeTest            : Started AuthDisabledModeTest in 0.149 seconds (process running for 9.374)
+2026-09-30T12:11:12.984+08:00  INFO 111 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth effective configuration: required=false, secret=(set), token-ttl-days=30, require-education-domain=true, student-label-prefixes=stu,student, allowed-email-domains=(empty), revocation-enabled=true, ownership.mode=off, ownership.delivery=sink, ownership.code-ttl-minutes=5, ownership.max-attempts=5, ownership.max-challenges-per-window=3, ownership.window-minutes=15, ownership.smtp-host=(empty), ownership.smtp-port=25, ownership.smtp-from=puma@localhost, ownership.smtp-username=(empty), ownership.smtp-password=(empty), ownership.smtp-start-tls=false, ownership.smtp-trust-store=(empty), ownership.smtp-trust-store-password=(empty), ownership.sink-log-code=false, ownership.timeout-seconds=10
+2026-09-30T12:11:12.984+08:00  INFO 111 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth keys declared in the environment: puma.auth.allowed-email-domains=(empty), puma.auth.ownership.code-ttl-minutes=5, puma.auth.ownership.delivery=sink, puma.auth.ownership.max-attempts=5, puma.auth.ownership.max-challenges-per-window=3, puma.auth.ownership.mode=off, puma.auth.ownership.sink-log-code=false, puma.auth.ownership.smtp-from=puma@localhost, puma.auth.ownership.smtp-host=(empty), puma.auth.ownership.smtp-password=(empty), puma.auth.ownership.smtp-port=25, puma.auth.ownership.smtp-start-tls=false, puma.auth.ownership.smtp-trust-store=(empty), puma.auth.ownership.smtp-trust-store-password=(empty), puma.auth.ownership.smtp-username=(empty), puma.auth.ownership.timeout-seconds=10, puma.auth.ownership.window-minutes=15, puma.auth.require-education-domain=true, puma.auth.required=false, puma.auth.revocation-enabled=true, puma.auth.secret=(set), puma.auth.student-label-prefixes=stu,student, puma.auth.token-ttl-days=30 (compare the two lines: a key that shows up here but changes nothing above is misspelled)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.179 s -- in org.puma.AuthDisabledModeTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 98, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.543 s
+[INFO] Finished at: 2026-09-30T12:11:13+08:00
+[INFO] ------------------------------------------------------------------------
+=== SDK 套件（声称 24）===
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.071 s -- in org.puma.sdk.TokenManagerConcurrencyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.865 s
+[INFO] Finished at: 2026-09-30T12:11:16+08:00
+[INFO] ------------------------------------------------------------------------
+=== pytest（声称 103）===
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+103 passed, 2 warnings in 4.41s

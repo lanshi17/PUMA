@@ -97,6 +97,50 @@ class AuthConfigReportTest {
     }
 
     @Test
+    void controlCharactersInAValueCannotForgeALogLine() {
+        // 第 7 轮复验实测：一个带换行的值会让 marker 落在物理行首，等于往日志里插整行文本。
+        OwnershipProperties ownership = new OwnershipProperties();
+        ownership.setSmtpFrom("puma@example.edu\nFAKE-INJECTED-LOG-LINE=1");
+        ownership.setSmtpHost("smtp://user:pass@host\tTAB-MARKER");
+
+        String line = AuthConfigReport.effective(auth(), ownership, new RevocationProperties());
+
+        assertThat(line).doesNotContain("\n", "\r");
+        assertThat(line).contains("puma@example.edu\\nFAKE-INJECTED-LOG-LINE=1");
+        assertThat(line).contains("\\tTAB-MARKER");
+        assertThat(AuthConfigReport.escapeControlCharacters("a\u0007b")).isEqualTo("a\\u0007b");
+    }
+
+    @Test
+    void declaredValuesAreEscapedTooSoEnvironmentVariablesCannotBreakTheLine() {
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("test", Map.of(
+                "PUMA_AUTH_STUDENT_LABEL_PREFIXES", "stu\nFAKE-INJECTED-LOG-LINE=1")));
+
+        String declared = AuthConfigReport.declared(environment);
+
+        assertThat(declared).doesNotContain("\n");
+        assertThat(declared).contains("stu\\nFAKE-INJECTED-LOG-LINE=1");
+    }
+
+    @Test
+    void valuesOfKeysNotNamedLikeCredentialsArePrintedAsIs() {
+        // 特征化"按名字判"的**后果**（R7 的边界 A）：名字里没有 secret/password/apikey 的键，
+        // 值原样进日志 —— 把凭据放进 SMTP_USERNAME 这类键就等于自己把它打印出来。这是刻意的设计
+        // （见 EVIDENCE 18.3），用一条用例把它钉住，免得哪天被当成 bug "顺手修"成静默打码。
+        OwnershipProperties ownership = new OwnershipProperties();
+        ownership.setSmtpUsername("not-a-credential-but-printed");
+        ownership.setSmtpTrustStore("/etc/puma/store.p12");
+        ownership.setSmtpPassword(SECRET);
+
+        String line = AuthConfigReport.effective(auth(), ownership, new RevocationProperties());
+
+        assertThat(line).contains("smtp-username=not-a-credential-but-printed",
+                "smtp-trust-store=/etc/puma/store.p12");
+        assertThat(line).contains("smtp-password=(set)").doesNotContain(SECRET);
+    }
+
+    @Test
     void sensitiveNamesAreDecidedByTheNameNotTheValue() {
         assertThat(AuthConfigReport.sensitive("secret")).isTrue();
         assertThat(AuthConfigReport.sensitive("PUMA_AUTH_OWNERSHIP_SMTP_PASSWORD")).isTrue();

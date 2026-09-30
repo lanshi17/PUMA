@@ -347,6 +347,10 @@ MUTANTS: list[tuple[str, str, str, str, str, str, str]] = [
      "return name.toLowerCase(Locale.ROOT).replace('_', '.').startsWith(PREFIX);",
      "return name.toLowerCase(Locale.ROOT).startsWith(PREFIX);",
      "S25", "环境变量拼写（大写下划线）不再算本命名空间：拼错的键又变回静默"),
+    ("MUT-BE-61", "backend", "backend/src/main/java/org/puma/auth/AuthConfigReport.java",
+     "return value.isBlank() ? \"(empty)\" : escapeControlCharacters(value);",
+     "return value.isBlank() ? \"(empty)\" : value;",
+     "S25", "控制字符不再转义（R7 边界 B）：值里的换行可以把一行日志劈成两行、伪造整行文本"),
 ]
 
 

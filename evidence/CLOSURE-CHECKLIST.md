@@ -1,18 +1,22 @@
 # 收口清单（Sign-off index）
 
-- 冻结修订（**当前**，第 7 轮收口：启动自述 + 护甲"改动行覆盖"的基线修复）：`tree_sha256 = c36918ee900ad3a3b7953a44d5c48adc385647a7299b2e84eb704ae6c43e1ac0`（**113 文件**，另钉 **13 个检查器脚本哈希**）
+- 冻结修订（**当前**，第 7 轮 + R7 复验后的修正：控制字符转义、coverage 未跟踪文件守卫与负控顺序）：`tree_sha256 = 8952db9990287ec4a0c3517fb08da5fe0b06ec98e91541fcbd5759b9ef75a7c4`（**113 文件**，另钉 **13 个检查器脚本哈希**）
 - 复算：`python3 tools/source_state.py --verify evidence/source-state.json`
-- 最终一次新鲜运行：`tools/gauntlet-api-sdk.sh` → **13 层全过，705 s**（`evidence/gauntlet-summary.json`）
-- 上一版冻结修订（令牌吊销 + 邮箱归属验证 + 第 6 轮修复，已由本轮取代）：`65819c64…`（111 文件）；再上一版（仅后端交付）：`b4a9b150…`（85 文件，11 层）
+- 最终一次新鲜运行：`tools/gauntlet-api-sdk.sh` → **13 层全过，698 s**（`evidence/gauntlet-summary.json`）
+- 上一版冻结修订（第 7 轮收口：启动自述 + 基线修复，已被 R7 后的修正取代）：`c36918ee…`（113 文件）；再上一版（令牌吊销 + 邮箱归属验证 + 第 6 轮修复）：`65819c64…`（111 文件）；更早（仅后端交付）：`b4a9b150…`（85 文件，11 层）
 - 本文件是**索引/签核表**，不引入新证据：每一行都指向 EVIDENCE 里已有的原始记录。
   任何"状态"栏都不允许出现"未跑却写 pass"（SPEC M8）。
 
 ## 0. 一句话状态
 
-后端 **98** / SDK **24** / pytest **103** 全绿；手工变异体 **60/60 全杀 0 活**；源码清单逐文件哈希一致
-（113 文件 + 13 检查器）；gauntlet **13 层全过（705 s）**，其中改动行覆盖层基线 `79bfab4` **命中 3/3**；
-**独立盲测 6 轮**（第 1 轮未执行；第 2 轮找出严重鉴权绕过；第 3–5 轮签字；第 6 轮针对 C/D 能力）。
-**第 7 轮（本轮）不是盲测**：它只收掉 R6F 记下的键名层边界 + 修了护甲自身的一个误报，明细见 EVIDENCE §18。
+后端 **101** / SDK **24** / pytest **103** 全绿；手工变异体 **61/61 全杀 0 活**；源码清单逐文件哈希一致
+（113 文件 + 13 检查器）；gauntlet **13 层全过（698 s）**，其中改动行覆盖层这次是 **vacuous**（相对已提交的
+基线 `6305f53` 没有 Python 生产改动 —— 判据的诚实结果，不是 pass 的另一种写法），**补充复核**显式传
+`--base 79bfab4` 时为 **3/3 命中**。
+**独立验证共 7 轮**：第 1 轮未执行；第 2 轮找出严重鉴权绕过；第 3–5 轮签字；第 6 轮（R6B–R6F）针对 C/D 能力。
+**第 7 轮（R7）是窄复验**，只验本轮新增/改动（启动自述 + 护甲修复）：判词是**可以收口、没有阻塞项**，
+但它打回我 **5 处过头话**、打到 **3 条边界**（A 按名字脱敏的后果、B 值里的控制字符能伪造日志行、
+C Spring 绑定失败会吐值原文），并指出一处 **vacuous 洞** —— B 与 vacuous 洞**已修并复验**，明细见 EVIDENCE §19。
 
 **第 6 轮（R6B）判词是"信带保留"**，并给出两处我自己没找到的真实缺陷：
 
@@ -45,7 +49,7 @@
 > `smtp-start-tls=true` 的正确配置下，我找不到会阻塞生产安全的问题。
 
 它同时坚持**不能**写成"生产就绪"（需要运维真的开 STARTTLS、改 delivery、看日志）。它新指出的那条
-键名层边界（环境变量**键名**拼错时服务照常起、真名保持默认值），**本轮已按它建议的第一种修法收掉**：
+键名层边界（环境变量**键名**拼错时服务照常起、真名保持默认值），**本轮已按它建议的第一种修法收掉、并经 R7 独立复验**：
 `AuthConfigReport` 启动打两行 INFO —— `puma.auth effective configuration:`（代码真正会用的值）与
 `puma.auth keys declared in the environment:`（环境里的原始拼写，含大写下划线的环境变量，凭据只报
 `(set)`）；三条真启动情形的对照表与"这只是可见、不是拦截"的边界见 EVIDENCE §18。
@@ -137,7 +141,7 @@
 | **Java 改动行覆盖率** = `UNAVAILABLE` | 离线缓存只读、无 jacoco/PITest；替代证据是变异层 + 撤销实验（更接近"这条线有没有被测到"） | 有网络的构建环境 |
 | 零**真实** provider 调用 | 纪律决定：不用别人的 key 发真实请求；冒烟用 fixture（`coverage: 0.0`、`fixture_model_calls: 22`） | 凭据 owner 授权后 |
 | 人手绕过工具链跑 `mvn test` 可能被陈旧 class 骗 | 只能在"人都用 gauntlet/变异器"这条路径上防；已在第 3 轮把机制写清 | 约定俗称 |
-| 报告 JSON 的 sha256 跨次不可复现 | JSON 含每轮耗时；**跨次冻结凭据改用渲染表** `evidence/mutation-table.md`（当前 `ff767a4b…`，60 行；旧值 `a61cf964…` 对应 58 行表、`3b846cae…` 对应 38 行表，均已作废） | 已处置 |
+| 报告 JSON 的 sha256 跨次不可复现 | JSON 含每轮耗时；**跨次冻结凭据改用渲染表** `evidence/mutation-table.md`（当前 `8c1deaf49222fc6b25e2076084011d7839c3beda309298eede361e0cffeaf563`，**61 行**；旧值 `ff767a4b…` 对应 60 行表、`a61cf964…` 对应 58 行、`3b846cae…` 对应 38 行，均已作废） | 已处置 |
 | ~~token 吊销 / 邮箱归属验证~~ | **本轮已实现**（新 SPEC 批准 + 实现 + 护甲 + 变异体 + 第 6 轮盲测）；SSO/OIDC 仍在范围外 | 已处置；SSO 需真实 IdP |
 | ~~**真实 TLS 握手路径未测**~~ → 已覆盖并因此抓到真实缺陷 | 第 6 轮盲测用自建 CA 证明 STARTTLS **只校链不校名**（可冒充中转收割 AUTH 凭据与验证码）；已修为 endpoint identification + `SmtpMailSenderTlsTest`(3) 真握手（含 RED 演练）。残留：`AUTH LOGIN` 仍只验 base64 负载，未对真实供应商发信（离线） | 已处置（见 EVIDENCE §17.2） |
 | **`scope=mailbox` 不中断进行中的请求** | 无状态鉴权的固有性质：吊销保证"下一次请求进不来" | 设计选择，已明写 |
@@ -146,13 +150,17 @@
 | **新 SPEC 不在源码清单边界内** | 清单只钉"被验证源码集" + 原始 SPEC；新增设计文档与 `docs/*.md` 同类（见 EVIDENCE §16.7 第 8 条）。要改边界就得改工具 + 重跑，会推翻正在进行的第 6 轮验证 | 已明写；需要时下一轮再做 |
 | `docs/plans/2026-09-06-*.md` 仍描述 React/Vite 前端 | 属于历史计划文档，改动会改树、推翻当前签字 | 需要你确认是否清理 |
 | ~~两处历史凭据待轮换~~ **已轮换并清残留（2026-09-30）** | 用户执行、我复核：生效行的 `sk-` 已换新值（`sk-83f562…` → `sk-oEscjQW…`），硬编码的 `openapi-…` 已从源码消除，注释里的旧 `sk-ws-…` 也已在用户确认吊销后删除（自证：新旧 `.env` 只差那一行，19→18）；扫描器边界 16 路径 `rc=0`；另精确化了"从未进过提交"：完整值没有，首 8 末 4 片段（`ROUND2.md:253`）有，但该键已轮换 | 已处置 → `evidence/CREDENTIAL-ACTION-REQUIRED.md` |
-| **拼错的键名不会被拦下**（第 7 轮） | 只做到"启动日志里可见"：两行对照能看出"配了没生效"，但服务照常起、照默认值跑。要拦下就得有合法键名清单（会腐烂，且会把 `PUMA_DB_URLL` 这类无关拼写卷进来），本轮选择不引入 —— 见 EVIDENCE §18.3 | 设计取舍，已明写 |
-| **第 7 轮没有独立盲测复核** | 这条是 R6F 建议的方向、我自己实现并自证（6 单测 + 3 次真启动 + 2 条变异体）；要按前六轮标准算数得再请一次复验 | 需要时再叫验证者 |
+| **拼错的键名不会被拦下**（第 7 轮，R7 复验确认并补了一条） | 只做到“启动日志里可见”：两行对照能看出“配了没生效”，但服务照常起、照默认值跑。要拦下就得有合法键名清单（会腐烂，且会把 `PUMA_DB_URLL` 这类无关拼写卷进来），本轮选择不引入。**R7 补充**：命名空间**自身**拼错（`PUMA_AUTX_`/`PMUA_AUTH_`）时连那两行里也不会出现 ⇒ 那层依旧静默 —— 见 EVIDENCE §18.3 / §19.4 | 设计取舍，已明写 |
+| **脱敏按“名字”判，所以名字不像凭据的键，值会原样进日志**（R7 边界 A，中） | `SMTP_USERNAME`/`SMTP_FROM`/`SMTP_TRUST_STORE`/`ALLOWED_EMAIL_DOMAINS`/`STUDENT_LABEL_PREFIXES`/`SMTP_HOST`（URL 里嵌口令）各实测 2 次原文；`SMTP_PASSWD`（拼错）、`OIDC_CLIENT_TOKEN` 各 1 次。**不改实现**（判据本就是名字，且有用值要看得见），改为把后果写进 §18.3 第 5 条 + 加特征化用例钉住 | 设计取舍，已明写 → EVIDENCE §19.2 |
+| **Spring 自己的绑定失败报错会吐值原文**（R7 边界 C，低） | `PUMA_AUTH_TOKEN_TTL_DAYS=sk-live-…` 会在类型不匹配的失败文本里出现 2 次。不是这两行打的，要改得自定义 Spring 绑定报错 | 边界记录，不修 → EVIDENCE §19.2 |
+| **`(unset)` 在真启动里出不来**（R7 记账，信息） | 6 次真启动只出现 `(set)`/`(empty)`；用 `SPRING_APPLICATION_JSON` 显式塞 `null` 也仍渲染 `(empty)`。`.env.example` 列三种形态不算错（第三种由单测覆盖），运维实际只见前两种 | 已如实记录 → EVIDENCE §19.5 |
+| ~~第 7 轮没有独立验证者~~ **R7 已补上（2026-09-30）** | 判词是**可以收口、没有阻塞项**；它自己逐个 sha256 核了 113 文件 + 13 工具、逐格复现三条真启动、影子工程独立复跑 `MUT-BE-59/60` 均 killed、16 路径 `--scan` rc=0。**它同时打回 5 处过头话、打到 3 条边界**（见上表与 EVIDENCE §19）；其中控制字符与 vacuous 洞已修并复验 | 已处置 → `evidence/independent-verifier/ROUND7.md` |
 
 ## 5. 五个数字怎么自己复算（30 秒–5 分钟）
 
 ```bash
 python3 tools/source_state.py --verify evidence/source-state.json   # 113 文件 + tree_sha256 + 13 检查器哈希
+python3 tools/coverage_changed_lines.py --base 79bfab4              # 补充复核：改动行覆盖 3/3（默认基线本次是 vacuous）
 tools/gauntlet-api-sdk.sh                                           # 13 层；约 10 分钟；末层自证源码未变
 python3 -c "import json;d=json.load(open('evidence/gauntlet-summary.json'));print(len(d['layers']),d['duration_seconds'])"
 python3 -c "import json;d=json.load(open('evidence/mutation-report.json'));print(d['total'],d['killed'],d['survived'])"

@@ -11,9 +11,14 @@ fail-closed 约定：
   * 有目标行未执行 → 退出码 1（列出未命中行）
   * 全部命中 → 退出码 0
   * 相对基线**没有任何 Python 生产文件改动** → 退出码 0，并打印 `vacuous`（本层无目标行可测，
-    这不是覆盖证明；与"边界写错"用 `pipeline/` 下是否有改动区分，后者仍是退出码 2）
+    这不是覆盖证明）。判"真的没改"要同时满足两条：`pipeline/` 下没有已跟踪改动，**且
+    `pipeline/puma/` 下没有未跟踪文件** —— 后者 `git diff` 看不见，第 7 轮复验实测过：只新增一个
+    未跟踪的 `pipeline/puma/*.py` 会让本层静默 vacuous（等于悄悄跳过覆盖），所以现在一律 fail-closed。
   * `--self-test`：拿一个**必然不会执行**的行当目标，断言检查器确实会失败（负控）。
-    负控通过只证明"已知坏例走得到失败路径"，不证明它认得出所有违反。
+    负控通过只证明"已知坏例走得到失败路径"，不证明它认得出所有违反。**负控完全不碰 git**：
+    目标固定在 `pipeline/puma/app.py` 的第一条注释行，所以 `--self-test` 即使配了坏的 `--base`
+    也照样能跑（第 7 轮复验抓到过反例：当时 `main()` 先算 diff，`--self-test --base deadbeef`
+    会 rc=2 死在 git diff 上，负控根本没执行）。
 
 用法：
     pipeline/.venv/bin/python tools/coverage_changed_lines.py [--self-test] [--base REV]
@@ -102,7 +107,18 @@ def changed_lines(base: str) -> dict[str, set[int]]:
             fail_closed(f"git diff pipeline/ 失败：{wider.stderr.strip()}")
         if wider.stdout.strip():
             fail_closed("pipeline/ 下有改动（" + ", ".join(wider.stdout.split())
-                        + "）但被验证的生产文件里没有改动行 —— 边界写错了？")
+                        + "）但被验证的生产文件（" + ", ".join(PRODUCTION_FILES)
+                        + "）里没有改动行：要么边界漏列了生产文件，要么这些改动只碰到测试/数据 —— "
+                        "两种都要人来判，不做静默 vacuous")
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "--", "pipeline/puma"],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        if untracked.returncode != 0:
+            fail_closed(f"git ls-files pipeline/puma 失败：{untracked.stderr.strip()}")
+        if untracked.stdout.strip():
+            fail_closed("pipeline/puma/ 下有未跟踪文件（" + ", ".join(untracked.stdout.split())
+                        + "）：git diff 看不见它们，此时 vacuous 会变成静默跳过覆盖")
         return {}
     for name in targets:
         if not (ROOT / name).is_file():
@@ -194,7 +210,6 @@ def main() -> int:
     args = parser.parse_args()
 
     base = args.base or resolve_base()
-    targets = changed_lines(base)
     if args.self_test:
         # 负控不依赖 diff：它证明的是"未命中会走失败路径"，所以固定拿第一个生产文件的注释行。
         first = PRODUCTION_FILES[0]
@@ -209,6 +224,7 @@ def main() -> int:
         print("负控通过：检查器确实会失败（已知坏例走得到失败路径）")
         return 0
 
+    targets = changed_lines(base)
     if not targets:
         print(f"改动行覆盖（SUBSTITUTED，基线 {base}）：相对基线没有 {', '.join(PRODUCTION_FILES)} "
               "的改动 → 无目标行，本层 vacuous（不构成覆盖证明）")

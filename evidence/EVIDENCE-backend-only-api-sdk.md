@@ -835,7 +835,7 @@ def short_test(name):                                            # 取 Class.met
   （旧值 `3b846cae…` 对应 38 行那张表，已作废；报告 JSON 内仍含每轮耗时字段，**依旧不适合**当跨次凭据）。
 - 表内 58 行与报告 58 条一一对应，判决列全 `killed`、存活列表为空 —— 与 16.6 的数字同源。
 
-  （**该凭据已被 §18.5 取代**：表随 60 个变异体重渲染，新的跨次冻结凭据 `ff767a4b80bb56b33e59a7c87ee05913a3524039f5debaec0cf386d378c62a5a`；`a61cf964…` 对应 58 行那张，不再有效。渲染器与旧表逐字节核对过：60 行表的前 58 行与旧表完全一致。）
+  （**该凭据已被 §18.5 取代**：表随 60 个变异体重渲染，新的跨次冻结凭据 `ff767a4b80bb56b33e59a7c87ee05913a3524039f5debaec0cf386d378c62a5a`；`a61cf964…` 对应 58 行那张，不再有效。渲染器与旧表逐行核对过：60 行表的**前 58 个数据行**与旧表完全一致 —— 表头/报告 sha/计数本来就该变。**再次重渲染（R7 之后，61 个变异体）**：`8c1deaf49222fc6b25e2076084011d7839c3beda309298eede361e0cffeaf563`，`ff767a4b…` 随之作废，见 §19.6。）
 
 ### 16.7 仍然诚实的边界（读这一节，别读上面的数字就完事）
 
@@ -1068,6 +1068,8 @@ R6F 实测的边界是**键名层**：`PUMA_AUTH_OWNERSHIP_MOED=code` 拼错时�
   **原始拼写**。这里把下划线先当分隔符再比前缀（`PUMA_AUTH_OWNERSHIP_MODE` → `puma.auth.ownership.mode`），
   所以**大写下划线的环境变量也会出现**，拼错的键不会被前缀过滤掉。凭据（名字里带 secret/password/apikey）
   只报 `(set)` / `(empty)` / `(unset)`，不报内容也不报长度（后者是可以不泄露就不泄露）。
+  **这条判据按“名字”生效，它的后果（名字不像凭据的键，值会原样进日志）写在 §18.3 第 5 条** —— R7 复验
+  实测过，并有特征化用例 `valuesOfKeysNotNamedLikeCredentialsArePrintedAsIs` 钉住。
 
 它**不是校验、也不改变启动结果**：值域那一层仍然是 `OwnershipProperties.rejectUnknownMode()` 拒启（§17.8）
 与 `MailConfig` 的两条 WARN（§17.6/17.7）。这里加的是"把静默变可见"的最后一块：**拼错的键不再无声无息**。
@@ -1089,8 +1091,21 @@ R6F 实测的边界是**键名层**：`PUMA_AUTH_OWNERSHIP_MOED=code` 拼错时�
 * 想真正拦住就得有一份合法键名清单（或 Spring 的配置元数据）——那是一份要跟着代码一起维护、还会把
   `PUMA_DB_URLL` 这类无关拼写一起卷进来的清单，我选择不引入。
 * 前提和 R6C/R6D 一样：**运维得去看启动日志**。这两行不阻断启动，也不进健康检查。
-* **本轮没有新的独立验证者**：这条是 R6F 建议的方向、我自己实现并自证（6 条单测 + 3 次真启动 + 2 条变异体
-  被杀死），没有第七轮盲测复核。要按前六轮的标准算数，得再请一次独立复验。
+* **脱敏是"按名字"判的，所以名字不像凭据的键，值会原样进日志**（R7 复验实测，见 §19.2）：把口令放进
+  `SMTP_USERNAME`、`SMTP_FROM`、`SMTP_TRUST_STORE`、`ALLOWED_EMAIL_DOMAINS`、`STUDENT_LABEL_PREFIXES` 这类键，
+  或者把钥匙串在 `SMTP_HOST` 的 URL 里（`smtp://user:口令@host`），都会被这两行打印出来；把 `PASSWORD`
+  拼成 `SMTP_PASSWD`、或用 `OIDC_CLIENT_TOKEN` 这种名字（`token` 不在判据里）同样打印。**一句话：把凭据
+  放进名字不像凭据的键，等于自己把它打印出来。** 反过来，命名空间**之外**的键（例如 `PUMA_DATA_DIR`）
+  根本不会进这两行 —— 这条我原先猜错了，是 R7 实测纠正的。
+* **值里的控制字符曾经能伪造整行日志**（R7 边界 B）：`STUDENT_LABEL_PREFIXES=$'stu\nFAKE-...'` 会让 marker
+  落在物理行首。**已在 §19.3 修掉**（`describe()` 对 `\r\n\t` 与其它 C0/`0x7f` 控制字符一律转义）。
+* **`(unset)` 在真启动里出不来**（R7 记账）：6 次真启动只出现 `(set)`/`(empty)`，连用
+  `SPRING_APPLICATION_JSON` 显式塞 `null` 也仍渲染成 `(empty)`。`.env.example` 列三种形态不算错
+  （第三种由单测覆盖），但**运维实际只会看到前两种**。
+* **Spring 自己的绑定失败报错会吐值原文**（R7 边界 C）：`PUMA_AUTH_TOKEN_TTL_DAYS=sk-live-...` 会在类型不匹配
+  的失败文本里出现 2 次。这不是这两行打的，要改得自定义 Spring 的绑定报错 —— 按边界记录，不修。
+* **R7 之前的修订版没有独立验证者**：当时这条是 R6F 建议的方向、我自己实现并自证（6 条单测 + 3 次真启动 +
+  2 条变异体被杀死）。**R7 已补上**（§19）：它确认三情形与"明文密钥 0 次"，同时打回 5 处过头话、打到 3 条边界。
 
 ### 18.4 顺手修掉的护甲缺口：改动行覆盖层在"改动已提交"时误报故障
 
@@ -1115,7 +1130,7 @@ Java-only，而 Python 改动已经在**上一次提交**里 ⇒ diff 为空 ⇒
 基线取 `--base` > `PUMA_COVERAGE_BASE` > **上一版冻结记录的 `head_commit_for_context`** > `HEAD`：冻结时
 本来就会记下当时的 `HEAD`，于是"相对上一版冻结改了什么"始终可算，不再依赖"改动还没提交"这个隐含前提。
 
-**四条分支都真跑过**（`--self-test` 的负控不再依赖 diff，固定拿 `pipeline/puma/app.py` 的注释行当目标）：
+**四条分支都真跑过**（`--self-test` 的负控**目标**不再来自 diff，固定拿 `pipeline/puma/app.py` 的注释行当目标。⚠️ R7 复验指出：当时 `main()` 仍先算 `changed_lines`，所以 `--self-test --base <坏 revision>` 会 rc=2 死在 git diff 上、负控根本没执行 —— 已在 §19.3 修掉：负控移到算 diff 之前）：
 
 | 演练 | 命令 | 结果 |
 | --- | --- | --- |
@@ -1142,6 +1157,117 @@ Java-only，而 Python 改动已经在**上一次提交**里 ⇒ diff 为空 ⇒
 | Gauntlet | **13 / 13 层通过，705 s** | `evidence/gauntlet-summary.json` |
 | 跨次冻结凭据 | 渲染表 `evidence/mutation-table.md` = `ff767a4b80bb56b33e59a7c87ee05913a3524039f5debaec0cf386d378c62a5a`（60 行，逐字节稳定；旧凭据 `a61cf964…` 对应 58 行表，作废） | `sha256sum evidence/mutation-table.md` |
 
+⚠️ **上表是 R7 复验之前的修订版**（`c36918ee…` / 后端 98 / 变异 60/60 / 705 s）。R7 之后我又改了代码，
+所以当前修订版的数字是 §19.6（`8952db99…` / 后端 101 / 变异 61/61 / 698 s）—— 两套数字都不是笔误，
+各自对应各自那一刻的工作区。
+
 **两条新变异体的判词**（来自变异层日志，不是我口述）：`MUT-BE-59`（删掉脱敏分支）被 4 条
 `AuthConfigReportTest` 用例杀死 —— 即"密钥明文进日志"这件事真的会红；`MUT-BE-60`（环境变量拼写不再被
 识别）被"拼错的键必须出现在声明行"那条杀死。两条都是 `killed`，不是 `invalid`（编译失败不算杀死）。
+
+## 19. 第 7 轮独立复验（R7）：我被打回的 5 处过头话，与它打到的 3 条边界
+
+复验报告 `evidence/independent-verifier/ROUND7.md`（345 行），产物在 `evidence/independent-verifier/r7_*`。
+它开工第一件事是**自己逐个 sha256 核了 113 个清单文件与 13 个工具**（不依赖我的 `--verify`），然后按我给
+的 9 个方向打，并自己加了角度。**判词：可以收口，没有阻塞项；但 5 处把话说过了，并打到 3 条边界。**
+
+### 19.1 我说过头的 5 处（逐条认领）
+
+| # | 我的原话 | 它的实测 | 处置 |
+|---|---|---|---|
+| ① | "脱敏按名字判的边界已写进 §18.3" | §18.1 只正面写了规则；§18.3 四条里**没有一条**讲这个边界，全库 grep（名字判据/放进…键）0 命中 | **确实是没写**。§18.3 新增第 5 条写后果，本节复述，并加一条特征化用例让它可被搜到 |
+| ② | "`--self-test` 不再依赖 diff" | 负控的**目标**确实不再来自 diff，但 `main()` 仍先算 `changed_lines`：`--self-test --base deadbeef` → **rc=2 死在 git diff**，负控根本没执行 | **把话说成了实现没做到的事**。改代码：负控移到算 diff **之前**；实测 `--self-test --base deadbeef` 现在 rc=0 且负控真的跑了（§19.3） |
+| ③ | "新表前 58 行与旧表逐字节相同" | 前 58 个**数据行**相同；前 58 **行**不同（第 3 行报告 sha、第 5 行计数本来就该变） | 措辞改准，避免"逐字节相同"被读成整表 |
+| ④ | vacuous 判据（§18.4） | 未跟踪的生产文件 `git diff` 看不见 → 静默 vacuous；而只改测试文件反倒 rc=2 | 见 §19.3（它评"唯一值得修"的那条） |
+| ⑤ | `CREDENTIAL-ACTION-REQUIRED.md` §4 存档段仍写"历史中从未出现" | 它实测 `-S'sk-83f562'`=**2 提交**、`-S'sk-ws-'`=**3 提交**，路径全是 `evidence/**` 里的**遮盖提及**，无任何 `.env`/源码路径 | §2 已自行更正，§4 未标注 → 已加"已被 §2 更正"标注 |
+
+### 19.2 边界 A（中）：脱敏按名字、不按值 —— 方向是我提的，但我的预期错了一半
+
+它一次启动塞 13 个 marker：
+
+| 键 | 值是否原文进日志 |
+|---|---|
+| `SMTP_PASSWORD` / `SMTP_TRUST_STORE_PASSWORD` / `SECRET` | **0 次**（遮盖成 `(set)`）✓ |
+| `SMTP_USERNAME`、`SMTP_FROM`、`SMTP_TRUST_STORE`、`ALLOWED_EMAIL_DOMAINS`、`STUDENT_LABEL_PREFIXES`、`SMTP_HOST`（值 `smtp://user:口令@host`） | 各 **2 次原文** |
+| `SMTP_PASSWD`（`PASSWORD` 拼错） | **1 次原文** |
+| `OIDC_CLIENT_TOKEN`（`token` 不在判据里） | **1 次原文** |
+| `PUMA_DATA_DIR` | **0 次** |
+
+最后一行推翻的是**我自己的话**：我原话是"我预期会（把凭据放进 `PUMA_DATA_DIR` 也会被打印）" —— 不会，
+命名空间之外的键根本不进这两行（我自己的单测也钉了 `doesNotContain("PUMA_DATA_DIR")`）。**这次是它替我把
+边界划准了。**
+
+处置：这是**刻意设计**（用例 `sensitiveNamesAreDecidedByTheNameNotTheValue` 主动断言
+`smtp-username == false` —— 判据是名字，不是值），所以**不改实现**，而是：
+
+* §18.3 新增第 5 条，把后果写成一句可执行的话：**把凭据放进名字不像凭据的键，等于自己把它打印出来**；
+* 新增特征化用例 `valuesOfKeysNotNamedLikeCredentialsArePrintedAsIs`：`smtp-username` 的值必须**原样出现**、
+  而 `smtp-password` 必须是 `(set)`。把边界钉住，免得以后被当成 bug"顺手修"成静默打码。
+
+### 19.3 边界 B（低-中）与 vacuous 洞（中，它评唯一值得修）—— 都已修
+
+**(1) 值里的控制字符能伪造整行日志（B）。** 它实测 `STUDENT_LABEL_PREFIXES=$'stu\nFAKE-INJECTED-LOG-LINE-MARKER=1'`
+时 marker 出现 3 次，**其中一处落在物理行首**（= 可以往日志里插任意整行文本）。**已修**：
+`AuthConfigReport.describe()` 对 `\r`、`\n`、`\t` 与其它 C0/`0x7f` 控制字符一律转义（生效行与声明行两条路径都过它）。
+
+真启动复核（打包后的 jar，值里塞 `\n` 与 `\t`）：
+
+| 检查 | 结果 |
+|---|---|
+| 物理行首出现 `FAKE-INJECTED-LOG-LINE` | **0 次**（修前 1 次） |
+| 该串出现总次数 | 2 次，**都在同一行内**、且是转义形态 `stu\nFAKE-INJECTED-LOG-LINE=1\tTAB` |
+| 新增用例 | `controlCharactersInAValueCannotForgeALogLine`、`declaredValuesAreEscapedTooSoEnvironmentVariablesCannotBreakTheLine` |
+| 新增变异体 | `MUT-BE-61`（删掉转义 → 用例变红），**killed** |
+
+**(2) vacuous 判据看不见未跟踪文件（它评唯一值得修）。** 修前/修后：
+
+| 情形 | 修前 | 修后（实测退出码） |
+|---|---|---|
+| 新建一个**未跟踪**的 `pipeline/puma/*.py` | **vacuous rc=0**（等于悄悄跳过覆盖） | **rc=2**：`pipeline/puma/ 下有未跟踪文件（…）：git diff 看不见它们，此时 vacuous 会变成静默跳过覆盖` |
+| 只改已跟踪的测试/数据文件 | rc=2，消息只说"边界写错了？" | rc=2，消息改成两种读法（**边界漏列** 或 **只碰到测试/数据**）—— 依旧不静默 |
+| `--self-test --base <坏 revision>` | rc=2 死在 git diff（负控没跑） | **rc=0**，负控先跑（§19.1 ②） |
+
+### 19.4 它确认为真的部分（它自己跑的，不是我复读）
+
+* **三情形逐格复现** §18.2 的表格；**6 次真启动里明文密钥出现 0 次**。
+* 前缀边角：`PUMA_AUTHX_`/`PUMA_AUTH`/`puma.authX.foo` **未收录** ✓；`PUMA_AUTH_`/`PUMA_AUTH__DOUBLE` 正常收录
+  （展示，不是有害误报）；`Puma_Auth_Ownership_Mode` 被 Spring 认成 `mode` 并**触发拒启**；但
+  **命名空间本身拼错（`PUMA_AUTX_`/`PMUA_AUTH_`）仍未收录 ⇒ 那层依旧静默** —— 已知残留（§18.3 第 1 条）。
+* **coverage 四条分支全对**（`--base 79bfab4`→3/3 rc=0、`--base e5f7269`→vacuous rc=0、不存在的 revision→rc=2
+  `fatal: bad revision`、`--self-test`→负控 0/1 走失败路径 rc=0），env `PUMA_COVERAGE_BASE` 优先级也对。
+  它还指出一条我该记的性质：**基线会随提交漂移** —— HEAD 里那份冻结记录现在写的是 `6305f53`，所以今天用
+  默认路径重跑同一条命令会得到 **vacuous**（`6305f53..工作区` 没有 pipeline 改动）。我的证据没造假，但
+  §18.4 那次的 3/3 **不可重放**，这一点已写进 §19.5。
+* **变异表**：用我的 `.tmp/render_mutation_table.py`（只 import `render()`，不写交付文件）复算 → 与交付表
+  **逐字节相同** `ff767a4b…`；表里钉的报告 sha `d038be07…` 与 `sha256sum evidence/mutation-report.json` 一致；
+  前 58 个**数据行**与旧表 `a61cf964…` 相同。
+* **数字**：后端 98/0（它自己跑的；Maven `Total time 11.543 s`，所以每题 12 s 的变异体耗时合理）、SDK 24、pytest 103。
+* **影子工程独立复跑 `MUT-BE-59`/`MUT-BE-60`，两条都 killed**（12.1 s，含还原自证与"还原后套件全绿"）。
+* **凭据**：`--scan` 16 路径 rc=0、`.env` 18 行且只剩 1 个凭据形状串、`.env` 从未被 git 跟踪。
+* **它主动披露的一件事（我照抄，因为这类最容易被藏起来）**：它第一次影子变异跑因副本里缺 `docs/`
+  （`ApiContractTest` 要读 `../docs/openapi/puma-v1.json`）得到**假杀死**，是工具自己的"还原后套件必须绿"
+  收尾检查把它拦下来的（rc=2）；补上 `docs/`、先证明影子基线 98/0 绿之后重跑，才拿到上面那条可信结果。
+
+### 19.5 它建议记账、我已照做的两条 + 一条不可重放性说明
+
+1. `.tmp/env-before-delete.txt`（我删 `.env` 那行时留的**旧密钥明文备份**）**已删除**；此后 `--report .` 的
+   边界外命中从 12 处降到 10 处。
+2. `(unset)` 在真启动里出不来：6 次启动只有 `(set)`/`(empty)`，连它用 `SPRING_APPLICATION_JSON` 显式塞
+   `null` 也仍渲染成 `(empty)`。`.env.example` 列三种形态**不算错**（第三种由单测覆盖），但**运维实际只会
+   看到前两种** —— 如实记录。
+3. **不可重放性**：§18.5 里"改动行覆盖 3/3、基线 `79bfab4`"是**当时**的事实（那一刻 HEAD=`6305f53`，而
+   HEAD 里那份冻结记录写的是 `79bfab4`），**今天重跑同一条命令会得到 vacuous**，因为冻结记录已随提交推进。
+   本轮的 gauntlet 摘要因此显示 coverage 层 **vacuous**（rc=0）—— 这是判据的诚实结果，不是"3/3 的另一种写法"；
+   3/3 只作为**补充复核**（显式传 `--base 79bfab4`）留在本节。
+
+### 19.6 本轮数字（新鲜一次运行）
+
+| 项 | 数字 | 出处 |
+| --- | --- | --- |
+| 源码清单 | **113 个文件**，`tree_sha256 = 8952db9990287ec4a0c3517fb08da5fe0b06ec98e91541fcbd5759b9ef75a7c4`（另钉 13 个检查器脚本哈希） | `evidence/source-state.json` |
+| 后端测试 | **101 通过 / 0 失败**（98 + R7 的 3 条：控制字符 ×2、边界特征化 ×1） | `evidence/gauntlet-logs/backend.log` |
+| SDK / pytest | **24 / 103** 通过 | `evidence/gauntlet-logs/{sdk,python}.log` |
+| 改动行覆盖 | 默认基线 = **vacuous**（相对 `6305f53` 无 Python 生产改动，rc=0）；**补充复核** `--base 79bfab4` = **3/3 命中** | `evidence/gauntlet-logs/coverage.log` + 本节 §19.5 |
+| 变异体 | **61 / 61 杀死，0 存活，0 编译失败**（新增 `MUT-BE-61`） | `evidence/mutation-report.json` |
+| Gauntlet | **13 / 13 层通过，698 s** | `evidence/gauntlet-summary.json` |
+| 跨次冻结凭据 | 渲染表 `evidence/mutation-table.md` = `8c1deaf49222fc6b25e2076084011d7839c3beda309298eede361e0cffeaf563`（61 行） | `sha256sum evidence/mutation-table.md` |
