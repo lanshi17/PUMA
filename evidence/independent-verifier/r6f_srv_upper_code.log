@@ -1,0 +1,51 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T19:19:51.298+08:00  INFO 582 --- [puma-backend] [           main] org.puma.PumaApplication                 : Starting PumaApplication v0.1.0 using Java 25.0.4.1 with PID 582 (/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar started by lanshi in /mnt/data/Projects/Applications/Web/PUMA)
+2026-09-29T19:19:51.300+08:00  INFO 582 --- [puma-backend] [           main] org.puma.PumaApplication                 : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T19:19:51.714+08:00  INFO 582 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T19:19:51.742+08:00  INFO 582 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 23 ms. Found 4 JPA repository interfaces.
+2026-09-29T19:19:52.054+08:00  INFO 582 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18196 (http)
+2026-09-29T19:19:52.063+08:00  INFO 582 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T19:19:52.063+08:00  INFO 582 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T19:19:52.076+08:00  INFO 582 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 744 ms
+2026-09-29T19:19:52.272+08:00  INFO 582 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T19:19:52.308+08:00  INFO 582 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T19:19:52.538+08:00  INFO 582 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T19:19:52.553+08:00  INFO 582 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T19:19:52.661+08:00  INFO 582 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/home/lanshi/Projects/Applications/Web/PUMA/evidence/independent-verifier/r6f_work/db_upper_code/puma user=SA
+2026-09-29T19:19:52.662+08:00  INFO 582 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T19:19:52.691+08:00  INFO 582 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:file:/home/lanshi/Projects/Applications/Web/PUMA/evidence/independent-verifier/r6f_work/db_upper_code/puma]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T19:19:53.118+08:00  INFO 582 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T19:19:53.148+08:00  INFO 582 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T19:19:53.176+08:00  INFO 582 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T19:19:53.598+08:00  INFO 582 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T19:19:53.628+08:00  INFO 582 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18196 (http) with context path '/'
+2026-09-29T19:19:53.632+08:00  INFO 582 --- [puma-backend] [           main] org.puma.PumaApplication                 : Started PumaApplication in 2.546 seconds (process running for 2.763)
+2026-09-29T19:19:53.660+08:00  WARN 582 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery='sink' (anything other than 'smtp' falls back to the in-process sink): codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+2026-09-29T19:19:53.942+08:00  INFO 582 --- [puma-backend] [.1-18196-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T19:19:53.942+08:00  INFO 582 --- [puma-backend] [.1-18196-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T19:19:53.943+08:00  INFO 582 --- [puma-backend] [.1-18196-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-09-29T19:19:55.291+08:00  INFO 582 --- [puma-backend] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-09-29T19:19:55.293+08:00  INFO 582 --- [puma-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-09-29T19:19:55.296+08:00  INFO 582 --- [puma-backend] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T19:19:55.298+08:00  INFO 582 --- [puma-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-09-29T19:19:55.299+08:00  INFO 582 --- [puma-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

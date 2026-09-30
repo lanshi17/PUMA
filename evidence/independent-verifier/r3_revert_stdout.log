@@ -1,0 +1,88 @@
+### environment
+   copy: /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert
+   frozen: /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/r3_frozen
+   java: openjdk version "25.0.4.1" 2026-08-18
+
+### baseline: frozen revision, clean target
+====================================================================================================
+### baseline (clean)
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.502 s -- in org.puma.auth.EncodedPathAuthBypassTest
+    [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in org.puma.auth.TokenServicePropertyTest
+    [INFO] BUILD SUCCESS
+====================================================================================================
+### R1 path() = raw getRequestURI()  [round-1 root cause]
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权]
+    [ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）]
+====================================================================================================
+### R2 path() = normalize(raw getRequestURI())  [intermediate]
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权]
+    [ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）]
+====================================================================================================
+### R3 path() = decoded, no normalize()
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）]
+====================================================================================================
+### R5 isPlausibleCallerIdentity -> always true  [whole N3 fix]
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes']
+    [INFO] BUILD FAILURE
+====================================================================================================
+### R6 drop only the printable-ASCII loop
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:165->assertUnauthorized:171 [sub=s@stu.pku.edu.cn  必须被拒绝为 401]
+====================================================================================================
+### R7 drop only the domain-contains-dot rule
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:165->assertUnauthorized:171 [sub=s@localhost 必须被拒绝为 401]
+====================================================================================================
+### R8 drop only the length guard + '@' structure checks
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:165->assertUnauthorized:171 [sub=@stu.pku.edu.cn 必须被拒绝为 401]
+
+####################################################################################################
+### E2 incremental-build experiment (does a stale target/classes lie?)
+====================================================================================================
+### E2.0 clean build of the frozen revision (armour)
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.558 s -- in org.puma.auth.EncodedPathAuthBypassTest
+    [INFO] BUILD SUCCESS
+
+--- E2.1 break the source, but keep its mtime OLDER than the compiled class ---
+====================================================================================================
+### E2.1 source broken + old mtime -> incremental mvn test
+    [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.472 s -- in org.puma.auth.EncodedPathAuthBypassTest
+    [INFO] BUILD SUCCESS
+   [interpretation] green here while the source is broken == maven did not recompile == false green
+
+--- E2.2 same broken source, mtime now (forces recompile) ---
+====================================================================================================
+### E2.2 source broken + fresh mtime -> incremental mvn test
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] BUILD FAILURE
+    [ERROR]   EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权]
+    [ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）]
+
+--- E2.3 restore the FIXED source but give it an OLD mtime (broken class stays in target) ---
+====================================================================================================
+### E2.3 source fixed + old mtime -> incremental mvn test
+    [INFO] BUILD FAILURE
+    [ERROR]   EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权]
+    [ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）]
+   [interpretation] red here while the source is fixed == FALSE RED (round-2 symptom)
+
+--- E2.4 identical fixed source, fresh mtime ---
+====================================================================================================
+### E2.4 source fixed + fresh mtime -> incremental mvn test
+    compile: ['[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes', '[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes']
+    [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.512 s -- in org.puma.auth.EncodedPathAuthBypassTest
+    [INFO] BUILD SUCCESS
+
+### copy restored to the frozen revision

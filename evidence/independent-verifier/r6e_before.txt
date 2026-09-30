@@ -1,0 +1,70 @@
+=== R6E BEFORE 2026-09-29T18:48:30+08:00 ===
+--- git status --porcelain ---
+ M .env.example
+ M .gitignore
+ M Makefile
+ M README.md
+ M backend/README.md
+ M backend/src/main/java/org/puma/PumaApplication.java
+ M backend/src/main/java/org/puma/api/ApiException.java
+ M backend/src/main/java/org/puma/api/ApiExceptionHandler.java
+ M backend/src/main/java/org/puma/api/JsonRequestLimitFilter.java
+ M backend/src/main/java/org/puma/api/PumaController.java
+ M backend/src/main/java/org/puma/pipeline/PipelineClient.java
+ M backend/src/main/java/org/puma/questions/QuestionRecord.java
+ M backend/src/main/java/org/puma/questions/QuestionRepository.java
+ M backend/src/main/java/org/puma/questions/QuestionService.java
+ M backend/src/main/resources/application.yml
+ M backend/src/test/java/org/puma/PumaApiIntegrationTest.java
+ M compose.yaml
+ M docs/api-contract.md
+ M docs/plans/2026-09-06-puma-design.md
+ M docs/plans/2026-09-06-puma-implementation.md
+D  frontend/.dockerignore
+D  frontend/.gitignore
+D  frontend/Dockerfile
+D  frontend/index.html
+D  frontend/nginx.conf
+D  frontend/package-lock.json
+D  frontend/package.json
+D  frontend/src/App.tsx
+D  frontend/src/api.test.ts
+D  frontend/src/api.ts
+D  frontend/src/main.tsx
+D  frontend/src/styles.css
+D  frontend/tsconfig.json
+D  frontend/vite.config.ts
+ M pipeline/puma/agent.py
+ M pipeline/puma/app.py
+ M pipeline/tests/test_pipeline.py
+ M scripts/smoke_api.py
+D  scripts/smoke_browser.py
+?? .tmp/
+?? backend/src/main/java/org/puma/api/ApiErrorCode.java
+?? backend/src/main/java/org/puma/api/QuestionController.java
+?? backend/src/main/java/org/puma/auth/
+?? backend/src/main/java/org/puma/questions/OffsetPageable.java
+?? backend/src/main/java/org/puma/questions/StrategyCatalog.java
+?? backend/src/test/java/org/puma/ApiContractTest.java
+?? backend/src/test/java/org/puma/AuthBoundaryAdversarialTest.java
+?? backend/src/test/java/org/puma/AuthDisabledModeTest.java
+?? backend/src/test/java/org/puma/auth/
+?? docs/openapi/
+?? docs/plans/2026-09-25-backend-only-api-sdk.md
+?? docs/sdk-java.md
+?? evidence/
+?? pipeline/tests/test_evidence_fit.py
+?? pipeline/tests/test_records_paging.py
+?? scripts/sdk_smoke.java
+?? sdk/
+?? spec/
+?? tools/
+--- key hashes ---
+dfcf5a925d4e17a5d65a009c8cea239e51b27fd79c17876676446914d59f4997  evidence/source-state.json
+64669c2df720b27fca69d2a3d8201e4c2acca350547b35cde6364c54fa7accdb  docs/openapi/puma-v1.json
+4546cdbb203a8f24ee47fc96fa6013b2e4ca479565a5d8fb349bde2847598fbc  evidence/CLOSURE-CHECKLIST.md
+e2151241fa8d5876447c93568e2da5a5591b0e414188bb81b50d7d8f80770cd1  evidence/EVIDENCE-backend-only-api-sdk.md
+5b00aaa5615bb05a859f58d502a15737598f222fcedb013ba43d89cee6c680f8  spec/SPEC-token-revocation-mailbox-ownership.md
+85ab0821fc79bfb8a94f5c158cd127d81480b0bdcf2b80e7404d06651f597714  evidence/mutation-report.json
+51b5e8bb1f54a87dca346db0fab1279294bce6b5c3d5dcebe6030c1c955cd748  evidence/mutation-table.md
+1c243dae51b96d9431c8129a3a617081d130630161fbe3716b39b38fd71b88d9  evidence/gauntlet-summary.json

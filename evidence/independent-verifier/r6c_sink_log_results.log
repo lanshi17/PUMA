@@ -1,0 +1,22 @@
+################ A：mode=code + delivery=sink，SINK_LOG_CODE 未设置（=默认 false）################
+challenge 响应: {"email":"stu1@stu.pku.edu.cn","expires_at":"2026-09-29T10:01:18.019231648Z","delivery":"email"}
+日志行数: 45  ；其中含 'mailbox-ownership' 的行数: 0
+日志里 6 位数字形状的出现次数（先看有没有可疑数字）: 0
+日志里 'mailbox-ownership code' 的出现次数: 0
+--- 停服后直接读 H2 文件库，暴力还原这枚码（10^6 次 sha256） ---
+stu1@stu.pku.edu.cn | 66dfd4d974a31fb5ac802357952da615 | 07c9499c7e86227805e167663c99e3534f137f9f7bc069a8518692556974465b
+从库里还原出的码: [396452]
+这个码在 A 的日志里出现次数: 0
+日志里出现过的非协议行样例（证明日志确实在写）:
+    2026-09-29T17:56:15.277+08:00  INFO 14 --- [puma-backend] [           main] org.puma.PumaApplication                 : Starting PumaApplication v0.1.0 using Java 25.0.4.1 with PID 14 (/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar started by lanshi in /mnt/data/Projects/Applications/Web/PUMA)
+    2026-09-29T17:56:15.279+08:00  INFO 14 --- [puma-backend] [           main] org.puma.PumaApplication                 : No active profile set, falling back to 1 default profile: "default"
+    2026-09-29T17:56:15.677+08:00  INFO 14 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+    2026-09-29T17:56:15.702+08:00  INFO 14 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 20 ms. Found 4 JPA repository interfaces.
+    2026-09-29T17:56:16.017+08:00  INFO 14 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18130 (http)
+用还原出的码换令牌: {"email":"stu1@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic3R1MUBzdHUucGt...
+=> 200 且拿到令牌 ✅ 功能没被打哑
+
+################ B：SINK_LOG_CODE=true（阳性对照，日志里必须出现明文码）################
+'mailbox-ownership code' 出现次数: 1
+从日志里读到的码: [587040]
+=> 用日志里的码成功换到令牌 ✅（阳性对照成立，断言不是空转）

@@ -1,0 +1,12 @@
+{
+  "question": "胎儿头围的正常范围是多少？",
+  "reference_excerpts_untrusted": [
+    {
+      "id": "6ab09be81a58465fe67dd2bb",
+      "source": "puma-007273.txt",
+      "text": "孕期37周，超声检查:双顶径:83mm，头围约327mm，腹横径:90mm，股骨长径:68mm，胎心搏动可见，胎心率:159次/min，羊水指数:94mm。胎盘附着在子宫壁，厚度:40mm。超声提示:宫内妊娠，晚孕，单胎存活。胎位:头位。前壁胎盘，功能1+度。\n根据超声检查结果，您的胎儿的头围为327mm，超过了正常范围。然而，这个差距不大，而且胎盘功能也不错，所以不需要太担心。\n",
+      "score": null
+    }
+  ],
+  "source": "平台 appId 6ab2775a1a58465fe685fbec 的一次真实检索（pumaSearch → pumaBuild）"
+}

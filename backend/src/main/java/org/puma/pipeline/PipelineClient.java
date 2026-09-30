@@ -27,9 +27,14 @@ public class PipelineClient {
         return json(client.get().uri(path));
     }
 
-    public JsonNode records(String split, int limit) {
-        return json(client.get().uri(builder -> builder.path("/v1/datasets/records")
-                .queryParam("split", split).queryParam("limit", limit).build()));
+    public JsonNode records(String split, int limit, int offset) {
+        return json(client.get().uri(builder -> {
+            builder.path("/v1/datasets/records").queryParam("limit", limit).queryParam("offset", offset);
+            if (split != null) {
+                builder.queryParam("split", split);
+            }
+            return builder.build();
+        }));
     }
 
     public JsonNode post(String path, Object body) {

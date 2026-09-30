@@ -1,0 +1,287 @@
+====================================================================================================
+### baseline (current revision, unmodified)
+-09-29T11:40:53.692+08:00  INFO 110 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T11:40:53.716+08:00  INFO 110 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T11:40:53.912+08:00  INFO 110 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T11:40:53.924+08:00  INFO 110 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T11:40:54.003+08:00  INFO 110 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:puma-encoded-path user=SA
+2026-09-29T11:40:54.004+08:00  INFO 110 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T11:40:54.031+08:00  INFO 110 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-encoded-path]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-ENCODED-PATH/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T11:40:54.395+08:00  INFO 110 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T11:40:54.410+08:00  INFO 110 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T11:40:54.480+08:00  INFO 110 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T11:40:54.766+08:00  INFO 110 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T11:40:54.814+08:00  INFO 110 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 39843 (http) with context path '/'
+2026-09-29T11:40:54.819+08:00  INFO 110 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Started EncodedPathAuthBypassTest in 2.049 seconds (process running for 2.598)
+[encoded-path-sweep] 私有路由 13 条
+2026-09-29T11:40:55.198+08:00  INFO 110 --- [puma-backend] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T11:40:55.199+08:00  INFO 110 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T11:40:55.200+08:00  INFO 110 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.910 s -- in org.puma.auth.EncodedPathAuthBypassTest
+[INFO] Running org.puma.auth.TokenServicePropertyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in org.puma.auth.TokenServicePropertyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.039 s
+[INFO] Finished at: 2026-09-29T11:40:55+08:00
+[INFO] ------------------------------------------------------------------------
+
+====================================================================================================
+### R1 raw getRequestURI()
+venWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权] 
+Expecting empty but was: ["DELETE /%61pi/v1/questions/probe -> 404",
+    "DELETE /a%70i/v1/questions/probe -> 404",
+    "DELETE /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/auth/me -> 200",
+    "GET /a%70i/v1/auth/me -> 200",
+    "GET /%61%70%69/v1/auth/me -> 200",
+    "GET /%61pi/v1/datasets -> 504",
+    "GET /a%70i/v1/datasets -> 504",
+    "GET /%61%70%69/v1/datasets -> 504",
+    "GET /%61pi/v1/datasets/image -> 400",
+    "GET /a%70i/v1/datasets/image -> 400",
+    "GET /%61%70%69/v1/datasets/image -> 400",
+    "GET /%61pi/v1/datasets/records -> 504",
+    "GET /a%70i/v1/datasets/records -> 504",
+    "GET /%61%70%69/v1/datasets/records -> 504",
+    "GET /%61pi/v1/experiments -> 504",
+    "GET /a%70i/v1/experiments -> 504",
+    "GET /%61%70%69/v1/experiments -> 504",
+    "GET /%61pi/v1/experiments/probe -> 504",
+    "GET /a%70i/v1/experiments/probe -> 504",
+    "GET /%61%70%69/v1/experiments/probe -> 504",
+    "GET /%61pi/v1/questions -> 200",
+    "GET /a%70i/v1/questions -> 200",
+    "GET /%61%70%69/v1/questions -> 200",
+    "GET /%61pi/v1/questions/probe -> 404",
+    "GET /a%70i/v1/questions/probe -> 404",
+    "GET /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/strategies -> 200",
+    "GET /a%70i/v1/strategies -> 200",
+    "GET /%61%70%69/v1/strategies -> 200",
+    "POST /%61pi/v1/experiments -> 400",
+    "POST /a%70i/v1/experiments -> 400",
+    "POST /%61%70%69/v1/experiments -> 400",
+    "POST /%61pi/v1/experiments/probe/select -> 400",
+    "POST /a%70i/v1/experiments/probe/select -> 400",
+    "POST /%61%70%69/v1/experiments/probe/select -> 400",
+    "POST /%61pi/v1/questions -> 415",
+    "POST /a%70i/v1/questions -> 415",
+    "POST /%61%70%69/v1/questions -> 415"]
+[ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）] 
+expected: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=401, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+ but was: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=200, "/%61pi/v1/questions"=200, "/./api/v1/questions"=404, "//api//v1//questions"=404, "/a%70i/v1/questions"=200, "/api%3Bx/v1/questions"=404, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=200, "/foo/../api/v1/questions"=404}
+[INFO] 
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.274 s
+[INFO] Finished at: 2026-09-29T11:41:01+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+====================================================================================================
+### R2 normalize(raw getRequestURI())  [the 11:36 intermediate revision]
+venWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权] 
+Expecting empty but was: ["DELETE /%61pi/v1/questions/probe -> 404",
+    "DELETE /a%70i/v1/questions/probe -> 404",
+    "DELETE /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/auth/me -> 200",
+    "GET /a%70i/v1/auth/me -> 200",
+    "GET /%61%70%69/v1/auth/me -> 200",
+    "GET /%61pi/v1/datasets -> 504",
+    "GET /a%70i/v1/datasets -> 504",
+    "GET /%61%70%69/v1/datasets -> 504",
+    "GET /%61pi/v1/datasets/image -> 400",
+    "GET /a%70i/v1/datasets/image -> 400",
+    "GET /%61%70%69/v1/datasets/image -> 400",
+    "GET /%61pi/v1/datasets/records -> 504",
+    "GET /a%70i/v1/datasets/records -> 504",
+    "GET /%61%70%69/v1/datasets/records -> 504",
+    "GET /%61pi/v1/experiments -> 504",
+    "GET /a%70i/v1/experiments -> 504",
+    "GET /%61%70%69/v1/experiments -> 504",
+    "GET /%61pi/v1/experiments/probe -> 504",
+    "GET /a%70i/v1/experiments/probe -> 504",
+    "GET /%61%70%69/v1/experiments/probe -> 504",
+    "GET /%61pi/v1/questions -> 200",
+    "GET /a%70i/v1/questions -> 200",
+    "GET /%61%70%69/v1/questions -> 200",
+    "GET /%61pi/v1/questions/probe -> 404",
+    "GET /a%70i/v1/questions/probe -> 404",
+    "GET /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/strategies -> 200",
+    "GET /a%70i/v1/strategies -> 200",
+    "GET /%61%70%69/v1/strategies -> 200",
+    "POST /%61pi/v1/experiments -> 400",
+    "POST /a%70i/v1/experiments -> 400",
+    "POST /%61%70%69/v1/experiments -> 400",
+    "POST /%61pi/v1/experiments/probe/select -> 400",
+    "POST /a%70i/v1/experiments/probe/select -> 400",
+    "POST /%61%70%69/v1/experiments/probe/select -> 400",
+    "POST /%61pi/v1/questions -> 415",
+    "POST /a%70i/v1/questions -> 415",
+    "POST /%61%70%69/v1/questions -> 415"]
+[ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）] 
+expected: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=401, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+ but was: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=200, "/%61pi/v1/questions"=200, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=200, "/api%3Bx/v1/questions"=404, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+[INFO] 
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.911 s
+[INFO] Finished at: 2026-09-29T11:41:08+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+====================================================================================================
+### R3 decoded, no normalize()
+3.248+08:00  INFO 767 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-09-29T11:41:13.402+08:00  WARN 767 --- [puma-backend] [1-auto-1-exec-2] o.s.w.s.resource.ResourceHandlerUtils    : "Path contains "../" after call to StringUtils#cleanPath: [foo/../api/v1/questions]"
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.947 s <<< FAILURE! -- in org.puma.auth.EncodedPathAuthBypassTest
+[ERROR] org.puma.auth.EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler -- Time elapsed: 0.065 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）] 
+expected: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=401, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+ but was: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=404, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=404, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=404}
+	at org.puma.auth.EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler(EncodedPathAuthBypassTest.java:115)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）] 
+expected: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=401, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+ but was: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=404, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=404, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=404}
+[INFO] 
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.073 s
+[INFO] Finished at: 2026-09-29T11:41:13+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+====================================================================================================
+### R4 TokenService without isNumber()/isBlank()
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< org.puma:puma-backend >------------------------
+[INFO] Building PUMA Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ puma-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ puma-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ puma-backend ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ puma-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.puma.auth.TokenServicePropertyTest
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.209 s <<< FAILURE! -- in org.puma.auth.TokenServicePropertyTest
+[ERROR] org.puma.auth.TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections -- Time elapsed: 0.022 s <<< FAILURE!
+java.lang.AssertionError: 
+[载荷 {"iss":"puma","pol":"1ce80aa35379e2ae","sub":"zhang@stu.pku.edu.cn","iat":"1","exp":9999999999} 必须被拒绝为 401] 
+Expecting actual not to be null
+	at org.puma.auth.TokenServicePropertyTest.assertUnauthorized(TokenServicePropertyTest.java:163)
+	at org.puma.auth.TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections(TokenServicePropertyTest.java:157)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:157->assertUnauthorized:163 [载荷 {"iss":"puma","pol":"1ce80aa35379e2ae","sub":"zhang@stu.pku.edu.cn","iat":"1","exp":9999999999} 必须被拒绝为 401] 
+Expecting actual not to be null
+[INFO] 
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.273 s
+[INFO] Finished at: 2026-09-29T11:41:16+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+

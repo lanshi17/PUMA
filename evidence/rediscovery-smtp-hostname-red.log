@@ -1,0 +1,22 @@
+# RED 演练：STARTTLS 主机名校验（第 6 轮盲测发现的中高危缺陷）
+#
+# 缺陷：SmtpMailSender 的 STARTTLS 只做链校验、不设 endpoint identification，于是"任何受信 CA 签的
+#       任意主机名证书"都会被接受 —— 占据网络位置者可以冒充 SMTP 中转，收割 AUTH LOGIN 的
+#       smtp-username/smtp-password 与验证码。
+#
+# 新增护甲：backend/src/test/java/org/puma/auth/SmtpMailSenderTlsTest.java
+#   ① 证书可信但名字不对（SAN=dns:wrong.example.com，客户端连 127.0.0.1）→ 必须 503，且服务器
+#      收不到 AUTH/MAIL/RCPT/DATA 任何一步；
+#   ② 证书可信且名字对（SAN=ip:127.0.0.1）→ 必须完整投递（正向对照）；
+#   ③ 证书不在信任库里 → 必须 503（链校验对照）。
+#
+# [1] 修好之后（GREEN）：
+#     Tests run: 3, Failures: 0, Errors: 0, Skipped: 0  -- in org.puma.auth.SmtpMailSenderTlsTest
+#
+# [2] 把修复那一行 deliberately 拿掉（删掉 setEndpointIdentificationAlgorithm("HTTPS")），重跑：
+#     [ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+#     [ERROR]   SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent:70
+#               -> exceptionOf:120 发送本应失败，却成功了
+#     ⇒ 名字不对的受信证书又被接受了、邮件真的投递出去了：这正是盲测者用自建 CA 复现出来的攻击路径。
+#
+# [3] 已把那一行还原（本文件所在目录的源码逐字节一致，见随后的 sha256 对比）。

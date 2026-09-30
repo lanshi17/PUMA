@@ -1,0 +1,69 @@
+################ 拒启场景 mode='cod' ################
+端口曾经健康过吗: no（应为 no）    进程退出码: 1（应非 0）
+--- 日志里与拒启有关的原文 ---
+    40:2026-09-29T19:19:30.208+08:00  WARN 8 --- [puma-backend] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'authController' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthController.class]: Unsatisfied dependency expressed through constructor parameter 4: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    50:org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'authController' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthController.class]: Unsatisfied dependency expressed through constructor parameter 4: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    78:Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    94:Caused by: java.lang.IllegalStateException: puma.auth.ownership.mode must be 'off' or 'code' (got 'cod'). Any other value used to fall back to 'off', which silently skips mailbox ownership verification - so it is refused at startup instead.
+--- 最后 4 行 ---
+    	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMetadata.invokeInitMethods(InitDestroyAnnotationBeanPostProcessor.java:397) ~[spring-beans-7.0.9.jar!/:7.0.9]
+    	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeInitialization(InitDestroyAnnotationBeanPostProcessor.java:217) ~[spring-beans-7.0.9.jar!/:7.0.9]
+    	... 39 common frames omitted
+    
+
+################ 拒启场景 mode='' ################
+端口曾经健康过吗: no（应为 no）    进程退出码: 1（应非 0）
+--- 日志里与拒启有关的原文 ---
+    40:2026-09-29T19:19:33.297+08:00  WARN 93 --- [puma-backend] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'authController' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthController.class]: Unsatisfied dependency expressed through constructor parameter 4: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    50:org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'authController' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthController.class]: Unsatisfied dependency expressed through constructor parameter 4: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    78:Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    94:Caused by: java.lang.IllegalStateException: puma.auth.ownership.mode must be 'off' or 'code' (got an empty value; unset it to use the default). Any other value used to fall back to 'off', which silently skips mailbox ownership verification - so it is refused at startup instead.
+--- 最后 4 行 ---
+    	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMetadata.invokeInitMethods(InitDestroyAnnotationBeanPostProcessor.java:397) ~[spring-beans-7.0.9.jar!/:7.0.9]
+    	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeInitialization(InitDestroyAnnotationBeanPostProcessor.java:217) ~[spring-beans-7.0.9.jar!/:7.0.9]
+    	... 39 common frames omitted
+    
+
+################ 拒启场景 mode='Codes' ################
+端口曾经健康过吗: no（应为 no）    进程退出码: 1（应非 0）
+--- 日志里与拒启有关的原文 ---
+    40:2026-09-29T19:19:35.791+08:00  WARN 175 --- [puma-backend] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'authController' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthController.class]: Unsatisfied dependency expressed through constructor parameter 4: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    50:org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'authController' defined in URL [jar:nested:/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar/!BOOT-INF/classes/!/org/puma/auth/AuthController.class]: Unsatisfied dependency expressed through constructor parameter 4: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    78:Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'puma.auth.ownership-org.puma.auth.OwnershipProperties': Invocation of init method failed
+    94:Caused by: java.lang.IllegalStateException: puma.auth.ownership.mode must be 'off' or 'code' (got 'Codes'). Any other value used to fall back to 'off', which silently skips mailbox ownership verification - so it is refused at startup instead.
+--- 最后 4 行 ---
+    	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMetadata.invokeInitMethods(InitDestroyAnnotationBeanPostProcessor.java:397) ~[spring-beans-7.0.9.jar!/:7.0.9]
+    	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeInitialization(InitDestroyAnnotationBeanPostProcessor.java:217) ~[spring-beans-7.0.9.jar!/:7.0.9]
+    	... 39 common frames omitted
+    
+
+################ 放行场景 mode='off' ################
+健康检查: yes（应为 yes）    整份启动日志的 WARN 数: 0
+POST /auth/token {email='someone.else@…'}（不带 code）→ HTTP 200
+POST /auth/challenge {email='someone.else@…'} → HTTP 400
+   响应片段: {"email":"someone.else@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic29tZW9
+
+################ 放行场景 mode='code' ################
+健康检查: yes（应为 yes）    整份启动日志的 WARN 数: 1
+POST /auth/token {email='someone.else@…'}（不带 code）→ HTTP 401
+POST /auth/challenge {email='someone.else@…'} → HTTP 202
+   响应片段: {"detail":"A valid bearer token is required","code":"unauthorized","status":401}
+
+################ 放行场景 mode='UNSET' ################
+健康检查: yes（应为 yes）    整份启动日志的 WARN 数: 0
+POST /auth/token {email='someone.else@…'}（不带 code）→ HTTP 200
+POST /auth/challenge {email='someone.else@…'} → HTTP 400
+   响应片段: {"email":"someone.else@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic29tZW9
+
+################ 放行场景 mode='CODE' ################
+健康检查: yes（应为 yes）    整份启动日志的 WARN 数: 1
+POST /auth/token {email='someone.else@…'}（不带 code）→ HTTP 401
+POST /auth/challenge {email='someone.else@…'} → HTTP 202
+   响应片段: {"detail":"A valid bearer token is required","code":"unauthorized","status":401}
+
+################ 放行场景 mode=' off ' ################
+健康检查: yes（应为 yes）    整份启动日志的 WARN 数: 0
+POST /auth/token {email='someone.else@…'}（不带 code）→ HTTP 200
+POST /auth/challenge {email='someone.else@…'} → HTTP 400
+   响应片段: {"email":"someone.else@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic29tZW9
+

@@ -1,0 +1,27 @@
+# 取证：被中断的盲测留下的"文档漂移"以及还原是否是精确逆操作
+# 背景：第 6 轮盲测者被授权做一次"文档漂移"实验（证明 ApiContractTest 不是空转），
+#       它把文档里的 POST /api/v1/auth/revoke 改成 revokeX；我在它没还原时误跑了
+#       source_state.py --write，于是清单把篡改版冻结了进去。下面是取证与还原记录。
+
+[1] 盲测者自己做实验前记录的哈希（它的文件 evidence/independent-verifier/r6_openapi_sha_before.txt）
+    75dc0d15739026a8eef6464da0c6381e125f76e4bdceae6912c11179aec9ae2e  docs/openapi/puma-v1.json
+
+[2] 未还原的篡改版哈希（我误冻结进 tree=d76e44c1... 的那一版）
+    4f449e4d7ba683e82daf7efc2b63455e9f261488212ddda0a2760c4c0612c7f9  docs/openapi/puma-v1.json
+    症状：gauntlet backend 层 ApiContractTest.documentedOperationsMatchServedRoutes 变红
+          expected(文档) 含 "POST /api/v1/auth/revokeX"，but was(实际路由) 是 "POST /api/v1/auth/revoke"
+          → mutation 层与 suite-health 层随之 fail-closed（rc=2 / rc=1）
+
+[3] 还原（revokeX → revoke）后的哈希
+    64669c2df720b27fca69d2a3d8201e4c2acca350547b35cde6364c54fa7accdb  docs/openapi/puma-v1.json
+
+[4] 逆操作取证（证明还原恰好是篡改的逆操作，而不是"看起来像"）：
+    把还原后的文件再改回 revokeX，得到的 sha256 = 4f449e4d7ba683e82daf7efc2b63455e9f261488212ddda0a2760c4c0612c7f9
+    与 [2] 记录的冻结版**逐字节相同** ⇒ 两版之间除这一处路径名外没有别的差异。
+
+[5] 与 [1] 仍不一致的原因（如实记录）：盲测者更早的 JSON 往返把文件重新格式化过（键序/空白），
+    所以 [3] 的字节不等于 [1]。语义已逐条复核：
+      15 条路径 / 26 个 schema / 18 条操作、JSON 合法、每条操作都有 default=DefaultError、
+      security: [] 的公开路由 = AuthFilter.anonymousPaths() 的 4 条、18 条操作的状态码与实现一致。
+    git 方面：docs/openapi/ 是**未跟踪目录**（`?? docs/openapi/`），所以没有版本库兜底，
+    只能靠清单哈希；这一事实也写进了 EVIDENCE §16.3。

@@ -1,0 +1,30 @@
+[source-state] pass  0s  log=evidence/gauntlet-logs/source-state.log
+[lint] pass  0s  log=evidence/gauntlet-logs/lint.log
+[secrets] pass  14s  log=evidence/gauntlet-logs/secrets.log
+[backend] pass  10s  log=evidence/gauntlet-logs/backend.log
+[sdk] pass  3s  log=evidence/gauntlet-logs/sdk.log
+[python] pass  5s  log=evidence/gauntlet-logs/python.log
+[coverage] pass  13s  log=evidence/gauntlet-logs/coverage.log
+[mutation] pass  495s  log=evidence/gauntlet-logs/mutation.log
+[ownership-e2e] pass  6s  log=evidence/gauntlet-logs/ownership-e2e.log
+[smtp-stub] pass  4s  log=evidence/gauntlet-logs/smtp-stub.log
+[smoke] pass  9s  log=evidence/gauntlet-logs/smoke.log
+[suite-health] pass  26s  log=evidence/gauntlet-logs/suite-health.log
+[source-state-after] pass  0s  log=evidence/gauntlet-logs/source-state-after.log
+
+================ gauntlet 汇总（585s）================
+  source-state         pass
+  lint                 pass
+  secrets              pass
+  backend              pass
+  sdk                  pass
+  python               pass
+  coverage             pass
+  mutation             pass
+  ownership-e2e        pass
+  smtp-stub            pass
+  smoke                pass
+  suite-health         pass
+  source-state-after   pass
+  汇总：evidence/gauntlet-summary.json
+结果：ALL LAYERS PASSED

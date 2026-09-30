@@ -1,0 +1,14 @@
+{
+  "note": "重判已存输出，未重新调用模型",
+  "checker_bugs_fixed": 6,
+  "baseline": {
+    "valid": 7,
+    "contradictions": 6,
+    "discloses": 1
+  },
+  "current": {
+    "valid": 8,
+    "contradictions": 0,
+    "discloses": 8
+  }
+}

@@ -24,6 +24,10 @@ services:
       PUMA_BACKEND_HOST: 0.0.0.0
       PUMA_PIPELINE_URL: http://pipeline:8000
       PUMA_DB_URL: jdbc:h2:file:/app/storage/puma
+      PUMA_AUTH_REQUIRED: ${PUMA_AUTH_REQUIRED:-true}
+      PUMA_AUTH_SECRET: ${PUMA_AUTH_SECRET:?PUMA_AUTH_SECRET must be set to at least 32 characters}
+      PUMA_AUTH_TOKEN_TTL_DAYS: ${PUMA_AUTH_TOKEN_TTL_DAYS:-30}
+      PUMA_AUTH_ALLOWED_EMAIL_DOMAINS: ${PUMA_AUTH_ALLOWED_EMAIL_DOMAINS:-}
     volumes:
       - business-data:/app/storage
     ports:
@@ -31,14 +35,6 @@ services:
     depends_on:
       pipeline:
         condition: service_healthy
-    restart: unless-stopped
-
-  frontend:
-    build: ./frontend
-    ports:
-      - "127.0.0.1:5173:80"
-    depends_on:
-      - backend
     restart: unless-stopped
 
 volumes:

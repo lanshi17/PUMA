@@ -1,0 +1,86 @@
+{
+  "total": 2,
+  "killed": 2,
+  "survived": [],
+  "invalid": 0,
+  "suites": {
+    "backend": {
+      "command": [
+        "/usr/bin/mvn",
+        "-o",
+        "-B",
+        "-f",
+        "backend/pom.xml",
+        "test"
+      ],
+      "timeout": 900,
+      "label": "mvn -o -B -f backend/pom.xml test",
+      "clean": [
+        "backend/target"
+      ]
+    },
+    "sdk": {
+      "command": [
+        "/usr/bin/mvn",
+        "-o",
+        "-B",
+        "-f",
+        "sdk/java/pom.xml",
+        "test"
+      ],
+      "timeout": 900,
+      "label": "mvn -o -B -f sdk/java/pom.xml test",
+      "clean": [
+        "sdk/java/target"
+      ]
+    },
+    "python": {
+      "command": [
+        "/home/lanshi/Projects/Applications/Web/PUMA/pipeline/.venv/bin/python",
+        "-m",
+        "pytest",
+        "pipeline/tests/test_records_paging.py",
+        "-q",
+        "--no-header",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "timeout": 300,
+      "label": "pytest pipeline/tests/test_records_paging.py"
+    }
+  },
+  "mutants": [
+    {
+      "id": "MUT-BE-37",
+      "suite": "backend",
+      "file": "backend/src/main/java/org/puma/auth/SmtpMailSender.java",
+      "scenario": "S27",
+      "bug": "请求了 STARTTLS 却静默按明文投递（把传输安全降级成摆设）",
+      "verdict": "killed",
+      "exit_code": 1,
+      "failing_tests": [
+        "SmtpMailSenderTest.startTlsIsRequiredWhenConfiguredAndNeverFallsBackToPlaintext",
+        "SmtpMailSenderTlsTest.aCertificateOutsideTheConfiguredTrustStoreIsRefused",
+        "SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent",
+        "SmtpMailSenderTlsTest.aTrustedCertificateForTheConnectedAddressIsAcceptedAndTheCodeIsDelivered"
+      ],
+      "seconds": 11.9,
+      "restored": true
+    },
+    {
+      "id": "MUT-BE-38",
+      "suite": "backend",
+      "file": "backend/src/main/java/org/puma/auth/SmtpMailSender.java",
+      "scenario": "S27",
+      "bug": "配置了凭据却从不认证：需要 AUTH 的服务器上静默失败/被拒",
+      "verdict": "killed",
+      "exit_code": 1,
+      "failing_tests": [
+        "SmtpMailSenderTlsTest.aTrustedCertificateForTheConnectedAddressIsAcceptedAndTheCodeIsDelivered",
+        "SmtpMailSenderTest.authenticatesWithBase64CredentialsWhenConfigured"
+      ],
+      "seconds": 11.8,
+      "restored": true
+    }
+  ]
+}

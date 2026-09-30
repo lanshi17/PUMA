@@ -1,0 +1,53 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< org.puma:puma-sdk >--------------------------
+[INFO] Building PUMA Java SDK 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ puma-sdk ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/main/resources
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ puma-sdk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 24 source files with javac [debug parameters release 21] to target/classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/main/java/org/puma/sdk/TokenManager.java: /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/main/java/org/puma/sdk/TokenManager.java使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/main/java/org/puma/sdk/TokenManager.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ puma-sdk ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/test/java/org/puma/sdk/PumaClientAdversarialTest.java: /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/test/java/org/puma/sdk/PumaClientAdversarialTest.java使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/sdk/java/src/test/java/org/puma/sdk/PumaClientAdversarialTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ puma-sdk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.puma.sdk.PumaClientTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.706 s -- in org.puma.sdk.PumaClientTest
+[INFO] Running org.puma.sdk.PumaClientAdversarialTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.789 s -- in org.puma.sdk.PumaClientAdversarialTest
+[INFO] Running org.puma.sdk.TokenManagerConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in org.puma.sdk.TokenManagerConcurrencyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.813 s
+[INFO] Finished at: 2026-09-29T19:01:26+08:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,21 @@
+### environment
+   copy: /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert
+   frozen: /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/r3_frozen
+   java: openjdk version "25.0.4.1" 2026-08-18
+
+### baseline: frozen revision, clean target
+
+####################################################################################################
+### E2 incremental-build experiment (does a stale target/classes lie?)
+
+--- E2.1 break the source, but keep its mtime OLDER than the compiled class ---
+   [interpretation] green here while the source is broken == maven did not recompile == false green
+
+--- E2.2 same broken source, mtime now (forces recompile) ---
+
+--- E2.3 restore the FIXED source but give it an OLD mtime (broken class stays in target) ---
+   [interpretation] red here while the source is fixed == FALSE RED (round-2 symptom)
+
+--- E2.4 identical fixed source, fresh mtime ---
+
+### copy restored to the frozen revision

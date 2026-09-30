@@ -7,7 +7,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.puma.api.ApiErrorCode;
 import org.puma.api.ApiException;
+import org.puma.auth.Caller;
 import org.puma.pipeline.PipelineClient;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,7 +19,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class QuestionService {
-    public static final Set<String> STRATEGIES = Set.of("direct_vqa", "rag_vqa", "staged_agent", "tool_vqa");
+    public static final Set<String> STRATEGIES = StrategyCatalog.IDS;
+    public static final int MAX_PAGE_SIZE = 100;
     private static final long MAX_IMAGE_BYTES = 10L * 1024 * 1024;
     private final PipelineClient pipeline;
     private final QuestionRepository repository;
@@ -29,14 +32,18 @@ public class QuestionService {
         this.mapper = mapper;
     }
 
-    public ObjectNode ask(MultipartFile image, String question, String strategy) {
+    /** One page of the caller's own history, newest first. */
+    public record HistoryPage(List<JsonNode> items, long total, int limit, int offset) {
+    }
+
+    public ObjectNode ask(Caller caller, MultipartFile image, String question, String strategy) {
         if (question == null || question.isBlank() || question.length() > 2000) {
             throw new ApiException(400, "Question must contain 1 to 2000 characters");
         }
         if (!STRATEGIES.contains(strategy)) {
-            throw new ApiException(400, "Unknown strategy");
+            throw new ApiException(400, "Unknown strategy; see GET /api/v1/strategies");
         }
-        if (image.isEmpty()) {
+        if (image == null || image.isEmpty()) {
             throw new ApiException(400, "Image is required");
         }
         if (image.getSize() > MAX_IMAGE_BYTES) {
@@ -63,7 +70,7 @@ public class QuestionService {
                 || !response.path("evidence").isArray() || !response.path("stages").isArray()
                 || !response.path("metrics").isObject() || !response.path("strategy").isTextual()
                 || !response.path("model").isTextual()) {
-            throw new ApiException(502, "Pipeline returned an invalid answer response");
+            throw new ApiException(502, ApiErrorCode.UPSTREAM_ERROR, "Pipeline returned an invalid answer response");
         }
         String id = UUID.randomUUID().toString();
         Instant now = Instant.now();
@@ -71,13 +78,36 @@ public class QuestionService {
         response.put("question", question.strip());
         response.put("image_name", imageName(image.getOriginalFilename()));
         response.put("created_at", now.toString());
-        repository.save(new QuestionRecord(id, now, mapper.writeValueAsString(response)));
+        repository.save(new QuestionRecord(id, now, caller.email(), mapper.writeValueAsString(response)));
         return response;
     }
 
-    public List<JsonNode> history() {
-        return repository.findTop50ByOrderByCreatedAtDesc().stream()
-                .map(record -> mapper.readTree(record.getResponseJson())).toList();
+    public HistoryPage history(Caller caller, int limit, int offset) {
+        if (limit < 1 || limit > MAX_PAGE_SIZE || offset < 0 || offset > 100_000) {
+            throw new ApiException(400, "limit must be 1 to " + MAX_PAGE_SIZE + " and offset must be 0 to 100000");
+        }
+        List<JsonNode> items = repository
+                .findByOwnerEmailOrderByCreatedAtDescIdDesc(caller.email(), new OffsetPageable(offset, limit))
+                .stream()
+                .map(record -> (JsonNode) mapper.readTree(record.getResponseJson()))
+                .toList();
+        return new HistoryPage(items, repository.countByOwnerEmail(caller.email()), limit, offset);
+    }
+
+    public JsonNode get(Caller caller, String id) {
+        return repository.findByIdAndOwnerEmail(id, caller.email())
+                .map(record -> (JsonNode) mapper.readTree(record.getResponseJson()))
+                .orElseThrow(() -> notFound(id));
+    }
+
+    public void delete(Caller caller, String id) {
+        QuestionRecord record = repository.findByIdAndOwnerEmail(id, caller.email())
+                .orElseThrow(() -> notFound(id));
+        repository.delete(record);
+    }
+
+    private static ApiException notFound(String id) {
+        return new ApiException(404, ApiErrorCode.NOT_FOUND, "No stored question with id " + id);
     }
 
     private static String imageName(String original) {

@@ -1,0 +1,21 @@
+{
+  "started_epoch": 1790679658,
+  "finished_epoch": 1790680318,
+  "duration_seconds": 660,
+  "skipped_requested": 0,
+  "layers": [
+    {"layer": "source-state", "status": "pass", "seconds": 0, "command": "layer_source_state", "log": "evidence/gauntlet-logs/source-state.log"},
+    {"layer": "lint", "status": "pass", "seconds": 0, "command": "layer_lint", "log": "evidence/gauntlet-logs/lint.log"},
+    {"layer": "secrets", "status": "pass", "seconds": 13, "command": "layer_secrets", "log": "evidence/gauntlet-logs/secrets.log"},
+    {"layer": "backend", "status": "pass", "seconds": 12, "command": "layer_backend", "log": "evidence/gauntlet-logs/backend.log"},
+    {"layer": "sdk", "status": "pass", "seconds": 3, "command": "layer_sdk", "log": "evidence/gauntlet-logs/sdk.log"},
+    {"layer": "python", "status": "pass", "seconds": 4, "command": "layer_python", "log": "evidence/gauntlet-logs/python.log"},
+    {"layer": "coverage", "status": "pass", "seconds": 14, "command": "layer_coverage", "log": "evidence/gauntlet-logs/coverage.log"},
+    {"layer": "mutation", "status": "pass", "seconds": 567, "command": "layer_mutation", "log": "evidence/gauntlet-logs/mutation.log"},
+    {"layer": "ownership-e2e", "status": "pass", "seconds": 7, "command": "layer_ownership_e2e", "log": "evidence/gauntlet-logs/ownership-e2e.log"},
+    {"layer": "smtp-stub", "status": "pass", "seconds": 3, "command": "layer_smtp_stub", "log": "evidence/gauntlet-logs/smtp-stub.log"},
+    {"layer": "smoke", "status": "pass", "seconds": 9, "command": "layer_smoke", "log": "evidence/gauntlet-logs/smoke.log"},
+    {"layer": "suite-health", "status": "pass", "seconds": 28, "command": "layer_suite_health", "log": "evidence/gauntlet-logs/suite-health.log"},
+    {"layer": "source-state-after", "status": "pass", "seconds": 0, "command": "layer_source_state_after", "log": "evidence/gauntlet-logs/source-state-after.log"}
+  ]
+}

@@ -2,33 +2,35 @@
 
 Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数据整理和 Agent 对比的研究工作台。
 
-前端 **React + Vite + TypeScript**，业务服务 **Spring Boot 4.1.1**，AI 与数据流水线 **Python / FastAPI**。第一版通过兼容 OpenAI 的多模态 Chat Completions API 推理。GPU 不是启动依赖；本地模型微调尚未实现。
+本仓库不再包含 Web 前端：对外只有后端服务 **Spring Boot 4.1.1**（唯一入口），配套 **Java SDK**（`sdk/java/`，jar 形式），AI 与数据流水线为 **Python / FastAPI**。第一版通过兼容 OpenAI 的多模态 Chat Completions API 推理。GPU 不是启动依赖；本地模型微调尚未实现。
 
 ## 启动
 
-需要 Node.js 22+、Java 21+、Maven、uv。已在本机 Java 25、Python 3.12 上进行验证。
+需要 Java 21+、Maven、uv。已在本机 Java 25、Python 3.12 上进行验证。
 
 ```sh
 make setup
 cp .env.example .env
 ```
 
-在 `.env` 中填写供应商的真实配置，密钥只保留在本机：
+在 `.env` 中填写供应商的真实配置和本机令牌密钥，密钥只保留在本机：
 
 ```dotenv
 PUMA_API_BASE_URL=https://your-provider.example/v1
 PUMA_MODEL=your-vision-model
 PUMA_API_KEY=your-local-key
+PUMA_AUTH_SECRET=change-me-to-at-least-32-random-characters
 ```
 
 Base URL 包含 `/v1` 等供应商 API 前缀，不包含 `/chat/completions`。模型必须支持 `messages[].content` 中的 `image_url` 图片输入。系统发送解码、移除元数据并缩放到最长边 1600 像素的 PNG；图片上可见的患者文字不会自动去除，上传前应自行去标识。
 
-分别在三个终端启动：
+`PUMA_AUTH_SECRET`（≥32 字符）没有默认值：默认开启鉴权时缺失会直接启动失败，而不是静默放行。
+
+分别在两个终端启动：
 
 ```sh
 make pipeline   # http://127.0.0.1:8000，内部 API 文档 /docs
-make backend    # http://127.0.0.1:8080/api/health
-make frontend   # http://127.0.0.1:5173
+make backend    # http://127.0.0.1:8080/api/v1/health
 ```
 
 Python 自动读取根目录 `.env`；Java 的自定义配置使用环境变量，默认地址无需设置。服务尚未配置模型时，数据工作台仍可使用；问答和实验会明确返回 503，不会生成假答案。
@@ -39,7 +41,37 @@ Python 自动读取根目录 `.env`；Java 的自定义配置使用环境变量�
 docker compose up --build -d
 ```
 
-前端位于 http://127.0.0.1:5173，业务服务绑定 localhost:8080；Python 仅在容器内部网络开放。业务记录保存至 `business-data` 卷，研究数据使用本地 `data/`。这是本机研究部署，未提供公网身份认证与多租户隔离。
+业务服务绑定 localhost:8080；Python 仅在容器内部网络开放。业务记录保存至 `business-data` 卷，研究数据使用本地 `data/`。这是本机研究部署，未提供多租户隔离。
+
+## 接口与 SDK
+
+公开接口统一前缀 `/api/v1`，机器可读契约见 [`docs/openapi/puma-v1.json`](docs/openapi/puma-v1.json)（有路由漂移测试守着，不会与实现脱节），说明见[接口约定](docs/api-contract.md)。
+
+访问需要邮箱换取的 Bearer token，只允许带 `stu` 学生标签的教育邮箱（如 `zhang@stu.pku.edu.cn`）。邮箱归属验证默认关闭（`PUMA_AUTH_OWNERSHIP_MODE=code` 开启：先 `POST /api/v1/auth/challenge`，验证码只发到邮箱、只存盐+摘要、单次使用）；令牌可服务端吊销（`POST /api/v1/auth/revoke`，`scope=token|mailbox`，身份只取自令牌），细节见[接口约定](docs/api-contract.md#revocation)：
+
+```sh
+TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token \
+  -H 'Content-Type: application/json' -d '{"email":"you@stu.example.edu"}' | python -c 'import json,sys;print(json.load(sys.stdin)["token"])')
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/strategies
+```
+
+Java 客户端封装了令牌获取与续期、重试、多部分上传和分页：
+
+```java
+try (PumaClient puma = PumaClient.builder()
+        .baseUrl("http://127.0.0.1:8080")
+        .email("you@stu.example.edu")
+        .build()) {
+    Answer answer = puma.ask(Path.of("scan.png"), "这是胎儿的哪个切面？", Strategy.STAGED_AGENT);
+    System.out.println(answer.answer());
+}
+```
+
+```sh
+make sdk    # mvn -f sdk/java/pom.xml package -> sdk/java/target/puma-sdk-0.1.0.jar
+```
+
+完整用法见 [Java SDK](docs/sdk-java.md)。
 
 ## 数据准备
 
@@ -125,16 +157,19 @@ v1.4 基准（validation 200 题 × 4 策略，run `89d79bf1`）：`tool_vqa` �
 
 ```sh
 make test
-uv run --project pipeline ruff check --config pipeline/pyproject.toml pipeline/puma pipeline/puma_data pipeline/tests
+uv run --project pipeline ruff check --config pipeline/pyproject.toml pipeline/puma pipeline/puma_data pipeline/tests scripts
 ```
 
-Python 测试覆盖图像安全、训练／测试隔离、供应商错误、预算、评分及实验冻结；模拟模型仅用于工程测试。Spring 测试使用真实 HTTP 本地替身验证 Python 调用和 H2 持久化。前端测试与构建位于 `frontend/`。
+Python 测试覆盖图像安全、训练／测试隔离、供应商错误、预算、评分及实验冻结；模拟模型仅用于工程测试。Spring 测试使用真实 HTTP 本地替身验证 Python 调用和 H2 持久化，并用路由漂移测试守着 OpenAPI 契约。Java SDK 测试用本地桩服务覆盖令牌、重试与反序列化；`make smoke` 会让 SDK 真正跑一遍后端（Java 接口 → Python → 本地模型替身）。
 
 目录与协议：
 
 - [接口约定](docs/api-contract.md)
+- [OpenAPI 契约](docs/openapi/puma-v1.json)
+- [Java SDK](docs/sdk-java.md)
 - [已批准设计](docs/plans/2026-09-06-puma-design.md)
 - [实现计划](docs/plans/2026-09-06-puma-implementation.md)
+- [仅后端化改造计划](docs/plans/2026-09-25-backend-only-api-sdk.md)
 - [业务服务说明](backend/README.md)
 
 训练／验证／测试划分是为后续实验准备的数据产物，不意味着已完成模型参数训练。真实 Agent 质量比较需要你配置的多模态 API；本仓库的工程测试结果不能替代这一实验。

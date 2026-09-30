@@ -90,11 +90,12 @@ def create_app(settings: Settings | None = None, provider: Provider | None = Non
         return data.catalog()
 
     @app.get("/v1/datasets/records")
-    def records(split: str | None = None, limit: int = Query(default=20, ge=1, le=200)):
+    def records(split: str | None = None, limit: int = Query(default=20, ge=1, le=200),
+                offset: int = Query(default=0, ge=0, le=100_000)):
         if split and split not in {"train", "validation", "test", "quarantine", "official_test_unlabeled"}:
             raise ValueError("未知数据分区")
         rows = [r for r in data.records if not split or r.get("split") == split]
-        return {"records": rows[:limit], "total": len(rows)}
+        return {"records": rows[offset:offset + limit], "total": len(rows), "limit": limit, "offset": offset}
 
     @app.get("/v1/datasets/image")
     def dataset_image(record_id: str = Query(min_length=1, max_length=300)):

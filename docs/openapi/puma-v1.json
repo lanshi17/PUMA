@@ -1,0 +1,1936 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PUMA Backend API",
+    "version": "1.0.0",
+    "summary": "Prenatal ultrasound multimodal assistant: image question answering, prepared datasets and frozen evaluation runs.",
+    "description": "Public HTTP surface of the PUMA backend (Spring Boot). Ask a question about an ultrasound image, inspect the prepared research data, and run or read evaluation experiments.\n\nAccess is limited to student mailboxes at education domains. Exchange an eligible email for a bearer token at POST /api/v1/auth/token, then send `Authorization: Bearer <token>` on every other request.\n\nThis document is the contract the Java SDK in `sdk/java` is written against. A backend test (`ApiContractTest`) fails whenever the running routes and this file disagree, so the file cannot silently drift.",
+    "license": {
+      "name": "Research use only"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Local research deployment"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Student-mailbox access flow"
+    },
+    {
+      "name": "questions",
+      "description": "Image question answering and private history"
+    },
+    {
+      "name": "datasets",
+      "description": "Prepared research data (shared by all authenticated callers)"
+    },
+    {
+      "name": "experiments",
+      "description": "Evaluation runs, selection locking and final tests"
+    },
+    {
+      "name": "service",
+      "description": "Health and capability discovery"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "operationId": "getHealth",
+        "summary": "Service and pipeline status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Always 200. `status` is `degraded` when the Python pipeline is unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/strategies": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "operationId": "listStrategies",
+        "summary": "Answering strategies a client may request",
+        "responses": {
+          "200": {
+            "description": "Strategy catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrategyList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/token": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "createToken",
+        "summary": "Exchange an eligible student email for a bearer token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/IneligibleEmail"
+          },
+          "413": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/challenge": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "createChallenge",
+        "summary": "Ask for a one-time code to prove a mailbox belongs to the caller",
+        "description": "Only meaningful when puma.auth.ownership.mode=code; otherwise the endpoint refuses with 400. The code is delivered by mail and never returned in the response body.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Code issued and handed to the mail transport",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/IneligibleEmail"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "getMe",
+        "summary": "Identity behind the presented token",
+        "responses": {
+          "200": {
+            "description": "Caller identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/policy": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "getAuthPolicy",
+        "summary": "Which mailboxes are eligible",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Active eligibility policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthPolicy"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/questions": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "operationId": "askQuestion",
+        "summary": "Ask a question about an image",
+        "description": "Validates the image locally (signature checked against the declared content type) and forwards it to the pipeline. Only successful answers are stored, for the calling mailbox only. Image bytes are never persisted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image",
+                  "question"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PNG, JPEG or WebP, at most 10 MiB, long edge at most 1600 px after the pipeline re-encodes it."
+                  },
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "strategy": {
+                    "type": "string",
+                    "default": "staged_agent",
+                    "enum": [
+                      "direct_vqa",
+                      "rag_vqa",
+                      "staged_agent",
+                      "tool_vqa"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored answer; `Location` points at the history record",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "/api/v1/questions/{id}"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "questions"
+        ],
+        "operationId": "listQuestions",
+        "summary": "Own question history, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the caller's own history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/questions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "questions"
+        ],
+        "operationId": "getQuestion",
+        "summary": "Read one stored answer",
+        "responses": {
+          "200": {
+            "description": "Stored answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "questions"
+        ],
+        "operationId": "deleteQuestion",
+        "summary": "Delete one stored answer",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "operationId": "getDatasets",
+        "summary": "Source catalogue, split counts and manifest version",
+        "responses": {
+          "200": {
+            "description": "Dataset overview; missing prepared data yields truthful zero counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/records": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "operationId": "listRecords",
+        "summary": "Normalised question records",
+        "parameters": [
+          {
+            "name": "split",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "train",
+                "validation",
+                "test",
+                "official_test_unlabeled",
+                "quarantine"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records for the requested split",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/image": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "operationId": "getRecordImage",
+        "summary": "Image bytes of one record",
+        "description": "Only a record id is accepted, never a filesystem path; containment is enforced by the pipeline, which owns record lookup.",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image bytes (at most 10 MiB)",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/experiments": {
+      "get": {
+        "tags": [
+          "experiments"
+        ],
+        "operationId": "listExperiments",
+        "summary": "All evaluation runs, newest first",
+        "responses": {
+          "200": {
+            "description": "Runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Experiment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "experiments"
+        ],
+        "operationId": "startExperiment",
+        "summary": "Queue a validation comparison or a locked final test",
+        "description": "A `test` run requires a `selection_id` locked on validation. A request containing `tool_vqa` without trained measurement weights, or any request while the multimodal provider is unconfigured, returns 503 before enqueueing - never a silent tool-less run.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued; poll GET /api/v1/experiments/{id}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Experiment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/{id}": {
+      "get": {
+        "tags": [
+          "experiments"
+        ],
+        "operationId": "getExperiment",
+        "summary": "Run status, progress and results",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Experiment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/experiments/{id}/select": {
+      "post": {
+        "tags": [
+          "experiments"
+        ],
+        "operationId": "selectStrategy",
+        "summary": "Lock the validation winner of a completed run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Locked selection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Selection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "503": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamError"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/revoke": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "revokeToken",
+        "summary": "Revoke the presented token, or every token of the caller's mailbox",
+        "description": "The identity always comes from the bearer token; any email or subject in the body is ignored.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens revoked (idempotent)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/DefaultError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "HS256 token from POST /api/v1/auth/token. Tokens carry the mailbox, the eligibility-policy fingerprint and an expiry; changing the policy invalidates every token issued under the old one."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, malformed, expired or policy-stale token",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too many codes or attempts for this mailbox",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "IneligibleEmail": {
+        "description": "Well-formed mailbox that is not a student education address",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown id, or a record owned by another mailbox",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "JSON body over 64 KiB, image over 10 MiB, or upload over 11 MiB",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Image is not PNG/JPEG/WebP or its bytes contradict the declared type",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UpstreamError": {
+        "description": "Pipeline or model provider failure; the upstream status is preserved and the message is sanitized",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "DefaultError": {
+        "description": "Any other failure. Every error on this API uses the same {detail, code, status} envelope.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "detail",
+          "code",
+          "status"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "Human-readable message; never contains credentials or stack traces"
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable machine-readable code",
+            "enum": [
+              "invalid_request",
+              "unauthorized",
+              "ineligible_email",
+              "not_found",
+              "payload_too_large",
+              "unsupported_media_type",
+              "method_not_allowed",
+              "upstream_unavailable",
+              "upstream_error",
+              "internal_error"
+            ]
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "pipeline"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "const": "puma-backend"
+          },
+          "pipeline": {
+            "type": "object",
+            "required": [
+              "status",
+              "provider_configured",
+              "model",
+              "strategies"
+            ],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "provider_configured": {
+                "type": "boolean"
+              },
+              "model": {
+                "type": "string"
+              },
+              "strategies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Strategy": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "name_zh",
+          "description",
+          "requires_measurement_weights"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "direct_vqa",
+              "rag_vqa",
+              "staged_agent",
+              "tool_vqa"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_zh": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requires_measurement_weights": {
+            "type": "boolean",
+            "description": "True only for tool_vqa: it needs trained head-circumference segmentation weights to run in an experiment."
+          }
+        }
+      },
+      "StrategyList": {
+        "type": "object",
+        "required": [
+          "strategies"
+        ],
+        "properties": {
+          "strategies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Strategy"
+            }
+          }
+        }
+      },
+      "ChallengeRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          }
+        }
+      },
+      "ChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "email"
+            ]
+          }
+        }
+      },
+      "RevokeRequest": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "token",
+              "mailbox"
+            ],
+            "default": "token"
+          }
+        }
+      },
+      "RevokeResponse": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "token",
+              "mailbox"
+            ]
+          }
+        }
+      },
+      "TokenRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "examples": [
+              "zhang@stu.pku.edu.cn"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Six-digit mailbox-ownership code; required when puma.auth.ownership.mode=code",
+            "pattern": "^[0-9]{6}$"
+          }
+        }
+      },
+      "TokenResponse": {
+        "type": "object",
+        "required": [
+          "email",
+          "token",
+          "token_type",
+          "expires_at",
+          "policy"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Normalised (lower-cased) mailbox"
+          },
+          "token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "Bearer"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy": {
+            "type": "string",
+            "description": "Eligibility-policy fingerprint the token was issued under"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": [
+          "email",
+          "authenticated",
+          "policy"
+        ],
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when the service runs with authentication disabled and no token was presented"
+          },
+          "authenticated": {
+            "type": "boolean"
+          },
+          "policy": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthPolicy": {
+        "type": "object",
+        "required": [
+          "require_education_domain",
+          "student_label_prefixes",
+          "allowed_email_domains",
+          "token_ttl_days"
+        ],
+        "properties": {
+          "require_education_domain": {
+            "type": "boolean"
+          },
+          "student_label_prefixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_email_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "token_ttl_days": {
+            "type": "integer"
+          }
+        }
+      },
+      "Evidence": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "text",
+          "score"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          }
+        }
+      },
+      "Stage": {
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "summary",
+          "latency_ms"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "latency_ms": {
+            "type": "number"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "required": [
+          "latency_ms",
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "calls"
+        ],
+        "properties": {
+          "latency_ms": {
+            "type": "number"
+          },
+          "prompt_tokens": {
+            "type": "integer"
+          },
+          "completion_tokens": {
+            "type": "integer"
+          },
+          "total_tokens": {
+            "type": "integer"
+          },
+          "calls": {
+            "type": "integer"
+          },
+          "usage_complete": {
+            "type": "boolean",
+            "description": "False when the provider omitted usage or a retry lost it"
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "image_name",
+          "created_at",
+          "answer",
+          "abstained",
+          "limitations",
+          "evidence",
+          "stages",
+          "metrics",
+          "strategy",
+          "model"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "image_name": {
+            "type": "string",
+            "description": "Sanitised upload filename; image bytes are not stored"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answer": {
+            "type": "string",
+            "description": "Shortest complete answer (protocol puma-v1.3+); caveats belong in limitations"
+          },
+          "abstained": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Stage"
+            }
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "direct_vqa",
+              "rag_vqa",
+              "staged_agent",
+              "tool_vqa"
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "measurement_tool_observation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Present for tool_vqa when the CV measurement tool ran; it is a model-derived reading, not a physical caliper"
+          }
+        }
+      },
+      "QuestionPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total records owned by the caller"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "downloaded_bytes": {
+            "type": "integer"
+          }
+        }
+      },
+      "DatasetSummary": {
+        "type": "object",
+        "required": [
+          "sources",
+          "summary",
+          "manifest_version",
+          "warnings"
+        ],
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "train": {
+                "type": "integer"
+              },
+              "validation": {
+                "type": "integer"
+              },
+              "test": {
+                "type": "integer"
+              },
+              "groups": {
+                "type": "integer"
+              },
+              "by_domain": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "manifest_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DataRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "question",
+          "answer",
+          "domain",
+          "split",
+          "group_id",
+          "annotation_type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "split": {
+            "type": "string"
+          },
+          "group_id": {
+            "type": "string"
+          },
+          "image_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Relative metadata only; never accepted back as an input path"
+          },
+          "annotation_type": {
+            "type": "string",
+            "enum": [
+              "native_vqa",
+              "label_derived",
+              "source_text"
+            ]
+          },
+          "modality": {
+            "type": "string",
+            "description": "ultrasound, text, or the source's own modality label"
+          },
+          "official_split": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The source's own split name before PUMA regrouped it; null when the source defines none"
+          },
+          "provenance": {
+            "type": "object",
+            "description": "Source-specific provenance captured during preparation, passed through verbatim",
+            "additionalProperties": true
+          }
+        }
+      },
+      "RecordPage": {
+        "type": "object",
+        "required": [
+          "records",
+          "total"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataRecord"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      },
+      "ExperimentRequest": {
+        "type": "object",
+        "required": [
+          "split",
+          "strategies",
+          "limit"
+        ],
+        "properties": {
+          "split": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "test"
+            ]
+          },
+          "strategies": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "direct_vqa",
+                "rag_vqa",
+                "staged_agent",
+                "tool_vqa"
+              ]
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "selection_id": {
+            "type": "string",
+            "description": "Required for split=test: the locked validation selection"
+          }
+        }
+      },
+      "SelectionRequest": {
+        "type": "object",
+        "required": [
+          "strategy"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "direct_vqa",
+              "rag_vqa",
+              "staged_agent",
+              "tool_vqa"
+            ]
+          }
+        }
+      },
+      "Selection": {
+        "type": "object",
+        "required": [
+          "selection_id",
+          "strategy",
+          "manifest_version",
+          "model"
+        ],
+        "properties": {
+          "selection_id": {
+            "type": "string"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "manifest_version": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      },
+      "ExperimentResult": {
+        "type": "object",
+        "required": [
+          "strategy",
+          "n",
+          "groups",
+          "exact_match",
+          "token_f1",
+          "coverage",
+          "mean_latency_ms",
+          "total_tokens",
+          "calls",
+          "errors",
+          "transport_errors"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "integer"
+          },
+          "exact_match": {
+            "type": "number"
+          },
+          "token_f1": {
+            "type": "number"
+          },
+          "contains_match": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Word-surface signal (scoring v3); never an estimator input"
+          },
+          "reference_coverage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "coverage": {
+            "type": "number"
+          },
+          "mean_latency_ms": {
+            "type": "number"
+          },
+          "total_tokens": {
+            "type": "integer"
+          },
+          "calls": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "integer",
+            "description": "Deterministic failures; any error blocks selection"
+          },
+          "transport_errors": {
+            "type": "integer",
+            "description": "Censored transient failures, excluded from scored means"
+          },
+          "usage_complete": {
+            "type": "boolean"
+          },
+          "token_f1_ci95": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            }
+          },
+          "by_annotation_type": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          },
+          "numeric_n": {
+            "type": "integer"
+          },
+          "numeric_within_2mm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "numeric_mae_mm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "Experiment": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "split",
+          "created_at",
+          "strategies",
+          "limit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "interrupted"
+            ]
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "test"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "strategies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExperimentResult"
+            }
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "strategy": {
+                  "type": "string"
+                },
+                "baseline": {
+                  "type": "string"
+                },
+                "token_f1_delta": {
+                  "type": "number"
+                },
+                "paired_group_ci95": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "error": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "recommendation_basis": {
+            "type": "string"
+          },
+          "manifest_version": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

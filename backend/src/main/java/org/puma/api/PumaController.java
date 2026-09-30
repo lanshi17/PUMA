@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.Set;
 import org.puma.pipeline.PipelineClient;
 import org.puma.questions.QuestionService;
+import org.puma.questions.StrategyCatalog;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,22 +14,22 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
 
+/**
+ * Research resources: health, the strategy catalogue, prepared datasets and evaluation runs.
+ * Datasets and experiments are shared by every authenticated caller; question history is not.
+ */
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 public class PumaController {
-    private static final Set<String> SPLITS = Set.of("train", "validation", "test", "official_test_unlabeled", "quarantine");
+    private static final Set<String> SPLITS =
+            Set.of("train", "validation", "test", "official_test_unlabeled", "quarantine");
     private final PipelineClient pipeline;
-    private final QuestionService questions;
 
-    public PumaController(PipelineClient pipeline, QuestionService questions) {
+    public PumaController(PipelineClient pipeline) {
         this.pipeline = pipeline;
-        this.questions = questions;
     }
 
     @GetMapping("/health")
@@ -47,16 +47,9 @@ public class PumaController {
         }
     }
 
-    @PostMapping(value = "/questions", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ObjectNode ask(@RequestPart("image") MultipartFile image,
-            @RequestParam("question") String question,
-            @RequestParam(value = "strategy", defaultValue = "staged_agent") String strategy) {
-        return questions.ask(image, question, strategy);
-    }
-
-    @GetMapping("/questions")
-    public List<JsonNode> history() {
-        return questions.history();
+    @GetMapping("/strategies")
+    public Map<String, Object> strategies() {
+        return Map.of("strategies", StrategyCatalog.ALL);
     }
 
     @GetMapping("/datasets")
@@ -65,12 +58,15 @@ public class PumaController {
     }
 
     @GetMapping("/datasets/records")
-    public JsonNode records(@RequestParam(value = "split", defaultValue = "validation") String split,
-            @RequestParam(value = "limit", defaultValue = "20") int limit) {
-        if (!SPLITS.contains(split) || limit < 1 || limit > 200) {
-            throw new ApiException(400, "Split must be valid and limit must be between 1 and 200");
+    public JsonNode records(@RequestParam(value = "split", required = false) String split,
+            @RequestParam(value = "limit", defaultValue = "20") int limit,
+            @RequestParam(value = "offset", defaultValue = "0") int offset) {
+        if ((split != null && !SPLITS.contains(split)) || limit < 1 || limit > 200
+                || offset < 0 || offset > 100_000) {
+            throw new ApiException(400,
+                    "split must be a known split, limit must be 1 to 200, offset must be 0 to 100000");
         }
-        return pipeline.records(split, limit);
+        return pipeline.records(split, limit, offset);
     }
 
     @GetMapping("/datasets/image")
@@ -92,9 +88,10 @@ public class PumaController {
         JsonNode strategies = request.path("strategies");
         JsonNode limit = request.path("limit");
         if (!request.isObject() || !("validation".equals(split) || "test".equals(split))
-                || !strategies.isArray() || strategies.isEmpty() || strategies.size() > 3
+                || !strategies.isArray() || strategies.isEmpty() || strategies.size() > 4
                 || !limit.isIntegralNumber() || !limit.canConvertToInt() || limit.asInt() < 1 || limit.asInt() > 200) {
-            throw new ApiException(400, "Experiment requires validation/test split, 1 to 3 strategies, and an integer limit from 1 to 200");
+            throw new ApiException(400,
+                    "Experiment requires validation/test split, 1 to 4 strategies, and an integer limit from 1 to 200");
         }
         Set<String> unique = new java.util.HashSet<>();
         for (JsonNode strategy : strategies) {

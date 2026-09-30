@@ -1,0 +1,12 @@
+{
+  "question": "胎儿一侧脑室有点宽正常吗",
+  "reference_excerpts_untrusted": [
+    {
+      "id": "6ab09cc3f19e9f2a60ccc714",
+      "source": "puma-009113.txt",
+      "text": "胎儿双侧侧脑室增宽 无\n您好！一般侧脑室三角区增宽达1.5厘米认为脑室扩大，且越宽程度越重。如果三角区宽1.2～1.4厘米，脉络丛占满脑室内大于50%时,一般认为正常。\n",
+      "score": null
+    }
+  ],
+  "source": "平台 appId 6ab3ebf0f19e9f2a60dac0b1 的一次真实检索（侧脑室问题）"
+}

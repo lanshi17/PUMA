@@ -1,0 +1,17 @@
+################ 影子 A：删掉 setEndpointIdentificationAlgorithm 那一行 → SmtpMailSenderTlsTest 应红 ################
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.705 s <<< FAILURE! -- in org.puma.auth.SmtpMailSenderTlsTest
+[ERROR] org.puma.auth.SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent -- Time elapsed: 0.546 s <<< FAILURE!
+java.lang.AssertionError: 发送本应失败，却成功了
+	at org.puma.auth.SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent(SmtpMailSenderTlsTest.java:70)
+[ERROR]   SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent:70->exceptionOf:120 发送本应失败，却成功了
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+################ 影子 B：把 sink 日志开关改成恒真 → SinkMailSenderTest 应红 ################
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.066 s <<< FAILURE! -- in org.puma.auth.SinkMailSenderTest
+[ERROR] org.puma.auth.SinkMailSenderTest.thePlaintextCodeStaysOutOfTheLogByDefault -- Time elapsed: 0.054 s <<< FAILURE!
+[默认配置下日志里不许出现明文码] 
+	at org.puma.auth.SinkMailSenderTest.thePlaintextCodeStaysOutOfTheLogByDefault(SinkMailSenderTest.java:29)
+[ERROR]   SinkMailSenderTest.thePlaintextCodeStaysOutOfTheLogByDefault:29 [默认配置下日志里不许出现明文码] 
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

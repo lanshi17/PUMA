@@ -1,0 +1,156 @@
+====================================================================================================
+A. controlled data dir: 5 validation + 2 train + 1 quarantine
+====================================================================================================
+  ok   split=validation limit=1 offset=0 len=1 (expect 1) total=5 
+  ok   split=validation limit=2 offset=0 len=2 (expect 2) total=5 
+  ok   split=validation limit=5 offset=0 len=5 (expect 5) total=5 
+  ok   split=validation limit=5 offset=1 len=4 (expect 4) total=5 
+  ok   split=validation limit=5 offset=4 len=1 (expect 1) total=5 
+  ok   split=validation limit=5 offset=5 len=0 (expect 0) total=5 
+  ok   split=validation limit=5 offset=6 len=0 (expect 0) total=5 
+  ok   split=validation limit=6 offset=0 len=5 (expect 5) total=5 
+  ok   split=validation limit=20 offset=4 len=1 (expect 1) total=5 
+  ok   split=validation limit=3 offset=2 len=3 (expect 3) total=5 
+  ok   split=validation limit=1 offset=4 len=1 (expect 1) total=5 
+  ok   split=validation limit=200 offset=0 len=5 (expect 5) total=5 
+  ok   split=validation limit=200 offset=100000 len=0 (expect 0) total=5 
+  ok   split=validation limit=7 offset=3 len=2 (expect 2) total=5 
+  ok   total independent of limit/offset (split=validation) totals={5}
+  ok   split=None limit=1 offset=0 len=1 (expect 1) total=8 
+  ok   split=None limit=2 offset=0 len=2 (expect 2) total=8 
+  ok   split=None limit=5 offset=0 len=5 (expect 5) total=8 
+  ok   split=None limit=5 offset=1 len=5 (expect 5) total=8 
+  ok   split=None limit=5 offset=4 len=4 (expect 4) total=8 
+  ok   split=None limit=5 offset=5 len=3 (expect 3) total=8 
+  ok   split=None limit=5 offset=6 len=2 (expect 2) total=8 
+  ok   split=None limit=6 offset=0 len=6 (expect 6) total=8 
+  ok   split=None limit=20 offset=4 len=4 (expect 4) total=8 
+  ok   split=None limit=3 offset=2 len=3 (expect 3) total=8 
+  ok   split=None limit=1 offset=4 len=1 (expect 1) total=8 
+  ok   split=None limit=200 offset=0 len=8 (expect 8) total=8 
+  ok   split=None limit=200 offset=100000 len=0 (expect 0) total=8 
+  ok   split=None limit=7 offset=3 len=5 (expect 5) total=8 
+  ok   total independent of limit/offset (split=None) totals={8}
+  ok   split=train limit=1 offset=0 len=1 (expect 1) total=2 
+  ok   split=train limit=2 offset=0 len=2 (expect 2) total=2 
+  ok   split=train limit=5 offset=0 len=2 (expect 2) total=2 
+  ok   split=train limit=5 offset=1 len=1 (expect 1) total=2 
+  ok   split=train limit=5 offset=4 len=0 (expect 0) total=2 
+  ok   split=train limit=5 offset=5 len=0 (expect 0) total=2 
+  ok   split=train limit=5 offset=6 len=0 (expect 0) total=2 
+  ok   split=train limit=6 offset=0 len=2 (expect 2) total=2 
+  ok   split=train limit=20 offset=4 len=0 (expect 0) total=2 
+  ok   split=train limit=3 offset=2 len=0 (expect 0) total=2 
+  ok   split=train limit=1 offset=4 len=0 (expect 0) total=2 
+  ok   split=train limit=200 offset=0 len=2 (expect 2) total=2 
+  ok   split=train limit=200 offset=100000 len=0 (expect 0) total=2 
+  ok   split=train limit=7 offset=3 len=0 (expect 0) total=2 
+  ok   total independent of limit/offset (split=train) totals={2}
+  ok   split=official_test_unlabeled limit=1 offset=0 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=2 offset=0 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=5 offset=0 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=5 offset=1 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=5 offset=4 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=5 offset=5 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=5 offset=6 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=6 offset=0 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=20 offset=4 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=3 offset=2 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=1 offset=4 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=200 offset=0 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=200 offset=100000 len=0 (expect 0) total=0 
+  ok   split=official_test_unlabeled limit=7 offset=3 len=0 (expect 0) total=0 
+  ok   total independent of limit/offset (split=official_test_unlabeled) totals={0}
+  ok   split=quarantine limit=1 offset=0 len=1 (expect 1) total=1 
+  ok   split=quarantine limit=2 offset=0 len=1 (expect 1) total=1 
+  ok   split=quarantine limit=5 offset=0 len=1 (expect 1) total=1 
+  ok   split=quarantine limit=5 offset=1 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=5 offset=4 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=5 offset=5 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=5 offset=6 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=6 offset=0 len=1 (expect 1) total=1 
+  ok   split=quarantine limit=20 offset=4 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=3 offset=2 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=1 offset=4 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=200 offset=0 len=1 (expect 1) total=1 
+  ok   split=quarantine limit=200 offset=100000 len=0 (expect 0) total=1 
+  ok   split=quarantine limit=7 offset=3 len=0 (expect 0) total=1 
+  ok   total independent of limit/offset (split=quarantine) totals={1}
+
+--- split edge cases ---
+  [200] split='validation'             (known          ) records=5 body='{"records": [{"id": "val-0", "split": "validation", "image_path": null, "n": 0}, {"id": "v'
+  [422] split='Validation'             (wrong case     ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [422] split='VALIDATION'             (wrong case     ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [422] split=' validation'            (leading space  ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [422] split='validation '            (trailing space ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [422] split='validation\n'           (trailing newline) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [422] split='unknown'                (unknown        ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [422] split='official-test'          (hyphen         ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+  [200] split=''                       (empty string   ) records=5 body='{"records": [{"id": "val-0", "split": "validation", "image_path": null, "n": 0}, {"id": "v'
+  [422] split='train,validation'       (comma list     ) records=None body='{"detail": "\\u672a\\u77e5\\u6570\\u636e\\u5206\\u533a"}'
+
+--- limit / offset boundaries ---
+  [422] {'limit': 0} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'limit': -1} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'limit': 201} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'limit': 1000} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'limit': 'abc'} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'limit': 1.5} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'limit': ''} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1alimit"}'
+  [422] {'offset': -1} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1aoffset"}'
+  [422] {'offset': 100001} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1aoffset"}'
+  [200] {'offset': 100000} body='{"records": [], "total": 8, "limit": 20, "offset": 100000}'
+  [422] {'offset': 'abc'} body='{"detail": "\\u8bf7\\u6c42\\u5b57\\u6bb5\\u4e0d\\u5408\\u6cd5\\uff1aoffset"}'
+  [200] {'limit': 200, 'offset': 100000} body='{"records": [], "total": 8, "limit": 200, "offset": 100000}'
+  [200] {'limit': '1'} body='{"records": [{"id": "val-0", "split": "validation", "image_path": null, "n": 0}], "total": 8, "limit": 1, "offset": 0}'
+  [200] {'limit': 7, 'offset': 3, 'split': 'validation'} body='{"records": [{"id": "val-3", "split": "validation", "image_path": null, "n": 3}, {"id": "val-4", "split": "validation", '
+
+--- error body shape for the 422s ---
+  [422] {'split': 'unknown'} -> {"detail": "\u672a\u77e5\u6570\u636e\u5206\u533a"}
+  ok   error envelope fields for {'split': 'unknown'} {"detail": "\u672a\u77e5\u6570\u636e\u5206\u533a"}
+  [422] {'limit': 0} -> {"detail": "\u8bf7\u6c42\u5b57\u6bb5\u4e0d\u5408\u6cd5\uff1alimit"}
+  ok   error envelope fields for {'limit': 0} {"detail": "\u8bf7\u6c42\u5b57\u6bb5\u4e0d\u5408\u6cd5\uff1alimit"}
+  [422] {'offset': -1} -> {"detail": "\u8bf7\u6c42\u5b57\u6bb5\u4e0d\u5408\u6cd5\uff1aoffset"}
+  ok   error envelope fields for {'offset': -1} {"detail": "\u8bf7\u6c42\u5b57\u6bb5\u4e0d\u5408\u6cd5\uff1aoffset"}
+
+====================================================================================================
+B. real repository data dir (data/processed/records.jsonl)
+====================================================================================================
+  split=validation                total=10883
+  ok   real validation limit=13 offset=10880 len=3 (expect 3) total=10883 {"records": [{"annotation_type": "native_vqa", "answer": "Axial", "domain": "general_medical_visual", "group_id": "245b90831e7d4a742eae0477", "id": "v
+  ok   real validation limit=5 offset=1 len=5 (expect 5) total=10883 {"records": [{"annotation_type": "label_derived", "answer": "Other", "domain": "prenatal_visual", "group_id": "11f9792a467ccfd59d0eae0a", "id": "fetal
+  ok   real validation limit=20 offset=7 len=20 (expect 20) total=10883 {"records": [{"annotation_type": "label_derived", "answer": "Trans-thalamic", "domain": "prenatal_visual", "group_id": "9d1355794ee86bbae2a1039e", "id
+  ok   real validation limit=100 offset=5441 len=100 (expect 100) total=10883 {"records": [{"annotation_type": "source_text", "answer": "\u5f69\u8d85\u4e3a\u597d\u7684\uff0c\u6ce8\u610f\u5b55\u671f\u4fdd\u5065\u548c\u65e5\u5e38\
+  ok   real validation limit=1 offset=0 len=1 (expect 1) total=10883 {"records": [{"annotation_type": "label_derived", "answer": "Other", "domain": "prenatal_visual", "group_id": "52261a8ea232f094775729b7", "id": "fetal
+  ok   real validation limit=200 offset=199 len=200 (expect 200) total=10883 {"records": [{"annotation_type": "label_derived", "answer": "Fetal femur", "domain": "prenatal_visual", "group_id": "44e48bccba098c0d54b6d9e2", "id": 
+  split=test                      total=16340
+  ok   real test limit=13 offset=16337 len=3 (expect 3) total=16340 {"records": [{"annotation_type": "native_vqa", "answer": "Yes", "domain": "general_medical_visual", "group_id": "f16013d62f734ebb69c88be9", "id": "vqa
+  ok   real test limit=5 offset=1 len=5 (expect 5) total=16340 {"records": [{"annotation_type": "label_derived", "answer": "Trans-cerebellum", "domain": "prenatal_visual", "group_id": "e8adbdcb5aba6bed1ee88103", "
+  ok   real test limit=20 offset=7 len=20 (expect 20) total=16340 {"records": [{"annotation_type": "label_derived", "answer": "Fetal femur", "domain": "prenatal_visual", "group_id": "991f000719d212185372b0ca", "id": 
+  ok   real test limit=100 offset=8170 len=100 (expect 100) total=16340 {"records": [{"annotation_type": "source_text", "answer": "\u65e9\u5b55\u8bd5\u7eb8\u662f\u4e00\u79cd\u7b80\u5355\u3001\u65b9\u4fbf\u3001\u5feb\u901f\
+  ok   real test limit=1 offset=0 len=1 (expect 1) total=16340 {"records": [{"annotation_type": "label_derived", "answer": "Trans-cerebellum", "domain": "prenatal_visual", "group_id": "991505dbbdc7af17d267e7a4", "
+  ok   real test limit=200 offset=199 len=200 (expect 200) total=16340 {"records": [{"annotation_type": "label_derived", "answer": "Trans-thalamic", "domain": "prenatal_visual", "group_id": "309f74ac7f8db7ac9c2e8e6b", "id
+  split=train                     total=52834
+  ok   real train limit=13 offset=52831 len=3 (expect 3) total=52834 {"records": [{"annotation_type": "native_vqa", "answer": "Mixed intensity", "domain": "general_medical_visual", "group_id": "c6b1d4e9b8823aca445027ec"
+  ok   real train limit=5 offset=1 len=5 (expect 5) total=52834 {"records": [{"annotation_type": "label_derived", "answer": "Other", "domain": "prenatal_visual", "group_id": "9704b4da85d4fc8914863af9", "id": "fetal
+  ok   real train limit=20 offset=7 len=20 (expect 20) total=52834 {"records": [{"annotation_type": "label_derived", "answer": "Other", "domain": "prenatal_visual", "group_id": "b64e3180b081419992da1447", "id": "fetal
+  ok   real train limit=100 offset=26417 len=100 (expect 100) total=52834 {"records": [{"annotation_type": "source_text", "answer": "\u4f60\u597d\uff0c\u6000\u5b5521\u5468\u80ce\u513f\u5df2\u7ecf\u51fa\u73b0\u80ce\u76d8\uff0
+  ok   real train limit=1 offset=0 len=1 (expect 1) total=52834 {"records": [{"annotation_type": "label_derived", "answer": "Trans-thalamic", "domain": "prenatal_visual", "group_id": "ceed8899de40320c0e210ae7", "id
+  ok   real train limit=200 offset=199 len=200 (expect 200) total=52834 {"records": [{"annotation_type": "label_derived", "answer": "Maternal cervix", "domain": "prenatal_visual", "group_id": "22651f9432897a7fbb694992", "i
+  split=quarantine                total=18215
+  ok   real quarantine limit=13 offset=18212 len=3 (expect 3) total=18215 {"records": [{"annotation_type": "native_vqa", "answer": "No", "domain": "general_medical_visual", "group_id": "def63406d317310acb137d1e", "id": "vqa_
+  ok   real quarantine limit=5 offset=1 len=5 (expect 5) total=18215 {"records": [{"annotation_type": "source_text", "answer": "hello,there is very least a chance that you will get pregnant normally without treatment th
+  ok   real quarantine limit=20 offset=7 len=20 (expect 20) total=18215 {"records": [{"annotation_type": "source_text", "answer": "hi.some women test negative until their 3rd month of pregnancy, and home pregnancy tests ca
+  ok   real quarantine limit=100 offset=9107 len=100 (expect 100) total=18215 {"records": [{"annotation_type": "source_text", "answer": "hi,welcome to healthcare magic.i am dr ramadevi wani. i will be answering your concerns tod
+  ok   real quarantine limit=1 offset=0 len=1 (expect 1) total=18215 {"records": [{"annotation_type": "source_text", "answer": "hi,i think you can plan for a pregnancy now. do some basic investigation like serum prolact
+  ok   real quarantine limit=200 offset=199 len=200 (expect 200) total=18215 {"records": [{"annotation_type": "source_text", "answer": "hello, thank you for your query. there is no way you can get pregnant from the experience y
+  split=official_test_unlabeled   total=335
+  ok   real official_test_unlabeled limit=13 offset=332 len=3 (expect 3) total=335 {"records": [{"annotation_type": "label_derived", "answer": "", "domain": "prenatal_visual", "group_id": "7a1cb26d18738acd64817de7", "id": "hc18:fe13c
+  ok   real official_test_unlabeled limit=5 offset=1 len=5 (expect 5) total=335 {"records": [{"annotation_type": "label_derived", "answer": "", "domain": "prenatal_visual", "group_id": "91440e4ecc402c254c6888b6", "id": "hc18:00625
+  ok   real official_test_unlabeled limit=20 offset=7 len=20 (expect 20) total=335 {"records": [{"annotation_type": "label_derived", "answer": "", "domain": "prenatal_visual", "group_id": "2ef3f3d1900afeba9540cae9", "id": "hc18:062e4
+  ok   real official_test_unlabeled limit=100 offset=167 len=100 (expect 100) total=335 {"records": [{"annotation_type": "label_derived", "answer": "", "domain": "prenatal_visual", "group_id": "52cfd74fb6f53e0e6d069244", "id": "hc18:82361
+  ok   real official_test_unlabeled limit=1 offset=0 len=1 (expect 1) total=335 {"records": [{"annotation_type": "label_derived", "answer": "", "domain": "prenatal_visual", "group_id": "f84ce2453b94b8327abe06ba", "id": "hc18:00237
+  ok   real official_test_unlabeled limit=200 offset=199 len=136 (expect 136) total=335 {"records": [{"annotation_type": "label_derived", "answer": "", "domain": "prenatal_visual", "group_id": "70e206123f26e1a878b830e6", "id": "hc18:9b735
+
+====================================================================================================
+SUMMARY: 132 checks, 0 failures

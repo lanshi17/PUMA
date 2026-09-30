@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-09-23T14:59:57.359378+00:00",
+  "model": "gpt-6",
+  "api_base_url": "https://api.lanshi.dev/v1",
+  "fixture": "spec/fixtures/hc_range_excerpts.json",
+  "n_per_variant": 1,
+  "honesty": "本地模型不是平台模型（Qwen3.6-35B-A3B-FP8）。本结果只说明 prompt 表述是否足够明确，不构成平台已修复的证据。",
+  "variants": {
+    "baseline": {
+      "n": 1,
+      "failures": 1,
+      "valid": 0,
+      "contradictions": 0,
+      "discloses": 0,
+      "contradiction_rate": null,
+      "disclose_rate": null,
+      "samples": [
+        {
+          "i": 1,
+          "error": "ProviderError: 模型服务响应缺少有效的 choices[0].message.content"
+        }
+      ]
+    },
+    "current": {
+      "n": 1,
+      "failures": 0,
+      "valid": 1,
+      "contradictions": 0,
+      "discloses": 1,
+      "contradiction_rate": 0.0,
+      "disclose_rate": 1.0,
+      "samples": [
+        {
+          "i": 1,
+          "contradiction": false,
+          "discloses": true,
+          "raw": "{\"answer\":\"所提供的资料中只有一例孕37周胎儿的头围测量值（327mm），并未包含胎儿头围的一般正常参考范围，因此无法据此给出正常范围数值。胎儿头围的正常值随孕周变化，需对照相应孕周的生长参考曲线判断；该报告中“超过正常范围”的说法仅针对该个案，不能作为通用标准。\",\"abstained\":false,\"limitations\":[\"未提供图像可供核验；资料仅为单份超声报告文本，其中“超过正常范围”的判断未经独立参考标准核实。\"],\"evidence_ids\":[\"6ab09be81a58465fe67dd2bb\"]}"
+        }
+      ]
+    }
+  },
+  "verdict": "fail"
+}

@@ -1,0 +1,9 @@
+=== R6B AFTER 2026-09-29T17:33:32+08:00 ===
+04cd403edf70aee102612db35b3e255e5490bc548b6997564dc34579934cd907  evidence/source-state.json
+64669c2df720b27fca69d2a3d8201e4c2acca350547b35cde6364c54fa7accdb  docs/openapi/puma-v1.json
+1c3fd198417064fbdd2fd60b75e6a3668202e6c92cef31572fdade1200f44b6f  evidence/CLOSURE-CHECKLIST.md
+cadd5dd364a4f9668fbc4bb1d57f02f8562ee0769885e3281f68a06d944f0f9f  evidence/EVIDENCE-backend-only-api-sdk.md
+5b00aaa5615bb05a859f58d502a15737598f222fcedb013ba43d89cee6c680f8  spec/SPEC-token-revocation-mailbox-ownership.md
+edc7f8ce00d2eb2137788a76a1835df92b9c7d9a37c08f5384114f9c28518a9f  evidence/mutation-report.json
+38583a13f3b4e7efc68b0a3457922163c7d36cee4a801da47b196eca105967f9  evidence/mutation-table.md
+d938d1d4799991ee1604ffc7a270abe75006797c2d0c3b6030c2f53adb7f2d83  evidence/gauntlet-summary.json

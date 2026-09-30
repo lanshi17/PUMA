@@ -1,0 +1,51 @@
+== the normal path must still work ==
+  ok   [200] expect 200  token issued by POST /auth/token (login path)        code=None
+        body: {"email":"round2-student@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+     issued claims: iss=puma sub=round2-student@stu.pku.edu.cn exp-iat=2592000s pol=1ce80aa35379e2ae exp_type=int
+
+== D3: NumericDate must be a JSON number ==
+  ok   [401] expect 401  exp as string                                        code=unauthorized
+  ok   [401] expect 401  iat as string                                        code=unauthorized
+  ok   [401] expect 401  both exp and iat as strings                          code=unauthorized
+  ok   [401] expect 401  exp as null                                          code=unauthorized
+  ok   [401] expect 401  exp as boolean true                                  code=unauthorized
+  ok   [401] expect 401  exp as boolean false                                 code=unauthorized
+  ok   [401] expect 401  exp as JSON object                                   code=unauthorized
+  ok   [401] expect 401  exp as array                                         code=unauthorized
+  ok   [401] expect 401  exp missing                                          code=unauthorized
+  ok   [401] expect 401  iat missing                                          code=unauthorized
+  ok   [200] expect 200  exp as float (RFC-7519 allows fractional NumericDate) code=None
+        body: {"email":"round2-student@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+  ok   [401] expect 401  exp beyond long range (BigInteger)                   code=unauthorized
+  ok   [200] expect 200  exp = Long.MAX_VALUE                                 code=None
+        body: {"email":"round2-student@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+  ok   [401] expect 401  exp = 0                                              code=unauthorized
+  ok   [401] expect 401  exp = -1                                             code=unauthorized
+  ok   [401] expect 401  exp exactly now                                      code=unauthorized
+  ok   [401] expect 401  exp 1s in the past                                   code=unauthorized
+  ok   [401] expect 401  iat 61s in the future                                code=unauthorized
+  ok   [200] expect 200  iat 59s in the future (inside 60s skew)              code=None
+        body: {"email":"round2-student@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+
+== D3: subject must be a non-blank string ==
+  ok   [401] expect 401  sub empty string                                     code=unauthorized
+  ok   [401] expect 401  sub single space                                     code=unauthorized
+  ok   [401] expect 401  sub tabs/newlines                                    code=unauthorized
+  FAIL [200] expect None  sub non-breaking space (U+00A0 is not blank per String.isBlank) code=None
+        body: {"email":" ","authenticated":true,"policy":"1ce80aa35379e2ae"}
+  ok   [401] expect 401  sub number                                           code=unauthorized
+  ok   [401] expect 401  sub null                                             code=unauthorized
+  ok   [401] expect 401  sub missing                                          code=unauthorized
+  ok   [200] expect 200  sub is a valid but ineligible mailbox (signature is real) code=None
+        body: {"email":"zhang@pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+
+== controls that must keep failing (regression of round 1) ==
+  ok   [401] expect 401  signature last char flipped                          code=unauthorized
+  ok   [401] expect 401  policy fingerprint changed                           code=unauthorized
+  ok   [401] expect 401  iss not puma                                         code=unauthorized
+  ok   [401] expect 401  alg=none with empty signature                        code=unauthorized
+  ok   [401] expect 401  payload swapped, signature kept                      code=unauthorized
+  ok   [401] expect 401  four segments                                        code=unauthorized
+  ok   [401] expect 401  empty token                                          code=unauthorized
+
+SUMMARY: 35 token checks, 0 unexpected

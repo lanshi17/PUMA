@@ -1,0 +1,387 @@
+[
+ {
+  "label": "token issued by the service",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "zhang@stu.pku.edu.cn"
+ },
+ {
+  "label": "empty",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "space only",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "tab only",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "NBSP only (round-2 N3)",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "zero-width space only",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "line separator only",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "NBSP suffix",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "zero-width inside local",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "no @",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "missing local",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "missing domain",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "two @",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "domain leading dot",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "domain trailing dot",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "empty domain label (round-3 N8)",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "hyphen-leading domain label (N8)",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "hyphen-trailing domain label (N8)",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "empty label right after dot",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "angle brackets (N8)",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "double quote",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "semicolon",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "colon / ipv6 literal",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "comma",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "parentheses",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "square brackets",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "backslash",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "local leading dot",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "local trailing dot",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "local double dot",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "space inside",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "space in domain",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "non-ascii local",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "non-ascii domain",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "newline in subject",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "NUL in subject",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "DEL (0x7f)",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "length 321",
+  "status": 401,
+  "expect": 401,
+  "ok": true,
+  "email": null
+ },
+ {
+  "label": "canonical student",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "zhang@stu.pku.edu.cn"
+ },
+ {
+  "label": "prefix-matched subdomain",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "a@students.pku.edu.cn"
+ },
+ {
+  "label": "apostrophe local part (not in the forbidden set)",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "o'brien@stu.pku.edu.cn"
+ },
+ {
+  "label": "plus addressing",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "zhang+phd@stu.pku.edu.cn"
+ },
+ {
+  "label": "two-label edu domain",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "x@stu.example.edu"
+ },
+ {
+  "label": "deeper student label",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "a@mail.stu.pku.edu.cn"
+ },
+ {
+  "label": "uppercase",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "A.B@STU.PKU.EDU.CN"
+ },
+ {
+  "label": "minimal a@b.c",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "a@b.c"
+ },
+ {
+  "label": "digits/underscore",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "user_1@sub.example.edu"
+ },
+ {
+  "label": "length exactly 320",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.edu"
+ },
+ {
+  "label": "dotless internal domain (round-4: must be ACCEPTED now)",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "s@internal"
+ },
+ {
+  "label": "localhost (moved to reverse control)",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "s@localhost"
+ },
+ {
+  "label": "dotless two-label",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "s@intranet.local"
+ },
+ {
+  "label": "hyphen inside a label",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "s@my-host.example.edu"
+ },
+ {
+  "label": "percent/slash/question in local part",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "a%b/c?d@example.edu"
+ },
+ {
+  "label": "quoted local part with space",
+  "status": 401,
+  "expect": 200,
+  "ok": false,
+  "email": null
+ },
+ {
+  "label": "single-label dotless",
+  "status": 200,
+  "expect": 200,
+  "ok": true,
+  "email": "a@b"
+ }
+]

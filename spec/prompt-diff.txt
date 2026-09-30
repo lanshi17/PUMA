@@ -1,0 +1,10 @@
+--- 平台当前 (2191 字符)
++++ 新 (2478 字符)
+@@ -11,4 +11,7 @@
+ - Measurement: only "<number> mm".
+ - Open or advisory question: a complete, self-contained reply of 2-4 short sentences.
++If the excerpts do not actually answer the question that was asked — for example the question asks for a general
++reference range but the excerpts only contain one patient's measurement — say so in the answer field. Never
++present a single case value as a general range or a normal value.
+ If you abstain, the answer field holds the short reason for abstaining — one sentence in the language of
+ the question; the shape rules above do not apply in that case.

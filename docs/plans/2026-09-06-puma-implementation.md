@@ -1,3 +1,9 @@
+> **SUPERSEDED（2026-09-29）**：这份 2026-09-06 的 implementation plan 描述的是**含 React/Vite 前端**的形态。
+> PUMA 现已改为**仅后端交付**（Spring 入口 + Java SDK，无 web 入口），当前有效计划是
+> [`2026-09-25-backend-only-api-sdk.md`](2026-09-25-backend-only-api-sdk.md)，
+> 验收证据见 [`evidence/EVIDENCE-backend-only-api-sdk.md`](../../evidence/EVIDENCE-backend-only-api-sdk.md)。
+> 本文档作为**历史记录**原样保留，其中的前端任务**不再执行**。
+
 # PUMA Implementation Plan
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
