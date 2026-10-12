@@ -2,7 +2,7 @@
 
 本目录是论文工作区 `puma_paper/` 的**脚本与说明**副本，拷贝日期 2026-10-12，内容逐字节相同、未做任何修改（除本 README 与 `MANIFEST.sha256`）。产物、数据与稿件本体都不入库。
 
-论文工作区不是版本库，脚本只存在于磁盘上；把它们放进仓库，这条复现链才可以被审计、被回溯。
+纳入规则：`analysis/` 下的**文本类文件全部入库**（脚本、README、审计与改稿记录）；二进制、数据、权重、稿件本体不入库。论文工作区不是版本库，脚本与决策记录只存在于磁盘上；把它们放进仓库，这条复现链才可以被审计、被回溯。
 
 ## 目录映射
 
@@ -12,7 +12,7 @@
 | `paper/make_figures.py` | `puma_paper/paper/make_figures.py` |
 | `paper/figures/gen_svg.py` | `puma_paper/paper/figures/gen_svg.py` |
 
-`MANIFEST.sha256` 是拷贝时 37 个文件的逐文件 sha256；在工作区里 `sha256sum -c MANIFEST.sha256` 可检查副本是否已与工作区漂移。
+`MANIFEST.sha256` 是拷贝时 39 个文件的逐文件 sha256（不含本 README）；在工作区里 `sha256sum -c MANIFEST.sha256` 可检查副本是否已与工作区漂移。
 
 ## 运行前提
 
@@ -40,10 +40,8 @@
 
 | 文件 | 原因 |
 | --- | --- |
-| `analysis/PAPER_REVISION.md`（80 KB） | 改稿工作日志，不属于复现链 |
-| `analysis/writing_review_20260921/**` | 带日期的旧稿快照，含旧版 PDF 与插图 |
-| `analysis/CMT_SUBMISSION.md` | 含论文正文逐字摘录，双盲评审期不宜公开 |
+| `analysis/writing_review_20260921/**`（4.6 MB） | 带日期的旧稿快照：`original/` 是改稿前的稿件与插图（二进制），本仓库不收稿件本体 |
 | `analysis/bench_infer.py` | 硬编码了已失效的绝对路径（`/home/lanshi/...`），且不在复现链上 |
-| `*.json` / `*.jsonl` / `weights.pt` / `paper/*.tex` | 产物、权重与稿件本体，既不进仓库也不应公开 |
+| `*.json` / `*.jsonl` / `*.pt` / `*.log` / `paper/**/*.pdf` / `paper/**/*.png` | 产物、权重、原始语料与出图成品；脚本可重建，不入库 |
 
 工作区脚本一旦改动，请重新拷贝并重算 `MANIFEST.sha256`，否则两份副本会静默分叉。
