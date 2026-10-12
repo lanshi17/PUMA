@@ -1,0 +1,30 @@
+################ smtp_plaintext : mode=code delivery=smtp smtp-start-tls=false ################
+健康检查: yes   日志行数: 46
+含 'travel in cleartext' 的行数: 1
+含 'never leave this process' 的行数: 0
+含 ' WARN ' 的行数: 1
+--- 该日志里所有 WARN 原文 ---
+    2026-09-29T18:23:17.578+08:00  WARN 8 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.delivery=smtp with smtp-start-tls=false: the SMTP password (AUTH LOGIN) and the access code travel in cleartext; enable STARTTLS or make sure the relay is only reachable over a trusted link
+
+################ smtp_starttls : mode=code delivery=smtp smtp-start-tls=true ################
+健康检查: yes   日志行数: 45
+含 'travel in cleartext' 的行数: 0
+含 'never leave this process' 的行数: 0
+含 ' WARN ' 的行数: 0
+--- 该日志里所有 WARN 原文 ---
+
+################ code_sink : mode=code delivery=sink smtp-start-tls=false ################
+健康检查: yes   日志行数: 46
+含 'travel in cleartext' 的行数: 0
+含 'never leave this process' 的行数: 1
+含 ' WARN ' 的行数: 1
+--- 该日志里所有 WARN 原文 ---
+    2026-09-29T18:23:26.648+08:00  WARN 229 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery=sink: codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+
+################ default_dev : mode=off delivery=sink smtp-start-tls=false ################
+健康检查: yes   日志行数: 45
+含 'travel in cleartext' 的行数: 0
+含 'never leave this process' 的行数: 0
+含 ' WARN ' 的行数: 0
+--- 该日志里所有 WARN 原文 ---
+

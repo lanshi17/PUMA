@@ -1,0 +1,47 @@
+######## 运行 A_leakmatrix   健康=yes ########
+  44:2026-09-30T12:08:49.647+08:00  INFO 8 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth effective configuration: required=true, secret=(set), token-ttl-days=30, require-education-domain=true, student-label-prefixes=sk-live-PREFIXES, allowed-email-domains=sk-live-DOMAINS, revocation-enabled=true, ownership.mode=code, ownership.delivery=sink, ownership.code-ttl-minutes=5, ownership.max-attempts=5, ownership.max-challenges-per-window=3, ownership.window-minutes=15, ownership.smtp-host=smtp://user:sk-live-INURL@mail.example.com, ownership.smtp-port=25, ownership.smtp-from=sk-live-FROM, ownership.smtp-username=sk-live-USERNAME, ownership.smtp-password=(set), ownership.smtp-start-tls=false, ownership.smtp-trust-store=sk-live-TRUSTSTORE, ownership.smtp-trust-store-password=(set), ownership.sink-log-code=false, ownership.timeout-seconds=10
+  45:2026-09-30T12:08:49.648+08:00  INFO 8 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth keys declared in the environment: PUMA_AUTH_ALLOWED_EMAIL_DOMAINS=sk-live-DOMAINS, PUMA_AUTH_OWNERSHIP_DELIVERY=sink, PUMA_AUTH_OWNERSHIP_MODE=code, PUMA_AUTH_OWNERSHIP_MOED=code, PUMA_AUTH_OWNERSHIP_OIDC_CLIENT_TOKEN=sk-live-OIDCTOKEN, PUMA_AUTH_OWNERSHIP_SMTP_FROM=sk-live-FROM, PUMA_AUTH_OWNERSHIP_SMTP_HOST=smtp://user:sk-live-INURL@mail.example.com, PUMA_AUTH_OWNERSHIP_SMTP_PASSWD=sk-live-TYPO-PASSWD, PUMA_AUTH_OWNERSHIP_SMTP_PASSWORD=(set), PUMA_AUTH_OWNERSHIP_SMTP_START_TLS=false, PUMA_AUTH_OWNERSHIP_SMTP_TRUST_STORE=sk-live-TRUSTSTORE, PUMA_AUTH_OWNERSHIP_SMTP_TRUST_STORE_PASSWORD=(set), PUMA_AUTH_OWNERSHIP_SMTP_USERNAME=sk-live-USERNAME, PUMA_AUTH_REQUIRED=true, PUMA_AUTH_REVOCATION_ENABLED=true, PUMA_AUTH_SECRET=(set), PUMA_AUTH_STUDENT_LABEL_PREFIXES=sk-live-PREFIXES, puma.auth.allowed-email-domains=sk-live-DOMAINS, puma.auth.ownership.code-ttl-minutes=5, puma.auth.ownership.delivery=sink, puma.auth.ownership.max-attempts=5, puma.auth.ownership.max-challenges-per-window=3, puma.auth.ownership.mode=code, puma.auth.ownership.sink-log-code=false, puma.auth.ownership.smtp-from=sk-live-FROM, puma.auth.ownership.smtp-host=smtp://user:sk-live-INURL@mail.example.com, puma.auth.ownership.smtp-password=(set), puma.auth.ownership.smtp-port=25, puma.auth.ownership.smtp-start-tls=false, puma.auth.ownership.smtp-trust-store=sk-live-TRUSTSTORE, puma.auth.ownership.smtp-trust-store-password=(set), puma.auth.ownership.smtp-username=sk-live-USERNAME, puma.auth.ownership.timeout-seconds=10, puma.auth.ownership.window-minutes=15, puma.auth.require-education-domain=true, puma.auth.required=true, puma.auth.revocation-enabled=true, puma.auth.secret=(set), puma.auth.student-label-prefixes=sk-live-PREFIXES, puma.auth.token-ttl-days=30 (compare the two lines: a key that shows up here but changes nothing above is misspelled)
+
+######## 运行 B_defaults   健康=yes ########
+  43:2026-09-30T12:08:54.183+08:00  INFO 104 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth effective configuration: required=true, secret=(set), token-ttl-days=30, require-education-domain=true, student-label-prefixes=stu,student, allowed-email-domains=(empty), revocation-enabled=true, ownership.mode=off, ownership.delivery=sink, ownership.code-ttl-minutes=5, ownership.max-attempts=5, ownership.max-challenges-per-window=3, ownership.window-minutes=15, ownership.smtp-host=(empty), ownership.smtp-port=25, ownership.smtp-from=puma@localhost, ownership.smtp-username=(empty), ownership.smtp-password=(empty), ownership.smtp-start-tls=false, ownership.smtp-trust-store=(empty), ownership.smtp-trust-store-password=(empty), ownership.sink-log-code=false, ownership.timeout-seconds=10
+  44:2026-09-30T12:08:54.184+08:00  INFO 104 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth keys declared in the environment: PUMA_AUTH_OWNERSHIP_DELIVERY=sink, PUMA_AUTH_OWNERSHIP_SMTP_START_TLS=false, PUMA_AUTH_REQUIRED=true, PUMA_AUTH_REVOCATION_ENABLED=true, PUMA_AUTH_SECRET=(set), puma.auth.allowed-email-domains=(empty), puma.auth.ownership.code-ttl-minutes=5, puma.auth.ownership.delivery=sink, puma.auth.ownership.max-attempts=5, puma.auth.ownership.max-challenges-per-window=3, puma.auth.ownership.mode=off, puma.auth.ownership.sink-log-code=false, puma.auth.ownership.smtp-from=puma@localhost, puma.auth.ownership.smtp-host=(empty), puma.auth.ownership.smtp-password=(empty), puma.auth.ownership.smtp-port=25, puma.auth.ownership.smtp-start-tls=false, puma.auth.ownership.smtp-trust-store=(empty), puma.auth.ownership.smtp-trust-store-password=(empty), puma.auth.ownership.smtp-username=(empty), puma.auth.ownership.timeout-seconds=10, puma.auth.ownership.window-minutes=15, puma.auth.require-education-domain=true, puma.auth.required=true, puma.auth.revocation-enabled=true, puma.auth.secret=(set), puma.auth.student-label-prefixes=stu,student, puma.auth.token-ttl-days=30 (compare the two lines: a key that shows up here but changes nothing above is misspelled)
+
+######## 运行 C_newline   健康=yes ########
+  43:2026-09-30T12:08:58.603+08:00  INFO 203 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth effective configuration: required=true, secret=(set), token-ttl-days=30, require-education-domain=true, student-label-prefixes=stu
+  45:2026-09-30T12:08:58.604+08:00  INFO 203 --- [puma-backend] [           main] org.puma.auth.AuthConfigReport           : puma.auth keys declared in the environment: PUMA_AUTH_OWNERSHIP_DELIVERY=sink, PUMA_AUTH_OWNERSHIP_SMTP_PASSWD=sk-live-NEWLINE
+
+######## 运行 D_prefix   健康=no ########
+
+######## 运行 E_bind（PUMA_AUTH_TOKEN_TTL_DAYS=sk-live-TTL-VALUE）退出码=1 ########
+  日志里 'sk-live-TTL-VALUE' 出现次数: 2
+  28:APPLICATION FAILED TO START
+  31:Description:
+  33:Failed to bind properties under 'puma.auth.token-ttl-days' to int:
+  36:    Value: "sk-live-TTL-VALUE"
+  38:    Reason: failed to convert java.lang.String to int (caused by java.lang.NumberFormatException: For input string: "sk-live-TTL-VALUE")
+  40:Action:
+
+######## marker 出现次数汇总（每份日志）########
+-- A_leakmatrix
+     sk-live-TYPO-PASSWD -> 1 次
+     sk-live-USERNAME -> 2 次
+     sk-live-FROM -> 2 次
+     sk-live-INURL -> 2 次
+     sk-live-TRUSTSTORE -> 2 次
+     sk-live-OIDCTOKEN -> 1 次
+     sk-live-DOMAINS -> 2 次
+     sk-live-PREFIXES -> 2 次
+-- B_defaults
+-- C_newline
+     FAKE-INJECTED-LOG-LINE-MARKER -> 3 次
+     FAKE-INJECTED-SECOND-MARKER -> 1 次
+-- D_prefix
+     marker-MIXED-CASE -> 1 次
+-- E_bind
+     sk-live-TTL-VALUE -> 2 次
+
+######## FAKE-INJECTED 那两个 marker 所在行的原貌（看是不是伪造了整行日志）########
+  44:FAKE-INJECTED-LOG-LINE-MARKER=1, allowed-email-domains=(empty), revocation-enabled=true, ownership.mode=off, ownership.delivery=sink, ownership.code-ttl-minutes=5, ownership.max-attempts=5, ownership.max-challenges-per-window=3, ownership.window-minutes=15, ownership.smtp-host=(empty), ownership.
+  46:FAKE-INJECTED-SECOND-MARKER=2, PUMA_AUTH_OWNERSHIP_SMTP_START_TLS=false, PUMA_AUTH_REQUIRED=true, PUMA_AUTH_REVOCATION_ENABLED=true, PUMA_AUTH_SECRET=(set), PUMA_AUTH_STUDENT_LABEL_PREFIXES=stu
+  47:FAKE-INJECTED-LOG-LINE-MARKER=1, puma.auth.allowed-email-domains=(empty), puma.auth.ownership.code-ttl-minutes=5, puma.auth.ownership.delivery=sink, puma.auth.ownership.max-attempts=5, puma.auth.ownership.max-challenges-per-window=3, puma.auth.ownership.mode=off, puma.auth.ownership.sink-log-code
+  48:FAKE-INJECTED-LOG-LINE-MARKER=1, puma.auth.token-ttl-days=30 (compare the two lines: a key that shows up here but changes nothing above is misspelled)

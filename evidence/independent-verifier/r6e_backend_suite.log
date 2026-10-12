@@ -1,0 +1,501 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< org.puma:puma-backend >------------------------
+[INFO] Building PUMA Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ puma-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ puma-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ puma-backend ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ puma-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.puma.auth.MailboxOwnershipDisabledTest
+18:49:06.590 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.MailboxOwnershipDisabledTest]: MailboxOwnershipDisabledTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:49:06.651 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.MailboxOwnershipDisabledTest
+18:49:06.681 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.MailboxOwnershipDisabledTest]: MailboxOwnershipDisabledTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:49:06.682 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.MailboxOwnershipDisabledTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:06.871+08:00  INFO 362 --- [puma-backend] [           main] o.p.auth.MailboxOwnershipDisabledTest    : Starting MailboxOwnershipDisabledTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:06.872+08:00  INFO 362 --- [puma-backend] [           main] o.p.auth.MailboxOwnershipDisabledTest    : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:07.188+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:07.215+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 21 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:07.474+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T18:49:07.481+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T18:49:07.481+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T18:49:07.497+08:00  INFO 362 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 614 ms
+2026-09-29T18:49:07.626+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:07.648+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T18:49:07.800+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:07.811+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T18:49:07.875+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:puma-ownership-off user=SA
+2026-09-29T18:49:07.876+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T18:49:07.914+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-ownership-off]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-OWNERSHIP-OFF/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:08.248+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:08.263+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:08.289+08:00  INFO 362 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T18:49:08.631+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:08.661+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 34041 (http) with context path '/'
+2026-09-29T18:49:08.664+08:00  INFO 362 --- [puma-backend] [           main] o.p.auth.MailboxOwnershipDisabledTest    : Started MailboxOwnershipDisabledTest in 1.907 seconds (process running for 2.447)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/lanshi/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-09-29T18:49:08.950+08:00  INFO 362 --- [puma-backend] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T18:49:08.950+08:00  INFO 362 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T18:49:08.950+08:00  INFO 362 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.704 s -- in org.puma.auth.MailboxOwnershipDisabledTest
+[INFO] Running org.puma.auth.SinkMailSenderTest
+2026-09-29T18:49:09.231+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.SinkMailSender             : mailbox-ownership code for zhang@stu.pku.edu.cn (delivery=sink, dev only, sink-log-code=true): 531642
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.puma.auth.SinkMailSenderTest
+[INFO] Running org.puma.auth.TokenRevocationTest
+2026-09-29T18:49:09.233+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.TokenRevocationTest]: TokenRevocationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:09.234+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.TokenRevocationTest
+2026-09-29T18:49:09.234+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.TokenRevocationTest]: TokenRevocationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:09.235+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.TokenRevocationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:09.247+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.TokenRevocationTest        : Starting TokenRevocationTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:09.248+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.TokenRevocationTest        : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:09.326+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:09.330+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:09.358+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T18:49:09.359+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T18:49:09.359+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T18:49:09.364+08:00  INFO 362 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 116 ms
+2026-09-29T18:49:09.401+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:09.409+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:09.410+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-09-29T18:49:09.411+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:puma-revocation user=SA
+2026-09-29T18:49:09.411+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-09-29T18:49:09.412+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-revocation]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-REVOCATION/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:09.436+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:09.440+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:09.512+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:09.518+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 40333 (http) with context path '/'
+2026-09-29T18:49:09.519+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.TokenRevocationTest        : Started TokenRevocationTest in 0.281 seconds (process running for 3.302)
+2026-09-29T18:49:09.523+08:00  INFO 362 --- [puma-backend] [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T18:49:09.524+08:00  INFO 362 --- [puma-backend] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T18:49:09.524+08:00  INFO 362 --- [puma-backend] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.757 s -- in org.puma.auth.TokenRevocationTest
+[INFO] Running org.puma.auth.SmtpMailSenderTest
+2026-09-29T18:49:09.994+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.SmtpMailSender             : mail delivery failed: 连接被拒绝 (connect failed)
+2026-09-29T18:49:09.998+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.SmtpMailSender             : mail delivery failed: invalid recipient for mail delivery
+2026-09-29T18:49:09.998+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.SmtpMailSender             : mail delivery failed: invalid from for mail delivery
+2026-09-29T18:49:11.004+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.SmtpMailSender             : mail delivery failed: Read timed out
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.015 s -- in org.puma.auth.SmtpMailSenderTest
+[INFO] Running org.puma.auth.MailboxOwnershipDeliveryFailureTest
+2026-09-29T18:49:11.006+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.MailboxOwnershipDeliveryFailureTest]: MailboxOwnershipDeliveryFailureTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:11.007+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.MailboxOwnershipDeliveryFailureTest
+2026-09-29T18:49:11.007+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.MailboxOwnershipDeliveryFailureTest]: MailboxOwnershipDeliveryFailureTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:11.008+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.MailboxOwnershipDeliveryFailureTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:11.024+08:00  INFO 362 --- [puma-backend] [           main] .p.a.MailboxOwnershipDeliveryFailureTest : Starting MailboxOwnershipDeliveryFailureTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:11.024+08:00  INFO 362 --- [puma-backend] [           main] .p.a.MailboxOwnershipDeliveryFailureTest : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:11.073+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:11.076+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:11.103+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T18:49:11.104+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T18:49:11.104+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T18:49:11.108+08:00  INFO 362 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 83 ms
+2026-09-29T18:49:11.134+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:11.142+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:11.142+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-09-29T18:49:11.143+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:puma-ownership-smtp-down user=SA
+2026-09-29T18:49:11.143+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-09-29T18:49:11.144+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-ownership-smtp-down]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-OWNERSHIP-SMTP-DOWN/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:11.164+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:11.167+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:11.214+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:11.218+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 36183 (http) with context path '/'
+2026-09-29T18:49:11.219+08:00  INFO 362 --- [puma-backend] [           main] .p.a.MailboxOwnershipDeliveryFailureTest : Started MailboxOwnershipDeliveryFailureTest in 0.21 seconds (process running for 5.002)
+2026-09-29T18:49:11.220+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.delivery=smtp with smtp-start-tls=false: the SMTP password (AUTH LOGIN) and the access code travel in cleartext; enable STARTTLS or make sure the relay is only reachable over a trusted link
+2026-09-29T18:49:11.223+08:00  INFO 362 --- [puma-backend] [1-auto-3-exec-1] o.a.c.c.C.[Tomcat-2].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T18:49:11.223+08:00  INFO 362 --- [puma-backend] [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T18:49:11.223+08:00  INFO 362 --- [puma-backend] [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-09-29T18:49:11.234+08:00  WARN 362 --- [puma-backend] [1-auto-3-exec-1] org.puma.auth.SmtpMailSender             : mail delivery failed: 连接被拒绝 (connect failed)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.244 s -- in org.puma.auth.MailboxOwnershipDeliveryFailureTest
+[INFO] Running org.puma.auth.MailConfigWarningsTest
+2026-09-29T18:49:11.251+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery='sink' (anything other than 'smtp' falls back to the in-process sink): codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+2026-09-29T18:49:11.251+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.delivery=smtp with smtp-start-tls=false: the SMTP password (AUTH LOGIN) and the access code travel in cleartext; enable STARTTLS or make sure the relay is only reachable over a trusted link
+2026-09-29T18:49:11.252+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery='smt' (anything other than 'smtp' falls back to the in-process sink): codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+2026-09-29T18:49:11.252+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery=(empty) (anything other than 'smtp' falls back to the in-process sink): codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.puma.auth.MailConfigWarningsTest
+[INFO] Running org.puma.auth.TokenServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in org.puma.auth.TokenServiceTest
+[INFO] Running org.puma.auth.EncodedPathAuthBypassTest
+2026-09-29T18:49:11.262+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:11.263+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+2026-09-29T18:49:11.263+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:11.263+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:11.271+08:00  INFO 362 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Starting EncodedPathAuthBypassTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:11.271+08:00  INFO 362 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:11.316+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:11.320+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:11.340+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T18:49:11.340+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T18:49:11.340+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T18:49:11.344+08:00  INFO 362 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 73 ms
+2026-09-29T18:49:11.362+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:11.369+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:11.369+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-09-29T18:49:11.370+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn26: url=jdbc:h2:mem:puma-encoded-path user=SA
+2026-09-29T18:49:11.370+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-09-29T18:49:11.370+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-encoded-path]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-ENCODED-PATH/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:11.394+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:11.397+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:11.442+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:11.446+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 37823 (http) with context path '/'
+2026-09-29T18:49:11.447+08:00  INFO 362 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Started EncodedPathAuthBypassTest in 0.182 seconds (process running for 5.23)
+[encoded-path-sweep] 私有路由 14 条
+2026-09-29T18:49:11.451+08:00  INFO 362 --- [puma-backend] [1-auto-4-exec-1] o.a.c.c.C.[Tomcat-3].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T18:49:11.451+08:00  INFO 362 --- [puma-backend] [1-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T18:49:11.451+08:00  INFO 362 --- [puma-backend] [1-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.269 s -- in org.puma.auth.EncodedPathAuthBypassTest
+[INFO] Running org.puma.auth.EmailPolicyTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in org.puma.auth.EmailPolicyTest
+[INFO] Running org.puma.auth.EmailPolicyPropertyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in org.puma.auth.EmailPolicyPropertyTest
+[INFO] Running org.puma.auth.TokenServicePropertyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in org.puma.auth.TokenServicePropertyTest
+[INFO] Running org.puma.auth.MailboxOwnershipTest
+2026-09-29T18:49:11.627+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.MailboxOwnershipTest]: MailboxOwnershipTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:11.628+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.MailboxOwnershipTest
+2026-09-29T18:49:11.628+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.auth.MailboxOwnershipTest]: MailboxOwnershipTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:11.628+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.MailboxOwnershipTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:11.637+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.MailboxOwnershipTest       : Starting MailboxOwnershipTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:11.637+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.MailboxOwnershipTest       : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:11.689+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:11.693+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:11.714+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T18:49:11.714+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T18:49:11.714+08:00  INFO 362 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T18:49:11.719+08:00  INFO 362 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 81 ms
+2026-09-29T18:49:11.738+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:11.746+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:11.746+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-09-29T18:49:11.747+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection conn40: url=jdbc:h2:mem:puma-ownership user=SA
+2026-09-29T18:49:11.747+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-09-29T18:49:11.748+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-ownership]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-OWNERSHIP/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:11.769+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:11.772+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:11.821+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:11.826+08:00  INFO 362 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 37215 (http) with context path '/'
+2026-09-29T18:49:11.827+08:00  INFO 362 --- [puma-backend] [           main] org.puma.auth.MailboxOwnershipTest       : Started MailboxOwnershipTest in 0.197 seconds (process running for 5.609)
+2026-09-29T18:49:11.827+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery='sink' (anything other than 'smtp' falls back to the in-process sink): codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+2026-09-29T18:49:11.837+08:00  INFO 362 --- [puma-backend] [1-auto-5-exec-1] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T18:49:11.838+08:00  INFO 362 --- [puma-backend] [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T18:49:11.838+08:00  INFO 362 --- [puma-backend] [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+[ownership] attempts after one wrong code = [1]
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.352 s -- in org.puma.auth.MailboxOwnershipTest
+[INFO] Running org.puma.auth.SmtpMailSenderTlsTest
+2026-09-29T18:49:13.050+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.SmtpMailSender             : mail delivery failed: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+2026-09-29T18:49:13.568+08:00  WARN 362 --- [puma-backend] [           main] org.puma.auth.SmtpMailSender             : mail delivery failed: (certificate_unknown) No subject alternative names matching IP address 127.0.0.1 found
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.590 s -- in org.puma.auth.SmtpMailSenderTlsTest
+[INFO] Running org.puma.AuthBoundaryAdversarialTest
+2026-09-29T18:49:13.571+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.AuthBoundaryAdversarialTest]: AuthBoundaryAdversarialTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:13.575+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.AuthBoundaryAdversarialTest
+2026-09-29T18:49:13.575+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.AuthBoundaryAdversarialTest]: AuthBoundaryAdversarialTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:13.575+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.AuthBoundaryAdversarialTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:13.584+08:00  INFO 362 --- [puma-backend] [           main] org.puma.AuthBoundaryAdversarialTest     : Starting AuthBoundaryAdversarialTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:13.584+08:00  INFO 362 --- [puma-backend] [           main] org.puma.AuthBoundaryAdversarialTest     : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:13.632+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:13.635+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:13.659+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:13.665+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:13.665+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-09-29T18:49:13.666+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection conn50: url=jdbc:h2:mem:puma-adversarial user=SA
+2026-09-29T18:49:13.666+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-09-29T18:49:13.666+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-adversarial]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-ADVERSARIAL/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:13.682+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:13.684+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:13.755+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-29T18:49:13.756+08:00  INFO 362 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-29T18:49:13.756+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:13.758+08:00  INFO 362 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-09-29T18:49:13.764+08:00  INFO 362 --- [puma-backend] [           main] org.puma.AuthBoundaryAdversarialTest     : Started AuthBoundaryAdversarialTest in 0.186 seconds (process running for 7.547)
+[auth-sweep] 私有路由 14 条: [DELETE /api/v1/questions/probe, GET /api/v1/auth/me, GET /api/v1/datasets, GET /api/v1/datasets/image, GET /api/v1/datasets/records, GET /api/v1/experiments, GET /api/v1/experiments/probe, GET /api/v1/questions, GET /api/v1/questions/probe, GET /api/v1/strategies, POST /api/v1/auth/revoke, POST /api/v1/experiments, POST /api/v1/experiments/probe/select, POST /api/v1/questions]
+[auth-sweep] 公开路由 4 条: [GET /api/v1/auth/policy, GET /api/v1/health, POST /api/v1/auth/challenge, POST /api/v1/auth/token]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.254 s -- in org.puma.AuthBoundaryAdversarialTest
+[INFO] Running org.puma.ApiContractTest
+2026-09-29T18:49:13.825+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.ApiContractTest]: ApiContractTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:13.825+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.ApiContractTest
+2026-09-29T18:49:13.825+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.ApiContractTest]: ApiContractTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:13.826+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.ApiContractTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:13.833+08:00  INFO 362 --- [puma-backend] [           main] org.puma.ApiContractTest                 : Starting ApiContractTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:13.833+08:00  INFO 362 --- [puma-backend] [           main] org.puma.ApiContractTest                 : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:13.890+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:13.893+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:13.913+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:13.919+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:13.920+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Starting...
+2026-09-29T18:49:13.920+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-7 - Added connection conn57: url=jdbc:h2:mem:puma-contract user=SA
+2026-09-29T18:49:13.920+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Start completed.
+2026-09-29T18:49:13.921+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-contract]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-CONTRACT/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:13.937+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:13.939+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:13.991+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:13.995+08:00  INFO 362 --- [puma-backend] [           main] org.puma.ApiContractTest                 : Started ApiContractTest in 0.168 seconds (process running for 7.777)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.179 s -- in org.puma.ApiContractTest
+[INFO] Running org.puma.PumaApiIntegrationTest
+2026-09-29T18:49:14.003+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.PumaApiIntegrationTest]: PumaApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:14.004+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.PumaApiIntegrationTest
+2026-09-29T18:49:14.004+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.PumaApiIntegrationTest]: PumaApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:14.005+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.PumaApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:14.015+08:00  INFO 362 --- [puma-backend] [           main] org.puma.PumaApiIntegrationTest          : Starting PumaApiIntegrationTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:14.015+08:00  INFO 362 --- [puma-backend] [           main] org.puma.PumaApiIntegrationTest          : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:14.055+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:14.058+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:14.076+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:14.082+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:14.082+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Starting...
+2026-09-29T18:49:14.082+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-8 - Added connection conn64: url=jdbc:h2:mem:puma-test user=SA
+2026-09-29T18:49:14.083+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Start completed.
+2026-09-29T18:49:14.083+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-test]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-TEST/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:14.097+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:14.098+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:14.152+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-29T18:49:14.152+08:00  INFO 362 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-29T18:49:14.152+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:14.153+08:00  INFO 362 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-29T18:49:14.156+08:00  INFO 362 --- [puma-backend] [           main] org.puma.PumaApiIntegrationTest          : Started PumaApiIntegrationTest in 0.147 seconds (process running for 7.939)
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.524 s -- in org.puma.PumaApiIntegrationTest
+[INFO] Running org.puma.AuthDisabledModeTest
+2026-09-29T18:49:15.528+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.AuthDisabledModeTest]: AuthDisabledModeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:15.529+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.AuthDisabledModeTest
+2026-09-29T18:49:15.529+08:00  INFO 362 --- [puma-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.puma.AuthDisabledModeTest]: AuthDisabledModeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-29T18:49:15.530+08:00  INFO 362 --- [puma-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.AuthDisabledModeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:49:15.536+08:00  INFO 362 --- [puma-backend] [           main] org.puma.AuthDisabledModeTest            : Starting AuthDisabledModeTest using Java 25.0.4.1 with PID 362 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/backend)
+2026-09-29T18:49:15.536+08:00  INFO 362 --- [puma-backend] [           main] org.puma.AuthDisabledModeTest            : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:49:15.575+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:49:15.577+08:00  INFO 362 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:49:15.595+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:49:15.601+08:00  INFO 362 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:49:15.601+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Starting...
+2026-09-29T18:49:15.602+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-9 - Added connection conn80: url=jdbc:h2:mem:puma-auth-off user=SA
+2026-09-29T18:49:15.602+08:00  INFO 362 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Start completed.
+2026-09-29T18:49:15.602+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-auth-off]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-AUTH-OFF/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:49:15.617+08:00  INFO 362 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:49:15.619+08:00  INFO 362 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:49:15.680+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-29T18:49:15.680+08:00  INFO 362 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-29T18:49:15.680+08:00  INFO 362 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:49:15.681+08:00  INFO 362 --- [puma-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-29T18:49:15.685+08:00  INFO 362 --- [puma-backend] [           main] org.puma.AuthDisabledModeTest            : Started AuthDisabledModeTest in 0.154 seconds (process running for 9.467)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.185 s -- in org.puma.AuthDisabledModeTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.366 s
+[INFO] Finished at: 2026-09-29T18:49:16+08:00
+[INFO] ------------------------------------------------------------------------

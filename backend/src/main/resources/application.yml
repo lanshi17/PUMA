@@ -1,0 +1,74 @@
+server:
+  address: ${PUMA_BACKEND_HOST:127.0.0.1}
+  port: ${PUMA_BACKEND_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    max-part-count: 5
+    max-http-form-post-size: 11MB
+    max-swallow-size: 11MB
+spring:
+  application:
+    name: puma-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  datasource:
+    url: ${PUMA_DB_URL:jdbc:h2:file:./storage/puma;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${PUMA_DB_USERNAME:sa}
+    password: ${PUMA_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  h2:
+    console:
+      enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+puma:
+  pipeline-url: ${PUMA_PIPELINE_URL:http://127.0.0.1:8000}
+  pipeline-timeout-seconds: ${PUMA_PIPELINE_TIMEOUT_SECONDS:600}
+  auth:
+    # Fail closed: without a secret the service refuses to start, because it would either accept
+    # nobody or accept anybody. Local-only runs can set PUMA_AUTH_REQUIRED=false.
+    required: ${PUMA_AUTH_REQUIRED:true}
+    secret: ${PUMA_AUTH_SECRET:}
+    token-ttl-days: ${PUMA_AUTH_TOKEN_TTL_DAYS:30}
+    require-education-domain: ${PUMA_AUTH_REQUIRE_EDU_DOMAIN:true}
+    student-label-prefixes: ${PUMA_AUTH_STUDENT_LABEL_PREFIXES:stu,student}
+    allowed-email-domains: ${PUMA_AUTH_ALLOWED_EMAIL_DOMAINS:}
+    # 令牌吊销（SPEC C）：默认开。关闭时 token 无法吊销，吊销端点返回 503（不做假动作）。
+    revocation-enabled: ${PUMA_AUTH_REVOCATION_ENABLED:true}
+    # 邮箱归属验证（SPEC D）：mode=off 表示"信任调用者自报的邮箱"（默认，与旧行为一致）；
+    # mode=code 要求调用者用发到该邮箱的一次性验证码证明归属。
+    ownership:
+      mode: ${PUMA_AUTH_OWNERSHIP_MODE:off}
+      delivery: ${PUMA_AUTH_OWNERSHIP_DELIVERY:sink}
+      code-ttl-minutes: ${PUMA_AUTH_OWNERSHIP_CODE_TTL_MINUTES:5}
+      max-attempts: ${PUMA_AUTH_OWNERSHIP_MAX_ATTEMPTS:5}
+      max-challenges-per-window: ${PUMA_AUTH_OWNERSHIP_MAX_CHALLENGES:3}
+      window-minutes: ${PUMA_AUTH_OWNERSHIP_WINDOW_MINUTES:15}
+      smtp-host: ${PUMA_AUTH_OWNERSHIP_SMTP_HOST:}
+      smtp-port: ${PUMA_AUTH_OWNERSHIP_SMTP_PORT:25}
+      smtp-username: ${PUMA_AUTH_OWNERSHIP_SMTP_USERNAME:}
+      smtp-password: ${PUMA_AUTH_OWNERSHIP_SMTP_PASSWORD:}
+      smtp-from: ${PUMA_AUTH_OWNERSHIP_SMTP_FROM:puma@localhost}
+      smtp-start-tls: ${PUMA_AUTH_OWNERSHIP_SMTP_START_TLS:false}
+      smtp-trust-store: ${PUMA_AUTH_OWNERSHIP_SMTP_TRUST_STORE:}
+      smtp-trust-store-password: ${PUMA_AUTH_OWNERSHIP_SMTP_TRUST_STORE_PASSWORD:}
+      sink-log-code: ${PUMA_AUTH_OWNERSHIP_SINK_LOG_CODE:false}
+      timeout-seconds: ${PUMA_AUTH_OWNERSHIP_TIMEOUT_SECONDS:10}

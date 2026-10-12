@@ -1,0 +1,476 @@
+################ R1 ################
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< org.puma:puma-backend >------------------------
+[INFO] Building PUMA Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ puma-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ puma-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ puma-backend ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ puma-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.puma.auth.EncodedPathAuthBypassTest
+12:04:45.295 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:04:45.349 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+12:04:45.380 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:04:45.380 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T12:04:45.567+08:00  INFO 115 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Starting EncodedPathAuthBypassTest using Java 25.0.4.1 with PID 115 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend)
+2026-09-29T12:04:45.568+08:00  INFO 115 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T12:04:45.866+08:00  INFO 115 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T12:04:45.894+08:00  INFO 115 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 24 ms. Found 1 JPA repository interface.
+2026-09-29T12:04:46.147+08:00  INFO 115 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T12:04:46.154+08:00  INFO 115 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T12:04:46.155+08:00  INFO 115 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T12:04:46.170+08:00  INFO 115 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 591 ms
+2026-09-29T12:04:46.316+08:00  INFO 115 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T12:04:46.338+08:00  INFO 115 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T12:04:46.486+08:00  INFO 115 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T12:04:46.498+08:00  INFO 115 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T12:04:46.562+08:00  INFO 115 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:puma-encoded-path user=SA
+2026-09-29T12:04:46.563+08:00  INFO 115 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T12:04:46.592+08:00  INFO 115 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-encoded-path]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-ENCODED-PATH/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T12:04:46.891+08:00  INFO 115 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T12:04:46.904+08:00  INFO 115 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T12:04:46.964+08:00  INFO 115 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T12:04:47.211+08:00  INFO 115 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T12:04:47.240+08:00  INFO 115 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 33925 (http) with context path '/'
+2026-09-29T12:04:47.243+08:00  INFO 115 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Started EncodedPathAuthBypassTest in 1.788 seconds (process running for 2.276)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/lanshi/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[encoded-path-sweep] 私有路由 13 条
+2026-09-29T12:04:47.534+08:00  INFO 115 --- [puma-backend] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T12:04:47.535+08:00  INFO 115 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T12:04:47.535+08:00  INFO 115 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-09-29T12:04:47.908+08:00  WARN 115 --- [puma-backend] [1-auto-1-exec-2] o.s.w.s.resource.ResourceHandlerUtils    : "Path contains "../" after call to StringUtils#cleanPath: [foo/../api/v1/questions]"
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.704 s <<< FAILURE! -- in org.puma.auth.EncodedPathAuthBypassTest
+[ERROR] org.puma.auth.EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded -- Time elapsed: 0.609 s <<< FAILURE!
+java.lang.AssertionError: 
+[这些百分号编码路径绕过了鉴权] 
+Expecting empty but was: ["DELETE /%61pi/v1/questions/probe -> 404",
+    "DELETE /a%70i/v1/questions/probe -> 404",
+    "DELETE /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/auth/me -> 200",
+    "GET /a%70i/v1/auth/me -> 200",
+    "GET /%61%70%69/v1/auth/me -> 200",
+    "GET /%61pi/v1/datasets -> 504",
+    "GET /a%70i/v1/datasets -> 504",
+    "GET /%61%70%69/v1/datasets -> 504",
+    "GET /%61pi/v1/datasets/image -> 400",
+    "GET /a%70i/v1/datasets/image -> 400",
+    "GET /%61%70%69/v1/datasets/image -> 400",
+    "GET /%61pi/v1/datasets/records -> 504",
+    "GET /a%70i/v1/datasets/records -> 504",
+    "GET /%61%70%69/v1/datasets/records -> 504",
+    "GET /%61pi/v1/experiments -> 504",
+    "GET /a%70i/v1/experiments -> 504",
+    "GET /%61%70%69/v1/experiments -> 504",
+    "GET /%61pi/v1/experiments/probe -> 504",
+    "GET /a%70i/v1/experiments/probe -> 504",
+    "GET /%61%70%69/v1/experiments/probe -> 504",
+    "GET /%61pi/v1/questions -> 200",
+    "GET /a%70i/v1/questions -> 200",
+    "GET /%61%70%69/v1/questions -> 200",
+    "GET /%61pi/v1/questions/probe -> 404",
+    "GET /a%70i/v1/questions/probe -> 404",
+    "GET /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/strategies -> 200",
+    "GET /a%70i/v1/strategies -> 200",
+    "GET /%61%70%69/v1/strategies -> 200",
+    "POST /%61pi/v1/experiments -> 400",
+    "POST /a%70i/v1/experiments -> 400",
+    "POST /%61%70%69/v1/experiments -> 400",
+    "POST /%61pi/v1/experiments/probe/select -> 400",
+    "POST /a%70i/v1/experiments/probe/select -> 400",
+    "POST /%61%70%69/v1/experiments/probe/select -> 400",
+    "POST /%61pi/v1/questions -> 415",
+    "POST /a%70i/v1/questions -> 415",
+    "POST /%61%70%69/v1/questions -> 415"]
+	at org.puma.auth.EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded(EncodedPathAuthBypassTest.java:78)
+
+[ERROR] org.puma.auth.EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler -- Time elapsed: 0.040 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）] 
+expected: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=401, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+ but was: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=200, "/%61pi/v1/questions"=200, "/./api/v1/questions"=404, "//api//v1//questions"=404, "/a%70i/v1/questions"=200, "/api%3Bx/v1/questions"=404, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=200, "/foo/../api/v1/questions"=404}
+	at org.puma.auth.EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler(EncodedPathAuthBypassTest.java:115)
+
+[INFO] Running org.puma.auth.TokenServicePropertyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in org.puma.auth.TokenServicePropertyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   EncodedPathAuthBypassTest.everyPrivateRouteRejectsAnonymousCallersEvenWhenThePathIsPercentEncoded:78 [这些百分号编码路径绕过了鉴权] 
+Expecting empty but was: ["DELETE /%61pi/v1/questions/probe -> 404",
+    "DELETE /a%70i/v1/questions/probe -> 404",
+    "DELETE /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/auth/me -> 200",
+    "GET /a%70i/v1/auth/me -> 200",
+    "GET /%61%70%69/v1/auth/me -> 200",
+    "GET /%61pi/v1/datasets -> 504",
+    "GET /a%70i/v1/datasets -> 504",
+    "GET /%61%70%69/v1/datasets -> 504",
+    "GET /%61pi/v1/datasets/image -> 400",
+    "GET /a%70i/v1/datasets/image -> 400",
+    "GET /%61%70%69/v1/datasets/image -> 400",
+    "GET /%61pi/v1/datasets/records -> 504",
+    "GET /a%70i/v1/datasets/records -> 504",
+    "GET /%61%70%69/v1/datasets/records -> 504",
+    "GET /%61pi/v1/experiments -> 504",
+    "GET /a%70i/v1/experiments -> 504",
+    "GET /%61%70%69/v1/experiments -> 504",
+    "GET /%61pi/v1/experiments/probe -> 504",
+    "GET /a%70i/v1/experiments/probe -> 504",
+    "GET /%61%70%69/v1/experiments/probe -> 504",
+    "GET /%61pi/v1/questions -> 200",
+    "GET /a%70i/v1/questions -> 200",
+    "GET /%61%70%69/v1/questions -> 200",
+    "GET /%61pi/v1/questions/probe -> 404",
+    "GET /a%70i/v1/questions/probe -> 404",
+    "GET /%61%70%69/v1/questions/probe -> 404",
+    "GET /%61pi/v1/strategies -> 200",
+    "GET /a%70i/v1/strategies -> 200",
+    "GET /%61%70%69/v1/strategies -> 200",
+    "POST /%61pi/v1/experiments -> 400",
+    "POST /a%70i/v1/experiments -> 400",
+    "POST /%61%70%69/v1/experiments -> 400",
+    "POST /%61pi/v1/experiments/probe/select -> 400",
+    "POST /a%70i/v1/experiments/probe/select -> 400",
+    "POST /%61%70%69/v1/experiments/probe/select -> 400",
+    "POST /%61pi/v1/questions -> 415",
+    "POST /a%70i/v1/questions -> 415",
+    "POST /%61%70%69/v1/questions -> 415"]
+[ERROR]   EncodedPathAuthBypassTest.normalisationAndEncodingVariantsCannotReachAPrivateHandler:115 [路径变体的状态码必须与预期一致（401 = 过滤器拦下；404 = 单次解码后无此路由）] 
+expected: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=401, "/%61pi/v1/questions"=401, "/./api/v1/questions"=401, "//api//v1//questions"=401, "/a%70i/v1/questions"=401, "/api%3Bx/v1/questions"=401, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=401, "/foo/../api/v1/questions"=401}
+ but was: {"/%2561pi/v1/questions"=404, "/%61%70%69/v1/questions"=200, "/%61pi/v1/questions"=200, "/./api/v1/questions"=404, "//api//v1//questions"=404, "/a%70i/v1/questions"=200, "/api%3Bx/v1/questions"=404, "/api/./v1/questions"=401, "/api/v1/./questions"=401, "/api/v1/foo/../questions"=401, "/api/v1/questions/"=401, "/api/v1/questions;x=1"=401, "/api/v1;x/questions"=401, "/api;x/v1/questions"=200, "/foo/../api/v1/questions"=404}
+[INFO] 
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.685 s
+[INFO] Finished at: 2026-09-29T12:04:48+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+################ R4 ################
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< org.puma:puma-backend >------------------------
+[INFO] Building PUMA Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ puma-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ puma-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ puma-backend ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ puma-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.puma.auth.EncodedPathAuthBypassTest
+12:04:50.416 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:04:50.471 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+12:04:50.503 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:04:50.504 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T12:04:50.697+08:00  INFO 345 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Starting EncodedPathAuthBypassTest using Java 25.0.4.1 with PID 345 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend)
+2026-09-29T12:04:50.698+08:00  INFO 345 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T12:04:50.996+08:00  INFO 345 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T12:04:51.027+08:00  INFO 345 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 27 ms. Found 1 JPA repository interface.
+2026-09-29T12:04:51.279+08:00  INFO 345 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T12:04:51.286+08:00  INFO 345 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T12:04:51.286+08:00  INFO 345 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T12:04:51.303+08:00  INFO 345 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 594 ms
+2026-09-29T12:04:51.477+08:00  INFO 345 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T12:04:51.498+08:00  INFO 345 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T12:04:51.659+08:00  INFO 345 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T12:04:51.672+08:00  INFO 345 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T12:04:51.737+08:00  INFO 345 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:puma-encoded-path user=SA
+2026-09-29T12:04:51.738+08:00  INFO 345 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T12:04:51.766+08:00  INFO 345 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-encoded-path]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-ENCODED-PATH/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T12:04:52.059+08:00  INFO 345 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T12:04:52.072+08:00  INFO 345 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T12:04:52.134+08:00  INFO 345 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T12:04:52.399+08:00  INFO 345 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T12:04:52.428+08:00  INFO 345 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 39429 (http) with context path '/'
+2026-09-29T12:04:52.431+08:00  INFO 345 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Started EncodedPathAuthBypassTest in 1.851 seconds (process running for 2.337)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/lanshi/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[encoded-path-sweep] 私有路由 13 条
+2026-09-29T12:04:52.722+08:00  INFO 345 --- [puma-backend] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T12:04:52.722+08:00  INFO 345 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T12:04:52.723+08:00  INFO 345 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.519 s -- in org.puma.auth.EncodedPathAuthBypassTest
+[INFO] Running org.puma.auth.TokenServicePropertyTest
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.041 s <<< FAILURE! -- in org.puma.auth.TokenServicePropertyTest
+[ERROR] org.puma.auth.TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+[载荷 {"iss":"puma","pol":"1ce80aa35379e2ae","sub":"zhang@stu.pku.edu.cn","iat":"1","exp":9999999999} 必须被拒绝为 401] 
+Expecting actual not to be null
+	at org.puma.auth.TokenServicePropertyTest.assertUnauthorized(TokenServicePropertyTest.java:171)
+	at org.puma.auth.TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections(TokenServicePropertyTest.java:157)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:157->assertUnauthorized:171 [载荷 {"iss":"puma","pol":"1ce80aa35379e2ae","sub":"zhang@stu.pku.edu.cn","iat":"1","exp":9999999999} 必须被拒绝为 401] 
+Expecting actual not to be null
+[INFO] 
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.471 s
+[INFO] Finished at: 2026-09-29T12:04:53+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+################ R5 ################
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< org.puma:puma-backend >------------------------
+[INFO] Building PUMA Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ puma-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ puma-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 20 source files with javac [debug parameters release 21] to target/classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/main/java/org/puma/api/PumaController.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ puma-backend ---
+[INFO] skip non existing resourceDirectory /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ puma-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/src/test/java/org/puma/auth/EmailPolicyPropertyTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ puma-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.puma.auth.EncodedPathAuthBypassTest
+12:04:55.406 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:04:55.464 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+12:04:55.496 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.puma.auth.EncodedPathAuthBypassTest]: EncodedPathAuthBypassTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:04:55.497 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.puma.PumaApplication for test class org.puma.auth.EncodedPathAuthBypassTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T12:04:55.685+08:00  INFO 577 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Starting EncodedPathAuthBypassTest using Java 25.0.4.1 with PID 577 (started by lanshi in /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend)
+2026-09-29T12:04:55.686+08:00  INFO 577 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T12:04:56.011+08:00  INFO 577 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T12:04:56.040+08:00  INFO 577 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 25 ms. Found 1 JPA repository interface.
+2026-09-29T12:04:56.306+08:00  INFO 577 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-09-29T12:04:56.313+08:00  INFO 577 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T12:04:56.313+08:00  INFO 577 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T12:04:56.328+08:00  INFO 577 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 629 ms
+2026-09-29T12:04:56.470+08:00  INFO 577 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T12:04:56.491+08:00  INFO 577 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T12:04:56.644+08:00  INFO 577 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T12:04:56.657+08:00  INFO 577 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T12:04:56.726+08:00  INFO 577 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:puma-encoded-path user=SA
+2026-09-29T12:04:56.727+08:00  INFO 577 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T12:04:56.753+08:00  INFO 577 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:puma-encoded-path]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA-ENCODED-PATH/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T12:04:57.056+08:00  INFO 577 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T12:04:57.069+08:00  INFO 577 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T12:04:57.128+08:00  INFO 577 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T12:04:57.383+08:00  INFO 577 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T12:04:57.412+08:00  INFO 577 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 43829 (http) with context path '/'
+2026-09-29T12:04:57.416+08:00  INFO 577 --- [puma-backend] [           main] o.puma.auth.EncodedPathAuthBypassTest    : Started EncodedPathAuthBypassTest in 1.843 seconds (process running for 2.338)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/lanshi/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[encoded-path-sweep] 私有路由 13 条
+2026-09-29T12:04:57.705+08:00  INFO 577 --- [puma-backend] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T12:04:57.705+08:00  INFO 577 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T12:04:57.706+08:00  INFO 577 --- [puma-backend] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.516 s -- in org.puma.auth.EncodedPathAuthBypassTest
+[INFO] Running org.puma.auth.TokenServicePropertyTest
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.040 s <<< FAILURE! -- in org.puma.auth.TokenServicePropertyTest
+[ERROR] org.puma.auth.TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: 
+[载荷 {"iss":"puma","pol":"1ce80aa35379e2ae","sub":"","iat":1,"exp":9999999999} 必须被拒绝为 401] 
+Expecting actual not to be null
+	at org.puma.auth.TokenServicePropertyTest.assertUnauthorized(TokenServicePropertyTest.java:171)
+	at org.puma.auth.TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections(TokenServicePropertyTest.java:157)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:157->assertUnauthorized:171 [载荷 {"iss":"puma","pol":"1ce80aa35379e2ae","sub":"","iat":1,"exp":9999999999} 必须被拒绝为 401] 
+Expecting actual not to be null
+[INFO] 
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.530 s
+[INFO] Finished at: 2026-09-29T12:04:58+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project puma-backend: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert/backend/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

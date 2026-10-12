@@ -1,0 +1,7 @@
+################ 加固证明：mode='cod'（拼错）+ 用不认识别人邮箱拿到的令牌 ################
+整份启动日志的 WARN 数: 0
+1) POST /auth/token {"email":"someone.else@stu.pku.edu.cn"}（没说自己是这个邮箱的主人，也没收到任何码）
+   → 拿到令牌: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ…（JWT 长度 287）
+2) 用这枚令牌 GET /auth/me:
+{"email":"someone.else@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}
+   HTTP 200

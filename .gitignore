@@ -1,0 +1,50 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+target/
+data/
+artifacts/
+storage/
+.worktrees/
+*.log
+.DS_Store
+
+# --- 收口（2026-09-29）：让 evidence/ 能被 EVIDENCE 正文自证，同时不把一次性产物入库 ---
+# 上面的 *.log 挡的是运行期日志；下面把被证据档引用的日志放回来。
+!evidence/*.log
+!evidence/gauntlet-logs/*.log
+!evidence/independent-verifier/*.log
+
+# 临时 scratch（TLS 探针、临时日志），不进版本库
+.tmp/
+
+# 独立验证者的一次性产物：3 个 56 MB 服务 jar、影子源码树、TLS 实验私钥、编译产物、
+# 以及一份带有它自造 JWT 密钥的探针脚本（会被 secret_scan 判为凭据）。
+evidence/independent-verifier/*.jar
+evidence/independent-verifier/*_work/
+evidence/independent-verifier/*_work[0-9]/
+evidence/independent-verifier/*_frozen/
+evidence/independent-verifier/*_shadow/
+evidence/independent-verifier/r5_backup/
+evidence/independent-verifier/r6b_official_gauntlet/
+evidence/independent-verifier/revert/
+evidence/independent-verifier/classes/
+evidence/independent-verifier/r6b_java/
+evidence/independent-verifier/r6b_probe_live.py
+# 同一原因（R7）：验证者的启动脚本里是它**自造**的 `sk-live-*` 泄漏标记；脚本可复现，字符串不入库。
+evidence/independent-verifier/r7_startup_run.sh
+# 两份原始产物里含**完整可回放**的本地测试 JWT（ggshield 判为 JSON Web Token）；它们仍留在工作区，
+# 但不进版本库：仓库里不放凭据形状的字符串。截断/打码形式的 token 片段（报告与日志里的取证摘录）
+# 保留，因为它们无法被回放。
+evidence/independent-verifier/probe_backend.json
+evidence/independent-verifier/r6b_probe_code.log
+
+# Added by ggshield
+.cache_ggshield

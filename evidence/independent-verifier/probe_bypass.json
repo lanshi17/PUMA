@@ -1,0 +1,191 @@
+[
+  {
+    "label": "plain /api/v1/questions",
+    "method": "GET",
+    "path": "/api/v1/questions",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "plain /api/v1/datasets",
+    "method": "GET",
+    "path": "/api/v1/datasets",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "plain /api/v1/experiments",
+    "method": "GET",
+    "path": "/api/v1/experiments",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "plain /api/v1/strategies",
+    "method": "GET",
+    "path": "/api/v1/strategies",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "plain /api/v1/auth/me",
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/questions",
+    "method": "GET",
+    "path": "/%61pi/v1/questions",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/datasets",
+    "method": "GET",
+    "path": "/%61pi/v1/datasets",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/experiments",
+    "method": "GET",
+    "path": "/%61pi/v1/experiments",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/strategies",
+    "method": "GET",
+    "path": "/%61pi/v1/strategies",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/auth/me",
+    "method": "GET",
+    "path": "/%61pi/v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/datasets/records",
+    "method": "GET",
+    "path": "/%61pi/v1/datasets/records",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "encoded /%61pi/v1/health",
+    "method": "GET",
+    "path": "/%61pi/v1/health",
+    "status": 200,
+    "body": "{\"status\":\"ok\",\"service\":\"puma-backend\",\"pipeline\":{\"provider_configured\":true,\"strategies\":[\"direct_vqa\",\"rag_vqa\",\"staged_agent\",\"tool_vqa\"],\"status\":\"ok\",\"model\":\"stub-model\"}}"
+  },
+  {
+    "label": "dodge /./api/v1/auth/me",
+    "method": "GET",
+    "path": "/./api/v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "dodge /./api/v1/questions",
+    "method": "GET",
+    "path": "/./api/v1/questions",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "dodge /api/./v1/auth/me",
+    "method": "GET",
+    "path": "/api/./v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "dodge /%2fapi/v1/auth/me",
+    "method": "GET",
+    "path": "/%2fapi/v1/auth/me",
+    "status": 400,
+    "body": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 400 \u2013 Bad Request</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;"
+  },
+  {
+    "label": "dodge /api%2fv1%2fauth%2fme",
+    "method": "GET",
+    "path": "/api%2fv1%2fauth%2fme",
+    "status": 400,
+    "body": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 400 \u2013 Bad Request</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;"
+  },
+  {
+    "label": "dodge /%61%70%69/v1/auth/me",
+    "method": "GET",
+    "path": "/%61%70%69/v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "dodge /api/v1/auth/me%00",
+    "method": "GET",
+    "path": "/api/v1/auth/me%00",
+    "status": 400,
+    "body": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 400 \u2013 Bad Request</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;"
+  },
+  {
+    "label": "dodge /%61pi/v1/auth/me/",
+    "method": "GET",
+    "path": "/%61pi/v1/auth/me/",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "dodge /%61pi//v1/auth/me",
+    "method": "GET",
+    "path": "/%61pi//v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "bad token /api/v1/auth/me",
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "bad token /%61pi/v1/auth/me",
+    "method": "GET",
+    "path": "/%61pi/v1/auth/me",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "POST encoded questions (anon write)",
+    "method": "POST",
+    "path": "/%61pi/v1/questions",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "GET encoded history (should show the record)",
+    "method": "GET",
+    "path": "/%61pi/v1/questions",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "POST encoded experiments (anon 202)",
+    "method": "POST",
+    "path": "/%61pi/v1/experiments",
+    "status": 401,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "plain me with valid token",
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "status": 200,
+    "body": "{\"email\":\"verify-student@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+  }
+]

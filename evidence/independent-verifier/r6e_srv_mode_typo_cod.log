@@ -1,0 +1,50 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-09-29T18:53:41.686+08:00  INFO 1366 --- [puma-backend] [           main] org.puma.PumaApplication                 : Starting PumaApplication v0.1.0 using Java 25.0.4.1 with PID 1366 (/mnt/data/Projects/Applications/Web/PUMA/backend/target/puma-backend-0.1.0.jar started by lanshi in /mnt/data/Projects/Applications/Web/PUMA)
+2026-09-29T18:53:41.688+08:00  INFO 1366 --- [puma-backend] [           main] org.puma.PumaApplication                 : No active profile set, falling back to 1 default profile: "default"
+2026-09-29T18:53:42.108+08:00  INFO 1366 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-29T18:53:42.133+08:00  INFO 1366 --- [puma-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 20 ms. Found 4 JPA repository interfaces.
+2026-09-29T18:53:42.456+08:00  INFO 1366 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18176 (http)
+2026-09-29T18:53:42.466+08:00  INFO 1366 --- [puma-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-29T18:53:42.466+08:00  INFO 1366 --- [puma-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-09-29T18:53:42.480+08:00  INFO 1366 --- [puma-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 765 ms
+2026-09-29T18:53:42.658+08:00  INFO 1366 --- [puma-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-09-29T18:53:42.686+08:00  INFO 1366 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-09-29T18:53:42.899+08:00  INFO 1366 --- [puma-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-29T18:53:42.914+08:00  INFO 1366 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-29T18:53:43.019+08:00  INFO 1366 --- [puma-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:/home/lanshi/Projects/Applications/Web/PUMA/evidence/independent-verifier/r6e_work/db_mode_typo_cod/puma user=SA
+2026-09-29T18:53:43.019+08:00  INFO 1366 --- [puma-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-29T18:53:43.049+08:00  INFO 1366 --- [puma-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:file:/home/lanshi/Projects/Applications/Web/PUMA/evidence/independent-verifier/r6e_work/db_mode_typo_cod/puma]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: PUMA/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-09-29T18:53:43.465+08:00  INFO 1366 --- [puma-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-29T18:53:43.495+08:00  INFO 1366 --- [puma-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:53:43.524+08:00  INFO 1366 --- [puma-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-29T18:53:43.978+08:00  INFO 1366 --- [puma-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-09-29T18:53:44.009+08:00  INFO 1366 --- [puma-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18176 (http) with context path '/'
+2026-09-29T18:53:44.013+08:00  INFO 1366 --- [puma-backend] [           main] org.puma.PumaApplication                 : Started PumaApplication in 2.528 seconds (process running for 2.728)
+2026-09-29T18:53:44.360+08:00  INFO 1366 --- [puma-backend] [.1-18176-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-29T18:53:44.360+08:00  INFO 1366 --- [puma-backend] [.1-18176-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-29T18:53:44.360+08:00  INFO 1366 --- [puma-backend] [.1-18176-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-09-29T18:53:45.683+08:00  INFO 1366 --- [puma-backend] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-09-29T18:53:45.685+08:00  INFO 1366 --- [puma-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-09-29T18:53:45.688+08:00  INFO 1366 --- [puma-backend] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-09-29T18:53:45.690+08:00  INFO 1366 --- [puma-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-09-29T18:53:45.690+08:00  INFO 1366 --- [puma-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

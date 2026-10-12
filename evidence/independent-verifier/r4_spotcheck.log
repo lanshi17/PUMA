@@ -1,0 +1,40 @@
+### environment: copy=/mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/revert  frozen=/mnt/data/Projects/Applications/Web/PUMA/evidence/independent-verifier/r4_frozen
+
+### A: per-config accepted-sample counts (instrumented round-trip test, pristine sources)
+   R4-ROUNDTRIP config=教育域 + 学生标签 cumulative=113
+   R4-ROUNDTRIP config=白名单（含点的域） cumulative=228
+   R4-ROUNDTRIP config=白名单（**无点**的内网域） cumulative=228
+   R4-ROUNDTRIP config=关闭教育域要求 cumulative=341
+
+====================================================================================================
+### MUT-BE-9  (table says: see evidence/mutation-table.md)
+   Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.155 s -- in org.puma.auth.TokenServicePropertyTest
+   BUILD FAILURE
+   FAILED: [ERROR]   EmailPolicyPropertyTest.rejectsAddressesThatExceedThePublishedLengthLimits:135
+   -> the round-trip test did NOT fail under this mutant
+
+====================================================================================================
+### MUT-BE-17  (table says: see evidence/mutation-table.md)
+   BUILD FAILURE
+   FAILED: [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:166
+   -> the round-trip test did NOT fail under this mutant
+
+====================================================================================================
+### MUT-BE-22  (table says: see evidence/mutation-table.md)
+   BUILD FAILURE
+   FAILED: [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:166
+   -> the round-trip test did NOT fail under this mutant
+
+====================================================================================================
+### MUT-BE-23  (table says: see evidence/mutation-table.md)
+   BUILD FAILURE
+   FAILED: [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:166
+   -> the round-trip test did NOT fail under this mutant
+
+====================================================================================================
+### MUT-BE-24  (table says: see evidence/mutation-table.md)
+   BUILD FAILURE
+   FAILED: [ERROR]   TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:172
+   -> the round-trip test did NOT fail under this mutant
+
+### copy restored

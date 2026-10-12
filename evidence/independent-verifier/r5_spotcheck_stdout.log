@@ -1,0 +1,31 @@
+### 1. per-config accepted samples (instrumented, pristine sources)
+   R5-ROUNDTRIP config=教育域 + 学生标签 accepted=250
+   R5-ROUNDTRIP config=白名单 pku.edu.cn accepted=133
+   R5-ROUNDTRIP config=白名单 ucl.ac.uk（另一个机构） accepted=118
+   R5-ROUNDTRIP config=关闭教育域要求 accepted=250
+   Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.232 s -- in org.puma.auth.TokenServicePropertyTest
+
+====================================================================================================
+### MUT-BE-25 (verifier forbids '+')
+   BUILD FAILURE
+   FAILED: [ERROR]   TokenServicePropertyTest.everyMailboxThePolicyAcceptsRoundTripsThroughIssueAndVerify:241
+   -> killed BY THE ROUND-TRIP TEST
+
+====================================================================================================
+### MUT-BE-26 (verifier forbids apostrophe)
+   BUILD FAILURE
+   FAILED: [ERROR]   TokenServicePropertyTest.everyMailboxThePolicyAcceptsRoundTripsThroughIssueAndVerify:241
+   -> killed BY THE ROUND-TRIP TEST
+
+====================================================================================================
+### 4. EM1: EmailPolicy student-label match broken (realistic policy narrowing)
+   candidate return lines: return studentLabels(domain).stream()
+   (no anchor found - skipped)
+
+====================================================================================================
+### 5. EM2 synthetic: one config's pool made impossible (must trip the N10 per-config assertion)
+   BUILD FAILURE
+   org.puma.auth.TokenServicePropertyTest.everyMailboxThePolicyAcceptsRoundTripsThroughIssueAndVerify -- Time elapsed: 0.063 s <<< FAILURE!
+     TokenServicePropertyTest.everyMailboxThePolicyAcceptsRoundTripsThroughIssueAndVerify:252 [配置「关闭教育域要求」必须真的有被接受的样本 —— 空档会让这条不变量看起来承重、其实没走到（N10）]
+
+### copy restored

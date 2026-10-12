@@ -1,0 +1,50 @@
+=== issuance -> consumption consistency ===
+  POST /auth/token zhang@stu.pku.edu.cn -> 200
+  ok   [200] expect 200  token issued by the service                                code=None email='zhang@stu.pku.edu.cn'
+  POST /auth/token non-ascii local part -> 400  {"detail":"A valid email address is required","code":"invalid_request","status":400}
+
+=== REJECT list (must all be 401) ===
+  ok   [401] expect 401  empty                                                      code=unauthorized email=None
+  ok   [401] expect 401  space only                                                 code=unauthorized email=None
+  ok   [401] expect 401  tab only                                                   code=unauthorized email=None
+  ok   [401] expect 401  NBSP only (round-2 N3)                                     code=unauthorized email=None
+  ok   [401] expect 401  zero-width space only                                      code=unauthorized email=None
+  ok   [401] expect 401  line separator only                                        code=unauthorized email=None
+  ok   [401] expect 401  NBSP suffix                                                code=unauthorized email=None
+  ok   [401] expect 401  zero-width inside local                                    code=unauthorized email=None
+  ok   [401] expect 401  no @                                                       code=unauthorized email=None
+  ok   [401] expect 401  missing local                                              code=unauthorized email=None
+  ok   [401] expect 401  missing domain                                             code=unauthorized email=None
+  ok   [401] expect 401  two @                                                      code=unauthorized email=None
+  ok   [401] expect 401  domain without dot                                         code=unauthorized email=None
+  ok   [401] expect 401  domain leading dot                                         code=unauthorized email=None
+  ok   [401] expect 401  domain trailing dot                                        code=unauthorized email=None
+  ok   [401] expect 401  space inside                                               code=unauthorized email=None
+  ok   [401] expect 401  space in domain                                            code=unauthorized email=None
+  ok   [401] expect 401  non-ascii local                                            code=unauthorized email=None
+  ok   [401] expect 401  non-ascii domain                                           code=unauthorized email=None
+  ok   [401] expect 401  newline in subject                                         code=unauthorized email=None
+  ok   [401] expect 401  NUL in subject                                             code=unauthorized email=None
+  ok   [401] expect 401  DEL (0x7f)                                                 code=unauthorized email=None
+  ok   [401] expect 401  length 321                                                 code=unauthorized email=None
+
+=== ACCEPT list (must all be 200 — no 'reject everything') ===
+  ok   [200] expect 200  canonical student                                          code=None email='zhang@stu.pku.edu.cn'
+  ok   [200] expect 200  prefix-matched subdomain                                   code=None email='a@students.pku.edu.cn'
+  ok   [200] expect 200  apostrophe local part                                      code=None email="o'brien@stu.pku.edu.cn"
+  ok   [200] expect 200  plus addressing                                            code=None email='zhang+phd@stu.pku.edu.cn'
+  ok   [200] expect 200  two-label edu domain                                       code=None email='x@stu.example.edu'
+  ok   [200] expect 200  deeper student label                                       code=None email='a@mail.stu.pku.edu.cn'
+  ok   [200] expect 200  uppercase                                                  code=None email='A.B@STU.PKU.EDU.CN'
+  ok   [200] expect 200  minimal a@b.c                                              code=None email='a@b.c'
+  ok   [200] expect 200  digits/underscore                                          code=None email='user_1@sub.example.edu'
+  ok   [200] expect 200  length exactly 320                                         code=None email='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.edu'
+
+=== INFO (shape-valid but policy-weird; reported, not graded) ===
+  ok   [200] expect 200  printable metachars in local part                          code=None email='<script>alert(1)</script>@example.com'
+  ok   [200] expect 200  empty domain label                                         code=None email='a@b..c'
+  ok   [200] expect 200  hyphen-leading domain label                                code=None email='a@-b.c'
+  FAIL [401] expect 200  quoted local part with space                               code=unauthorized email=None
+
+SUMMARY: 38 sub-shape checks, 1 unexpected
+  unexpected: quoted local part with space -> 401 (expected 200)

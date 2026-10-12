@@ -1,0 +1,26 @@
+################ upper_smtp : delivery='SMTP' mode=code starttls=false ################
+challenge HTTP = 503   （202=sink 接手；503=smtp 真去投递但连不上）
+cleartext 告警: 1   sink 告警: 0   全部 WARN: 2
+    2026-09-29T18:23:49.905+08:00  WARN 8 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.delivery=smtp with smtp-start-tls=false: the SMTP password (AUTH LOGIN) and the access code travel in cleartext; enable STARTTLS or make sure the relay is only reachable over a trusted link
+    2026-09-29T18:23:50.541+08:00  WARN 8 --- [puma-backend] [.1-18160-exec-2] org.puma.auth.SmtpMailSender             : mail delivery failed: 连接被拒绝 (connect failed)
+
+################ upper_mode : delivery='sink' mode=CODE starttls=false ################
+challenge HTTP = 202   （202=sink 接手；503=smtp 真去投递但连不上）
+cleartext 告警: 0   sink 告警: 1   全部 WARN: 1
+    2026-09-29T18:23:54.646+08:00  WARN 124 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery=sink: codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+
+################ spaced : delivery=' sink ' mode=  code   starttls=false ################
+challenge HTTP = 202   （202=sink 接手；503=smtp 真去投递但连不上）
+cleartext 告警: 0   sink 告警: 1   全部 WARN: 1
+    2026-09-29T18:23:59.334+08:00  WARN 233 --- [puma-backend] [           main] org.puma.auth.MailConfig                 : puma.auth.ownership.mode=code with delivery=sink: codes never leave this process, so nobody can read them; set delivery=smtp for a real deployment
+
+################ typo_smt : delivery='smt' mode=code starttls=false ################
+challenge HTTP = 202   （202=sink 接手；503=smtp 真去投递但连不上）
+cleartext 告警: 0   sink 告警: 0   全部 WARN: 0
+
+################ blank_delivery : PUMA_AUTH_OWNERSHIP_DELIVERY="" mode=code ################
+服务起来了（String 绑定空串不会像 boolean 那样炸）; challenge HTTP = 202 （202=sink 接手）
+cleartext 告警: 0  sink 告警: 1  全部 WARN: 1
+################ 直连 java：PUMA_AUTH_OWNERSHIP_DELIVERY= (真空串) mode=code ################
+健康: 200  challenge HTTP = 202 （202=sink 接手）
+cleartext 告警: 0  sink 告警: 0  全部 WARN: 0

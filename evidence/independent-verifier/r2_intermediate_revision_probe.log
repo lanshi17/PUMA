@@ -1,0 +1,28 @@
+### hostile probe against the 11:36-shaped intermediate revision (row build: AuthFilter := normalize(request.getRequestURI()))
+### server: port 18090, jar built from evidence/independent-verifier/revert, PUMA_AUTH_REQUIRED=true
+
+GET  /api/v1/questions                  -> 401  {"detail":"A valid bearer token is required","code":"unautho
+GET  /%61pi/v1/questions                -> 200  {"items":[],"total":0,"limit":20,"offset":0}
+GET  /a%70i/v1/questions                -> 200  {"items":[],"total":0,"limit":20,"offset":0}
+GET  /%61%70%69/v1/questions            -> 200  {"items":[],"total":0,"limit":20,"offset":0}
+GET  /%61pi/v1/auth/me                  -> 200  {"email":null,"authenticated":false,"policy":"1ce80aa35379e2
+GET  /%61pi/v1/datasets                 -> 200  {"datasets":[],"total":0}
+GET  /%61pi/v1/strategies               -> 200  {"strategies":[{"id":"direct_vqa","name":"Direct VQA","name_
+GET  /%61pi/v1/experiments              -> 200  []
+GET  /%61pi/v1/datasets/records         -> 200  {"records":[],"total":0,"limit":20,"offset":0}
+
+POST /%61pi/v1/questions (no token):
+   status=000
+   stored id=
+GET  /%61pi/v1/questions (no token) -> 200
+GET  /api/v1/questions/ (no token) -> 401
+DEL  /%61pi/v1/questions/ (no token) -> 404
+GET  /%61pi/v1/health (must stay reachable) -> 200
+
+POST /%61pi/v1/questions (no token):
+   status=201
+   stored id=2365fd6a-0f2a-44b8-992e-5a248bb55bac
+   body: {"answer":"stub answer","abstained":false,"limitations":[],"evidence":[],"stages":[],"metrics":{},"strategy":"staged_age
+GET  /%61pi/v1/questions (no token) -> 200  (marker present: 1)
+DEL  /%61pi/v1/questions/2365fd6a-0f2a-44b8-992e-5a248bb55bac (no token) -> 204
+GET  /%61pi/v1/health -> 200

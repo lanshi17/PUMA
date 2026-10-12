@@ -1,0 +1,247 @@
+[
+  {
+    "label": "token issued by POST /auth/token (login path)",
+    "status": 200,
+    "expect": 200,
+    "ok": true,
+    "body": "{\"email\":\"round2-student@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+  },
+  {
+    "label": "exp as string",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "iat as string",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "both exp and iat as strings",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp as null",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp as boolean true",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp as boolean false",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp as JSON object",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp as array",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp missing",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "iat missing",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp as float (RFC-7519 allows fractional NumericDate)",
+    "status": 200,
+    "expect": 200,
+    "ok": true,
+    "body": "{\"email\":\"round2-student@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+  },
+  {
+    "label": "exp beyond long range (BigInteger)",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp = Long.MAX_VALUE",
+    "status": 200,
+    "expect": 200,
+    "ok": true,
+    "body": "{\"email\":\"round2-student@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+  },
+  {
+    "label": "exp = 0",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp = -1",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp exactly now",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "exp 1s in the past",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "iat 61s in the future",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "iat 59s in the future (inside 60s skew)",
+    "status": 200,
+    "expect": 200,
+    "ok": true,
+    "body": "{\"email\":\"round2-student@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+  },
+  {
+    "label": "sub empty string",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub single space",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub tabs/newlines",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub non-breaking space (U+00A0 is not blank per String.isBlank)",
+    "status": 401,
+    "expect": null,
+    "ok": false,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub number",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub null",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub missing",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "sub is a valid but ineligible mailbox (signature is real)",
+    "status": 200,
+    "expect": 200,
+    "ok": true,
+    "body": "{\"email\":\"zhang@pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+  },
+  {
+    "label": "signature last char flipped",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "policy fingerprint changed",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "iss not puma",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "alg=none with empty signature",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "payload swapped, signature kept",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "four segments",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  },
+  {
+    "label": "empty token",
+    "status": 401,
+    "expect": 401,
+    "ok": true,
+    "body": "{\"detail\":\"A valid bearer token is required\",\"code\":\"unauthorized\",\"status\":401}"
+  }
+]

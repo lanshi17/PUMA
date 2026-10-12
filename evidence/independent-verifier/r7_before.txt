@@ -1,0 +1,20 @@
+=== R7 BEFORE 2026-09-30T12:07:23+08:00 ===
+--- git status --porcelain ---
+?? evidence/independent-verifier/r7_before.txt
+--- git HEAD ---
+165c5fc docs(evidence): drop the last revoked key and close the credential checklist
+2208eaf docs(evidence): record the credential rotation and what is left of it
+17688c0 feat(auth): report the effective and declared puma.auth configuration at startup
+--- key hashes ---
+17f972036dd93e217d419e8dc5a7085feba97d75b4864087a4c860789830e3c9  evidence/source-state.json
+64669c2df720b27fca69d2a3d8201e4c2acca350547b35cde6364c54fa7accdb  docs/openapi/puma-v1.json
+d038be07dd92d1a1459b2ccb0c11de3c5ff99d4e429dc43e33205092a78de289  evidence/mutation-report.json
+ff767a4b80bb56b33e59a7c87ee05913a3524039f5debaec0cf386d378c62a5a  evidence/mutation-table.md
+c10c125756afd7733e17c48aea997f2115aa6f50cbac2baf1db81295b099a123  evidence/gauntlet-summary.json
+718d012acadf78a77849ad21341ed997913517e0c274572985ebd2a56f7119fa  evidence/CLOSURE-CHECKLIST.md
+66272a6c0384716094c806451836b4ed17bd1986f1aa546228ea15e279b846e8  evidence/EVIDENCE-backend-only-api-sdk.md
+56256da8439dd3b9a61e22a1aabc59b1285e26faab1fda3975b35b379210ff84  .env.example
+dec46f6596e83939e21b7b74bb29e3cc29dac36049072a6d69a6235031bb441f  tools/coverage_changed_lines.py
+205e9aaf2b37bccd6c7967c20fb0690228c8f2561776f559cf60d7ff21d98fcd  tools/mutants_api_sdk.py
+d7bf29e14d393b51521c2a2654d5164776c215c75e24e804454c149ae67d93a8  backend/src/main/java/org/puma/auth/AuthConfigReport.java
+b731d469dfd9a1b342b9fd8ad997df2a479e55c333fa9693cf7ad66f80fb55f2  backend/src/test/java/org/puma/auth/AuthConfigReportTest.java

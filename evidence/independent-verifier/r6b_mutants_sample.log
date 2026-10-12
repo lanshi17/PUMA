@@ -1,0 +1,30 @@
+唯一性预检通过：22 个变异体，涉及 8 个文件
+MUT-BE-15    ✅ 杀死  [S2] exp 退化为 Jackson 的字符串强转：'9999999999' 这类非标准声明被接受  例: TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections  (10.3s)
+MUT-BE-16    ✅ 杀死  [S2] iat 退化为字符串强转：非标准 NumericDate 被接受  例: TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections  (10.1s)
+MUT-BE-27    ✅ 杀死  [S15] 吊销表被无视：已吊销的令牌继续可用  例: TokenRevocationTest.identityInTheBodyIsIgnoredSoNobodyCanLogSomebodyElseOut, TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable, TokenRevocationTest.mailboxScopeRevokesEveryTokenOfThatMailboxOnly, TokenRevocationTest.revocationIsIdempotentAndTheTableStaysBounded  (10.0s)
+MUT-BE-28    ✅ 杀死  [S18] 重复吊销不再幂等：同一 jti 会被重复写入并把计数报成 1  例: TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable, TokenRevocationTest.revocationIsIdempotentAndTheTableStaysBounded  (10.1s)
+MUT-BE-29    ✅ 杀死  [S16] mailbox 范围吊销变成空操作：'到处登出'只返回 0 而令牌都还活着  例: TokenRevocationTest.identityInTheBodyIsIgnoredSoNobodyCanLogSomebodyElseOut, TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable, TokenRevocationTest.mailboxScopeRevokesEveryTokenOfThatMailboxOnly  (10.2s)
+MUT-BE-30    ✅ 杀死  [S18] 过期清理被关掉：吊销表无界增长（F15 回归）  例: TokenRevocationTest.revocationIsIdempotentAndTheTableStaysBounded  (10.1s)
+MUT-BE-31    ✅ 杀死  [S19] jti 不再必需：无法被吊销的令牌反而被接受  例: TokenRevocationTest.aTokenWithoutAnIdCannotBeRevokedAndIsThereforeRefused  (10.3s)
+MUT-BE-42    ✅ 杀死  [S16] 签发的令牌不进账本：scope=mailbox 找不到任何可吊销的令牌  例: TokenRevocationTest.identityInTheBodyIsIgnoredSoNobodyCanLogSomebodyElseOut, TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable, TokenRevocationTest.mailboxScopeRevokesEveryTokenOfThatMailboxOnly  (10.2s)
+MUT-BE-32    ✅ 杀死  [S21] 失败尝试不再计数：6 位码可以无限猜（修复前的事务回滚缺陷就是这个形状）  例: MailboxOwnershipTest.attemptBudgetIsChargedPerChallenge, MailboxOwnershipTest.wrongCodesExhaustTheAttemptBudgetAndEvenTheRightCodeThenFails  (10.1s)
+MUT-BE-33    ✅ 杀死  [S22] 成功兑换后不标记已用：同一枚码可以反复换令牌  例: MailboxOwnershipTest.theCodeFromTheMailboxUnlocksExactlyThatMailbox  (10.2s)
+MUT-BE-34    ✅ 杀死  [S21] 不再比对摘要：任意 6 位码都能换到令牌  例: MailboxOwnershipTest.attemptBudgetIsChargedPerChallenge, MailboxOwnershipTest.wrongCodesExhaustTheAttemptBudgetAndEvenTheRightCodeThenFails  (10.2s)
+MUT-BE-35    ✅ 杀死  [S21] 签发限流被删除：可以无限轰炸一个邮箱  例: MailboxOwnershipTest.issuingCodesIsRateLimitedPerMailbox  (10.3s)
+MUT-BE-36    ✅ 杀死  [S24] 投递失败被吞掉：接口报 202“已发送”，实际邮件根本没出去（F19 的真实危险形态）  例: MailboxOwnershipDeliveryFailureTest.whenTheMailCannotBeSentTheChallengeFailsAndLeavesNoUsableCode  (10.2s)
+MUT-BE-43    ✅ 杀死  [S20] 验证码变成固定常量：知道这个常量的人可以冒充任意邮箱  例: MailboxOwnershipTest.codesAreRandomEnoughThatTheyCannotBeAConstant, MailboxOwnershipTest.expiredCodesAreRejectedButAFreshOneStillWorks  (10.2s)
+MUT-BE-37    ✅ 杀死  [S27] 请求了 STARTTLS 却静默按明文投递（把传输安全降级成摆设）  例: SmtpMailSenderTest.startTlsIsRequiredWhenConfiguredAndNeverFallsBackToPlaintext  (10.2s)
+MUT-BE-38    ✅ 杀死  [S27] 配置了凭据却从不认证：需要 AUTH 的服务器上静默失败/被拒  例: SmtpMailSenderTest.authenticatesWithBase64CredentialsWhenConfigured  (10.2s)
+MUT-BE-39    ✅ 杀死  [S18] 未知 scope 不再被拒：客户端打错字也会“成功”，但语义不是它要求的那个  例: TokenRevocationTest.rejectionsAndUnsupportedScopesAreBounded  (10.2s)
+MUT-BE-40    ✅ 杀死  [S15] 匿名调用者也能调吊销端点（身份退化成 anonymous@local）  例: AuthDisabledModeTest.revocationStillRequiresAnIdentityWhenAuthenticationIsOptional  (10.2s)
+MUT-BE-41    ✅ 杀死  [S20] challenge 从匿名名单移除：没有令牌的人拿不到验证码，归属流程整体不可用  例: ApiContractTest.documentedOperationsMatchServedRoutes, AuthBoundaryAdversarialTest.everyServedPrivateRouteRejectsAnonymousCallers, MailboxOwnershipDeliveryFailureTest.whenTheMailCannotBeSentTheChallengeFailsAndLeavesNoUsableCode, MailboxOwnershipDisabledTest.ownershipDefaultsToOffAndTheOldSingleStepFlowStillWorks  (10.1s)
+MUT-SDK-8    ✅ 杀死  [S20] challenge 被当成需要认证的调用：手里那枚坏令牌会把'取验证码'整条路堵死  例: PumaClientTest.challengeIsAnonymousEvenWhenTheClientHoldsCredentials  (3.3s)
+MUT-SDK-9    ✅ 杀死  [S15] 吊销后 SDK 继续用死令牌：下一次调用必然 401  例: PumaClientTest.mailboxRevokeForgetsTheSpentOneTimeCode, PumaClientTest.revokeDropsTheCachedTokenSoTheNextCallReauthenticates  (3.3s)
+MUT-SDK-10   ✅ 杀死  [S22] mailbox 吊销后仍保留已消费的一次性码：下一次续期必然 401  例: PumaClientTest.mailboxRevokeForgetsTheSpentOneTimeCode  (3.6s)
+
+还原自证：全部目标文件 sha256 与变异前一致 ✅
+还原后 backend 套件（mvn -o -B -f backend/pom.xml test）：✅ 全过
+还原后 sdk 套件（mvn -o -B -f sdk/java/pom.xml test）：✅ 全过
+
+手工变异：22/22 杀死，0 存活，0 编译失败
+报告：evidence/independent-verifier/r6b_mutation-report.json

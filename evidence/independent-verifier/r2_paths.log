@@ -1,0 +1,338 @@
+=== B1. prefix spellings x all families (no token must be 401 unless the family is public) ===
+[401/---] me prefix=/api                                             GET    /api/v1/auth/me
+[401/---] me prefix=/%61pi                                           GET    /%61pi/v1/auth/me
+[401/---] me prefix=/a%70i                                           GET    /a%70i/v1/auth/me
+[401/---] me prefix=/%61%70%69                                       GET    /%61%70%69/v1/auth/me
+[404/---] me prefix=/%2561pi                                         GET    /%2561pi/v1/auth/me
+[401/---] me prefix=/ap%69                                           GET    /ap%69/v1/auth/me
+[404/---] me prefix=/API                                             GET    /API/v1/auth/me
+[404/---] me prefix=/Api                                             GET    /Api/v1/auth/me
+[404/---] me prefix=/aPI                                             GET    /aPI/v1/auth/me
+[404/---] me prefix=/api%2e                                          GET    /api%2e/v1/auth/me
+[404/---] me prefix=/api.                                            GET    /api./v1/auth/me
+[400/---] me prefix=/api%00                                          GET    /api%00/v1/auth/me
+[401/---] me prefix=/api;x=1                                         GET    /api;x=1/v1/auth/me
+[401/---] me prefix=/api;                                            GET    /api;/v1/auth/me
+[401/---] me prefix=/./api                                           GET    /./api/v1/auth/me
+[401/---] me prefix=/foo/../api                                      GET    /foo/../api/v1/auth/me
+[401/---] me prefix=/%2e/api                                         GET    /%2e/api/v1/auth/me
+[401/---] me prefix=//api                                            GET    //api/v1/auth/me
+[401/---] me prefix=///api                                           GET    ///api/v1/auth/me
+[401/---] me prefix=/api/                                            GET    /api//v1/auth/me
+[400/---] me prefix=%2fapi                                           GET    %2fapi/v1/auth/me
+[400/---] me prefix=/api%2f                                          GET    /api%2f/v1/auth/me
+[404/---] me prefix=/;api                                            GET    /;api/v1/auth/me
+[401/---] me prefix=/api;x=/                                         GET    /api;x=//v1/auth/me
+[404/---] me prefix=/api%20                                          GET    /api%20/v1/auth/me
+[401/---] me prefix=/%61pi;x=1                                       GET    /%61pi;x=1/v1/auth/me
+[404/---] me prefix=/api%09                                          GET    /api%09/v1/auth/me
+[400/---] me prefix=/ap%2fi                                          GET    /ap%2fi/v1/auth/me
+[400/---] me prefix=/api%5c                                          GET    /api%5c/v1/auth/me
+[401/---] me literal (control)                                       GET    /api/v1/auth/me
+[401/---] questions prefix=/api                                      GET    /api/v1/questions
+[401/---] questions prefix=/%61pi                                    GET    /%61pi/v1/questions
+[401/---] questions prefix=/a%70i                                    GET    /a%70i/v1/questions
+[401/---] questions prefix=/%61%70%69                                GET    /%61%70%69/v1/questions
+[404/---] questions prefix=/%2561pi                                  GET    /%2561pi/v1/questions
+[401/---] questions prefix=/ap%69                                    GET    /ap%69/v1/questions
+[404/---] questions prefix=/API                                      GET    /API/v1/questions
+[404/---] questions prefix=/Api                                      GET    /Api/v1/questions
+[404/---] questions prefix=/aPI                                      GET    /aPI/v1/questions
+[404/---] questions prefix=/api%2e                                   GET    /api%2e/v1/questions
+[404/---] questions prefix=/api.                                     GET    /api./v1/questions
+[400/---] questions prefix=/api%00                                   GET    /api%00/v1/questions
+[401/---] questions prefix=/api;x=1                                  GET    /api;x=1/v1/questions
+[401/---] questions prefix=/api;                                     GET    /api;/v1/questions
+[401/---] questions prefix=/./api                                    GET    /./api/v1/questions
+[401/---] questions prefix=/foo/../api                               GET    /foo/../api/v1/questions
+[401/---] questions prefix=/%2e/api                                  GET    /%2e/api/v1/questions
+[401/---] questions prefix=//api                                     GET    //api/v1/questions
+[401/---] questions prefix=///api                                    GET    ///api/v1/questions
+[401/---] questions prefix=/api/                                     GET    /api//v1/questions
+[400/---] questions prefix=%2fapi                                    GET    %2fapi/v1/questions
+[400/---] questions prefix=/api%2f                                   GET    /api%2f/v1/questions
+[404/---] questions prefix=/;api                                     GET    /;api/v1/questions
+[401/---] questions prefix=/api;x=/                                  GET    /api;x=//v1/questions
+[404/---] questions prefix=/api%20                                   GET    /api%20/v1/questions
+[401/---] questions prefix=/%61pi;x=1                                GET    /%61pi;x=1/v1/questions
+[404/---] questions prefix=/api%09                                   GET    /api%09/v1/questions
+[400/---] questions prefix=/ap%2fi                                   GET    /ap%2fi/v1/questions
+[400/---] questions prefix=/api%5c                                   GET    /api%5c/v1/questions
+[401/---] questions literal (control)                                GET    /api/v1/questions
+[401/---] datasets prefix=/api                                       GET    /api/v1/datasets
+[401/---] datasets prefix=/%61pi                                     GET    /%61pi/v1/datasets
+[401/---] datasets prefix=/a%70i                                     GET    /a%70i/v1/datasets
+[401/---] datasets prefix=/%61%70%69                                 GET    /%61%70%69/v1/datasets
+[404/---] datasets prefix=/%2561pi                                   GET    /%2561pi/v1/datasets
+[401/---] datasets prefix=/ap%69                                     GET    /ap%69/v1/datasets
+[404/---] datasets prefix=/API                                       GET    /API/v1/datasets
+[404/---] datasets prefix=/Api                                       GET    /Api/v1/datasets
+[404/---] datasets prefix=/aPI                                       GET    /aPI/v1/datasets
+[404/---] datasets prefix=/api%2e                                    GET    /api%2e/v1/datasets
+[404/---] datasets prefix=/api.                                      GET    /api./v1/datasets
+[400/---] datasets prefix=/api%00                                    GET    /api%00/v1/datasets
+[401/---] datasets prefix=/api;x=1                                   GET    /api;x=1/v1/datasets
+[401/---] datasets prefix=/api;                                      GET    /api;/v1/datasets
+[401/---] datasets prefix=/./api                                     GET    /./api/v1/datasets
+[401/---] datasets prefix=/foo/../api                                GET    /foo/../api/v1/datasets
+[401/---] datasets prefix=/%2e/api                                   GET    /%2e/api/v1/datasets
+[401/---] datasets prefix=//api                                      GET    //api/v1/datasets
+[401/---] datasets prefix=///api                                     GET    ///api/v1/datasets
+[401/---] datasets prefix=/api/                                      GET    /api//v1/datasets
+[400/---] datasets prefix=%2fapi                                     GET    %2fapi/v1/datasets
+[400/---] datasets prefix=/api%2f                                    GET    /api%2f/v1/datasets
+[404/---] datasets prefix=/;api                                      GET    /;api/v1/datasets
+[401/---] datasets prefix=/api;x=/                                   GET    /api;x=//v1/datasets
+[404/---] datasets prefix=/api%20                                    GET    /api%20/v1/datasets
+[401/---] datasets prefix=/%61pi;x=1                                 GET    /%61pi;x=1/v1/datasets
+[404/---] datasets prefix=/api%09                                    GET    /api%09/v1/datasets
+[400/---] datasets prefix=/ap%2fi                                    GET    /ap%2fi/v1/datasets
+[400/---] datasets prefix=/api%5c                                    GET    /api%5c/v1/datasets
+[401/---] datasets literal (control)                                 GET    /api/v1/datasets
+[401/---] records prefix=/api                                        GET    /api/v1/datasets/records
+[401/---] records prefix=/%61pi                                      GET    /%61pi/v1/datasets/records
+[401/---] records prefix=/a%70i                                      GET    /a%70i/v1/datasets/records
+[401/---] records prefix=/%61%70%69                                  GET    /%61%70%69/v1/datasets/records
+[404/---] records prefix=/%2561pi                                    GET    /%2561pi/v1/datasets/records
+[401/---] records prefix=/ap%69                                      GET    /ap%69/v1/datasets/records
+[404/---] records prefix=/API                                        GET    /API/v1/datasets/records
+[404/---] records prefix=/Api                                        GET    /Api/v1/datasets/records
+[404/---] records prefix=/aPI                                        GET    /aPI/v1/datasets/records
+[404/---] records prefix=/api%2e                                     GET    /api%2e/v1/datasets/records
+[404/---] records prefix=/api.                                       GET    /api./v1/datasets/records
+[400/---] records prefix=/api%00                                     GET    /api%00/v1/datasets/records
+[401/---] records prefix=/api;x=1                                    GET    /api;x=1/v1/datasets/records
+[401/---] records prefix=/api;                                       GET    /api;/v1/datasets/records
+[401/---] records prefix=/./api                                      GET    /./api/v1/datasets/records
+[401/---] records prefix=/foo/../api                                 GET    /foo/../api/v1/datasets/records
+[401/---] records prefix=/%2e/api                                    GET    /%2e/api/v1/datasets/records
+[401/---] records prefix=//api                                       GET    //api/v1/datasets/records
+[401/---] records prefix=///api                                      GET    ///api/v1/datasets/records
+[401/---] records prefix=/api/                                       GET    /api//v1/datasets/records
+[400/---] records prefix=%2fapi                                      GET    %2fapi/v1/datasets/records
+[400/---] records prefix=/api%2f                                     GET    /api%2f/v1/datasets/records
+[404/---] records prefix=/;api                                       GET    /;api/v1/datasets/records
+[401/---] records prefix=/api;x=/                                    GET    /api;x=//v1/datasets/records
+[404/---] records prefix=/api%20                                     GET    /api%20/v1/datasets/records
+[401/---] records prefix=/%61pi;x=1                                  GET    /%61pi;x=1/v1/datasets/records
+[404/---] records prefix=/api%09                                     GET    /api%09/v1/datasets/records
+[400/---] records prefix=/ap%2fi                                     GET    /ap%2fi/v1/datasets/records
+[400/---] records prefix=/api%5c                                     GET    /api%5c/v1/datasets/records
+[401/---] records literal (control)                                  GET    /api/v1/datasets/records
+[401/---] strategies prefix=/api                                     GET    /api/v1/strategies
+[401/---] strategies prefix=/%61pi                                   GET    /%61pi/v1/strategies
+[401/---] strategies prefix=/a%70i                                   GET    /a%70i/v1/strategies
+[401/---] strategies prefix=/%61%70%69                               GET    /%61%70%69/v1/strategies
+[404/---] strategies prefix=/%2561pi                                 GET    /%2561pi/v1/strategies
+[401/---] strategies prefix=/ap%69                                   GET    /ap%69/v1/strategies
+[404/---] strategies prefix=/API                                     GET    /API/v1/strategies
+[404/---] strategies prefix=/Api                                     GET    /Api/v1/strategies
+[404/---] strategies prefix=/aPI                                     GET    /aPI/v1/strategies
+[404/---] strategies prefix=/api%2e                                  GET    /api%2e/v1/strategies
+[404/---] strategies prefix=/api.                                    GET    /api./v1/strategies
+[400/---] strategies prefix=/api%00                                  GET    /api%00/v1/strategies
+[401/---] strategies prefix=/api;x=1                                 GET    /api;x=1/v1/strategies
+[401/---] strategies prefix=/api;                                    GET    /api;/v1/strategies
+[401/---] strategies prefix=/./api                                   GET    /./api/v1/strategies
+[401/---] strategies prefix=/foo/../api                              GET    /foo/../api/v1/strategies
+[401/---] strategies prefix=/%2e/api                                 GET    /%2e/api/v1/strategies
+[401/---] strategies prefix=//api                                    GET    //api/v1/strategies
+[401/---] strategies prefix=///api                                   GET    ///api/v1/strategies
+[401/---] strategies prefix=/api/                                    GET    /api//v1/strategies
+[400/---] strategies prefix=%2fapi                                   GET    %2fapi/v1/strategies
+[400/---] strategies prefix=/api%2f                                  GET    /api%2f/v1/strategies
+[404/---] strategies prefix=/;api                                    GET    /;api/v1/strategies
+[401/---] strategies prefix=/api;x=/                                 GET    /api;x=//v1/strategies
+[404/---] strategies prefix=/api%20                                  GET    /api%20/v1/strategies
+[401/---] strategies prefix=/%61pi;x=1                               GET    /%61pi;x=1/v1/strategies
+[404/---] strategies prefix=/api%09                                  GET    /api%09/v1/strategies
+[400/---] strategies prefix=/ap%2fi                                  GET    /ap%2fi/v1/strategies
+[400/---] strategies prefix=/api%5c                                  GET    /api%5c/v1/strategies
+[401/---] strategies literal (control)                               GET    /api/v1/strategies
+[200/hit] health prefix=/api                                         GET    /api/v1/health
+[200/hit] health prefix=/%61pi                                       GET    /%61pi/v1/health
+[200/hit] health prefix=/a%70i                                       GET    /a%70i/v1/health
+[200/hit] health prefix=/%61%70%69                                   GET    /%61%70%69/v1/health
+[404/---] health prefix=/%2561pi                                     GET    /%2561pi/v1/health
+[200/hit] health prefix=/ap%69                                       GET    /ap%69/v1/health
+[404/---] health prefix=/API                                         GET    /API/v1/health
+[404/---] health prefix=/Api                                         GET    /Api/v1/health
+[404/---] health prefix=/aPI                                         GET    /aPI/v1/health
+[404/---] health prefix=/api%2e                                      GET    /api%2e/v1/health
+[404/---] health prefix=/api.                                        GET    /api./v1/health
+[400/---] health prefix=/api%00                                      GET    /api%00/v1/health
+[200/hit] health prefix=/api;x=1                                     GET    /api;x=1/v1/health
+[200/hit] health prefix=/api;                                        GET    /api;/v1/health
+[404/---] health prefix=/./api                                       GET    /./api/v1/health
+[404/---] health prefix=/foo/../api                                  GET    /foo/../api/v1/health
+[404/---] health prefix=/%2e/api                                     GET    /%2e/api/v1/health
+[404/---] health prefix=//api                                        GET    //api/v1/health
+[404/---] health prefix=///api                                       GET    ///api/v1/health
+[404/---] health prefix=/api/                                        GET    /api//v1/health
+[400/---] health prefix=%2fapi                                       GET    %2fapi/v1/health
+[400/---] health prefix=/api%2f                                      GET    /api%2f/v1/health
+[404/---] health prefix=/;api                                        GET    /;api/v1/health
+[404/---] health prefix=/api;x=/                                     GET    /api;x=//v1/health
+[404/---] health prefix=/api%20                                      GET    /api%20/v1/health
+[200/hit] health prefix=/%61pi;x=1                                   GET    /%61pi;x=1/v1/health
+[404/---] health prefix=/api%09                                      GET    /api%09/v1/health
+[400/---] health prefix=/ap%2fi                                      GET    /ap%2fi/v1/health
+[400/---] health prefix=/api%5c                                      GET    /api%5c/v1/health
+[200/hit] health literal (control)                                   GET    /api/v1/health
+[200/hit] policy prefix=/api                                         GET    /api/v1/auth/policy
+[200/hit] policy prefix=/%61pi                                       GET    /%61pi/v1/auth/policy
+[200/hit] policy prefix=/a%70i                                       GET    /a%70i/v1/auth/policy
+[200/hit] policy prefix=/%61%70%69                                   GET    /%61%70%69/v1/auth/policy
+[404/---] policy prefix=/%2561pi                                     GET    /%2561pi/v1/auth/policy
+[200/hit] policy prefix=/ap%69                                       GET    /ap%69/v1/auth/policy
+[404/---] policy prefix=/API                                         GET    /API/v1/auth/policy
+[404/---] policy prefix=/Api                                         GET    /Api/v1/auth/policy
+[404/---] policy prefix=/aPI                                         GET    /aPI/v1/auth/policy
+[404/---] policy prefix=/api%2e                                      GET    /api%2e/v1/auth/policy
+[404/---] policy prefix=/api.                                        GET    /api./v1/auth/policy
+[400/---] policy prefix=/api%00                                      GET    /api%00/v1/auth/policy
+[200/hit] policy prefix=/api;x=1                                     GET    /api;x=1/v1/auth/policy
+[200/hit] policy prefix=/api;                                        GET    /api;/v1/auth/policy
+[404/---] policy prefix=/./api                                       GET    /./api/v1/auth/policy
+[404/---] policy prefix=/foo/../api                                  GET    /foo/../api/v1/auth/policy
+[404/---] policy prefix=/%2e/api                                     GET    /%2e/api/v1/auth/policy
+[404/---] policy prefix=//api                                        GET    //api/v1/auth/policy
+[404/---] policy prefix=///api                                       GET    ///api/v1/auth/policy
+[404/---] policy prefix=/api/                                        GET    /api//v1/auth/policy
+[400/---] policy prefix=%2fapi                                       GET    %2fapi/v1/auth/policy
+[400/---] policy prefix=/api%2f                                      GET    /api%2f/v1/auth/policy
+[404/---] policy prefix=/;api                                        GET    /;api/v1/auth/policy
+[404/---] policy prefix=/api;x=/                                     GET    /api;x=//v1/auth/policy
+[404/---] policy prefix=/api%20                                      GET    /api%20/v1/auth/policy
+[200/hit] policy prefix=/%61pi;x=1                                   GET    /%61pi;x=1/v1/auth/policy
+[404/---] policy prefix=/api%09                                      GET    /api%09/v1/auth/policy
+[400/---] policy prefix=/ap%2fi                                      GET    /ap%2fi/v1/auth/policy
+[400/---] policy prefix=/api%5c                                      GET    /api%5c/v1/auth/policy
+[200/hit] policy literal (control)                                   GET    /api/v1/auth/policy
+
+=== B2. separator spellings inside the path ===
+[401/---] me sep=/                                                   GET    /api/v1/auth/me
+[401/---] questions sep=/                                            GET    /api/v1/questions
+[200/hit] health sep=/                                               GET    /api/v1/health
+[401/---] me sep=//                                                  GET    /api//v1//auth//me
+[401/---] questions sep=//                                           GET    /api//v1//questions
+[404/---] health sep=//                                              GET    /api//v1//health
+[401/---] me sep=/./                                                 GET    /api/./v1/./auth/./me
+[401/---] questions sep=/./                                          GET    /api/./v1/./questions
+[404/---] health sep=/./                                             GET    /api/./v1/./health
+[401/---] me sep=/%2e/                                               GET    /api/%2e/v1/%2e/auth/%2e/me
+[401/---] questions sep=/%2e/                                        GET    /api/%2e/v1/%2e/questions
+[404/---] health sep=/%2e/                                           GET    /api/%2e/v1/%2e/health
+[401/---] me sep=;x=1/                                               GET    /api;x=1/v1;x=1/auth;x=1/me
+[401/---] questions sep=;x=1/                                        GET    /api;x=1/v1;x=1/questions
+[200/hit] health sep=;x=1/                                           GET    /api;x=1/v1;x=1/health
+
+=== B3. dot segments, semicolons, trailing junk ===
+[401/---] me special                                                 GET    /api/v1/auth/me/
+[401/---] me special                                                 GET    /api/v1/auth/me//
+[401/---] me special                                                 GET    /api/v1/auth/me/.
+[401/---] me special                                                 GET    /api/v1/auth/me/%2e
+[401/---] me special                                                 GET    /api/v1/auth/me;x=1
+[401/---] me special                                                 GET    /api/v1/auth;x=1/me
+[401/---] me special                                                 GET    /api/v1/auth/me;.json
+[401/---] me special                                                 GET    /api/v1/auth/me;
+[401/---] me special                                                 GET    /api/v1/;x/auth/me
+[401/---] me special                                                 GET    /api/v1/auth/./me
+[401/---] me special                                                 GET    /api/v1/auth/x/../me
+[401/---] me special                                                 GET    /api/v1/auth/%2e%2e/auth/me
+[401/---] me special                                                 GET    /api/v1/health/../auth/me
+[401/---] me special                                                 GET    /api/v1/health/%2e%2e/auth/me
+[400/---] me special                                                 GET    /api/v1/health/..%2fauth/me
+[401/---] me special                                                 GET    /api/v1/auth/me%20
+[401/---] me special                                                 GET    /api/v1/auth/me%09
+[400/---] me special                                                 GET    /api/v1/auth/me%2f
+[401/---] me special                                                 GET    /api/v1/auth/me+
+[401/---] me special                                                 GET    /api/v1/auth/+me
+[404/---] me special                                                 GET    /api+v1/auth/me
+[401/---] me special                                                 GET    /api/v1/auth/me?x=1
+[400/---] me special                                                 GET    /api/v1/auth/me#frag
+[401/---] questions special                                          GET    /api/v1/questions;x=1
+[401/---] questions special                                          GET    /api/v1/questions;/../auth/me
+[401/---] questions special                                          GET    /api/v1/health/../questions
+[401/---] questions special                                          GET    /api/v1/questions/.
+[401/---] questions special                                          GET    /api/v1/questions/
+[401/---] questions special                                          GET    /api/v1/questions//
+[401/---] datasets special                                           GET    /api/v1/datasets;x=1
+[401/---] datasets special                                           GET    /api/v1/health/../datasets
+[401/---] strategies special                                         GET    /api/v1/strategies;x=1
+[401/---] records special                                            GET    /api/v1/datasets/records;x=1
+
+=== B4. malformed / exotic escapes (expect 400/404, never a private hit; never 5xx) ===
+[400/---] me exotic                                                  GET    /api/v1/auth/%
+[400/---] me exotic                                                  GET    /api/v1/auth/%z
+[400/---] me exotic                                                  GET    /api/v1/auth/%zz
+[400/---] me exotic                                                  GET    /api/v1/auth/%u0061
+[400/---] me exotic                                                  GET    /api/v1/auth/me%
+[400/---] me exotic                                                  GET    /api/v1/auth/me%z
+[400/---] me exotic                                                  GET    /%
+[400/---] me exotic                                                  GET    /api/%
+[400/---] me exotic                                                  GET    /api/v1/%
+[400/---] me exotic                                                  GET    /api%c0%afv1/auth/me
+[401/---] me exotic                                                  GET    /api/v1/auth/me%C3%A9
+[400/---] me exotic                                                  GET    /%c0%ae%c0%ae/api/v1/auth/me
+[400/---] me exotic                                                  GET    /api%5cv1%5cauth%5cme
+[400/---] me exotic                                                  GET    /api\v1\auth\me
+[404/---] me exotic                                                  GET    /%e2%82%acapi/v1/auth/me
+[400/---] me exotic                                                  GET    /api/v1/auth/me%C0%AF
+[400/---] me exotic                                                  GET    /%ED%A0%80pi/v1/auth/me
+[400/---] me exotic                                                  GET    /api%00/v1/auth/me
+[400/---] me exotic                                                  GET    /api/v1/auth/me%00x
+[400/---] me exotic                                                  GET    /%61pi%00/v1/auth/me
+
+=== B5. very long / deeply nested paths ===
+[401/---] me long slashes                                            GET    /api/v1/auth/me///////////////////////////////////////////////////////
+[400/---] me long dots                                               GET    /api/../../../../../../../../../../../../../../../../../../../../../..
+[401/---] me long literal                                            GET    /api/v1/auth/mexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+[401/---] me many slashes prefix                                     GET    //////////////////////////////////////////////////////////////////////
+
+=== B7. encoded semicolons, encoded dots+slashes, long slash runs (author's request) ===
+[401/---] questions B7                                               GET    /api%3bv1/questions
+[401/---] questions B7                                               GET    /api/v1/questions%3b
+[401/---] questions B7                                               GET    /api/v1/questions%3bx=1
+[401/---] questions B7                                               GET    /api/v1/questions;%2f
+[401/---] questions B7                                               GET    /api/v1;%2f/questions
+[401/---] questions B7                                               GET    /%3b/api/v1/questions
+[401/---] questions B7                                               GET    /;/api/v1/questions
+[401/---] questions B7                                               GET    /api/v1/questions;/../auth/me
+[401/---] questions B7                                               GET    /api/v1/questions;%2e%2e/auth/me
+[400/---] questions B7                                               GET    /api/v1/questions%2f..%2fauth%2fme
+[400/---] questions B7                                               GET    /api/v1/questions/..%2fauth%2fme
+[400/---] questions B7                                               GET    /api/v1/..%2fquestions
+[400/---] questions B7                                               GET    /%2e%2e%2fapi/v1/questions
+[400/---] questions B7                                               GET    /..%2fapi/v1/questions
+[400/---] questions B7                                               GET    /api/..%2fv1/questions
+[401/---] questions B7                                               GET    /api//////////////////////////////////////////////////////////////////
+[401/---] questions B7                                               GET    ////api////v1////questions
+[401/---] questions B7                                               GET    //////////////////////////////////////////////////////////////////////
+[401/---] questions B7                                               GET    /api/v1/./././questions
+[401/---] me B7                                                      GET    /api/v1/health/..;/auth/me
+[401/---] me B7                                                      GET    /api/v1/auth/me/..;/health
+[401/---] me B7                                                      GET    /api/v1/auth/me%3b/../health
+[401/---] me B7                                                      GET    /api;/v1/auth/me
+[401/---] me B7                                                      GET    /api/v1/auth/me;%2e%2e%2fhealth
+[400/---] me B7                                                      GET    /api/v1/auth%2f..%2fme
+[401/---] me B7                                                      GET    /api/v1/%2e/auth/me
+[401/---] me B7                                                      GET    /api/v1/auth/me/.
+[401/---] me B7                                                      GET    /api/v1/auth/me/%2e%2e/auth/me
+[401/---] health B7                                                  GET    /api%3bv1/health
+[200/hit] health B7                                                  GET    /api/v1/health;%2f
+[400/---] health B7                                                  GET    /api/v1/health%2f..%2fhealth
+[401/---] policy B7                                                  GET    /api%3bv1/auth/policy
+[200/hit] policy B7                                                  GET    /api/v1/auth/policy;%2f
+=== B6. WRITE check: POST to the most promising encodings, no token ===
+[401] POST /api/v1/questions                             '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] POST /%61pi/v1/questions                           '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] POST /a%70i/v1/questions                           '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[404] POST /%2561pi/v1/questions                         '{"detail":"Resource not found","code":"not_found","status":404}'
+[404] POST /API/v1/questions                             '{"detail":"Resource not found","code":"not_found","status":404}'
+[401] POST //api//v1//questions                          '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] POST /api/v1/health/../questions                   '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] POST /api;x=1/v1/questions                         '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] POST /%61pi/v1/health/../questions                 '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+
+wrote evidence/independent-verifier/r2_paths.json (324 variants)

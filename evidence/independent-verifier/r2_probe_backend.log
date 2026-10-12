@@ -1,0 +1,143 @@
+====================================================================================================
+CRITERION 1 — route/auth boundary (no Authorization header)
+====================================================================================================
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/strategies 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/datasets 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/datasets/records 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/datasets/image?record_id=abc 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/experiments 
+[401] private anonymous (expect 401/unauthorized) ok=True        POST   /api/v1/experiments 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/experiments/abc 
+[401] private anonymous (expect 401/unauthorized) ok=True        POST   /api/v1/experiments/abc/select 
+[401] private anonymous (expect 401/unauthorized) ok=True        POST   /api/v1/questions 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/questions 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/questions/abc 
+[401] private anonymous (expect 401/unauthorized) ok=True        DELETE /api/v1/questions/abc 
+[401] private anonymous (expect 401/unauthorized) ok=True        GET    /api/v1/auth/me 
+[200] public anonymous (expect not 401)                          GET    /api/v1/health 
+[200] public anonymous (expect not 401)                          GET    /api/v1/auth/policy 
+[200] public token endpoint (expect 200)                         POST   /api/v1/auth/token 
+
+--- malformed Authorization headers on a private route ---
+[401] me with scheme Basic                                       GET    /api/v1/auth/me 
+[401] me with empty bearer                                       GET    /api/v1/auth/me 
+[401] me with bare token no scheme                               GET    /api/v1/auth/me 
+[200] me with Bearer with lowercase keyword                      GET    /api/v1/auth/me 
+
+--- OPTIONS preflight on a private route (AuthFilter.shouldNotFilter skips OPTIONS) ---
+[200] OPTIONS /api/v1/questions anonymous                        OPTIONS /api/v1/questions Allow=GET,HEAD,POST,OPTIONS
+
+====================================================================================================
+CRITERION 2 — email policy (POST /api/v1/auth/token)
+====================================================================================================
+[200] token 'zhang@stu.pku.edu.cn' (canonical student) OK        POST   /api/v1/auth/token code=None
+[200] token 'a.smith@stu.ucl.ac.uk' (canonical student .ac.uk) OK POST   /api/v1/auth/token code=None
+[200] token 'ZHANG@STU.PKU.EDU.CN' (uppercase) OK                POST   /api/v1/auth/token code=None
+[200] token 'zhang+phd@stu.pku.edu.cn' (plus addressing) OK      POST   /api/v1/auth/token code=None
+[200] token "o'brien@stu.pku.edu.cn" (apostrophe) OK             POST   /api/v1/auth/token code=None
+[200] token '  zhang@stu.pku.edu.cn  ' (surrounding whitespace) OK POST   /api/v1/auth/token code=None
+[200] token 'x@stu.example.edu' (edu at last label) OK           POST   /api/v1/auth/token code=None
+[403] token 'zhang@pku.edu.cn' (same campus, no student label) OK POST   /api/v1/auth/token code=ineligible_email
+[403] token 'a@stu.example.com' (student label but not education) OK POST   /api/v1/auth/token code=ineligible_email
+[200] token 'a@students.pku.edu.cn' (prefix-match subdomain 'students')  POST   /api/v1/auth/token code=None
+[200] token 'a@studentaffairs.pku.edu.cn' (prefix-match subdomain 'studentaffairs')  POST   /api/v1/auth/token code=None
+[200] token 'a@stupa.pku.edu.cn' (prefix-match subdomain 'stupa' (starts with stu))  POST   /api/v1/auth/token code=None
+[403] token 'a@xstu.pku.edu.cn' (label 'xstu' does not start with stu)  POST   /api/v1/auth/token code=ineligible_email
+[200] token 'a@stu.edu.com' (edu in last-2 position)             POST   /api/v1/auth/token code=None
+[200] token 'a@mail.stu.pku.edu.cn' (student label deeper) OK    POST   /api/v1/auth/token code=None
+[400] token 'a@stu.pku.edu.cn.' (trailing dot (FQDN root)) OK    POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@@stu.pku.edu.cn' (two @) OK                       POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@stu..pku.edu.cn' (empty domain label) OK          POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@stu.pku.edu.cn@evil.com' (two @ with evil domain) OK POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@127.0.0.1' (IPv4 literal) OK                      POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@[127.0.0.1]' (bracketed IPv4 literal) OK          POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@edu' (single label domain) OK                     POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@.stu.pku.edu.cn' (leading dot domain) OK          POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@-stu.pku.edu.cn' (label starting with hyphen) OK  POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@stu.pku.edu.c' (TLD shorter than 2) OK            POST   /api/v1/auth/token code=invalid_request
+[400] token 'zhаng@stu.pku.edu.cn' (cyrillic a homoglyph in local part) OK POST   /api/v1/auth/token code=invalid_request
+[200] token 'zhang@stu.pku.edu.cn\x00' (NUL control char) *** expected 400 *** POST   /api/v1/auth/token code=None
+[200] token 'zhang@stu.pku.edu.cn\n' (LF control char) *** expected 400 *** POST   /api/v1/auth/token code=None
+[400] token 'zhang@ѕtu.pku.edu.cn' (cyrillic s homoglyph in domain) OK POST   /api/v1/auth/token code=invalid_request
+[400] token 'ｚhang@stu.pku.edu.cn' (fullwidth z) OK              POST   /api/v1/auth/token code=invalid_request
+[403] token 'a@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.edu.cn' (63-char domain label (max)) *** expected 200 *** POST   /api/v1/auth/token code=ineligible_email
+[400] token 'a@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.edu.cn' (64-char domain label (too long)) OK POST   /api/v1/auth/token code=invalid_request
+[200] token 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@stu.pku.edu.cn' (64-char local part (max)) OK POST   /api/v1/auth/token code=None
+[400] token 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@stu.pku.edu.cn' (65-char local part (too long)) OK POST   /api/v1/auth/token code=invalid_request
+[400] token 'a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.edu.cn' (very long domain) OK POST   /api/v1/auth/token code=invalid_request
+[400] token 'abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb@stu.pku.edu.cn' (very long local part) OK POST   /api/v1/auth/token code=invalid_request
+[400] token '' (empty) OK                                        POST   /api/v1/auth/token code=invalid_request
+[400] token 'not-an-email' (no @) OK                             POST   /api/v1/auth/token code=invalid_request
+[400] token '@stu.pku.edu.cn' (empty local part) OK              POST   /api/v1/auth/token code=invalid_request
+[400] token 'zhang@' (empty domain) OK                           POST   /api/v1/auth/token code=invalid_request
+[400] token 'zhang@stu.pku.edu.cn:8080' (port in domain) OK      POST   /api/v1/auth/token code=invalid_request
+[400] token 'zhang@stu/pku.edu.cn' (slash in domain) OK          POST   /api/v1/auth/token code=invalid_request
+[400] token email is a number                                    POST   /api/v1/auth/token 
+[400] token email missing                                        POST   /api/v1/auth/token 
+[400] token email null                                           POST   /api/v1/auth/token 
+[400] token body is a JSON array                                 POST   /api/v1/auth/token 
+[400] token body is garbage                                      POST   /api/v1/auth/token 
+
+====================================================================================================
+CRITERION 3 — JWT verification (minted with the real secret, so forgeries are real)
+====================================================================================================
+valid token payload: {"iss": "puma", "sub": "zhang@stu.pku.edu.cn", "iat": 1790653534, "exp": 1793245534, "pol": "1ce80aa35379e2ae"}
+policy endpoint: {"require_education_domain": true, "student_label_prefixes": ["stu", "student"], "allowed_email_domains": [], "token_ttl_days": 30}
+[200] me [valid token (sanity, expect 200)]                      GET    /api/v1/auth/me code=None
+[401] me [signature last char flipped]                           GET    /api/v1/auth/me code=unauthorized
+[401] me [signature replaced with zeros]                         GET    /api/v1/auth/me code=unauthorized
+[200] me [payload re-signed for zhang@pku.edu.cn (ineligible)]   GET    /api/v1/auth/me code=None
+[401] me [payload edited, original signature kept]               GET    /api/v1/auth/me code=unauthorized
+[401] me [exp in the past]                                       GET    /api/v1/auth/me code=unauthorized
+[401] me [exp exactly now]                                       GET    /api/v1/auth/me code=unauthorized
+[401] me [exp in the past, signature valid]                      GET    /api/v1/auth/me code=unauthorized
+[401] me [iat 61s in the future]                                 GET    /api/v1/auth/me code=unauthorized
+[200] me [iat 59s in the future (inside 60s skew)]               GET    /api/v1/auth/me code=None
+[401] me [iat far in the future]                                 GET    /api/v1/auth/me code=unauthorized
+[401] me [policy fingerprint changed]                            GET    /api/v1/auth/me code=unauthorized
+[401] me [policy fingerprint empty]                              GET    /api/v1/auth/me code=unauthorized
+[401] me [missing exp (=> 0)]                                    GET    /api/v1/auth/me code=unauthorized
+[401] me [missing pol]                                           GET    /api/v1/auth/me code=unauthorized
+[401] me [missing sub]                                           GET    /api/v1/auth/me code=unauthorized
+[401] me [sub is a number]                                       GET    /api/v1/auth/me code=unauthorized
+[401] me [sub is an empty string]                                GET    /api/v1/auth/me code=unauthorized
+[401] me [iss is not puma]                                       GET    /api/v1/auth/me code=unauthorized
+[401] me [exp as a string]                                       GET    /api/v1/auth/me code=unauthorized
+[401] me [alg=none header, empty signature]                      GET    /api/v1/auth/me code=unauthorized
+[401] me [alg=none header, HS256 signature over new header]      GET    /api/v1/auth/me code=unauthorized
+[401] me [alg=HS512 header]                                      GET    /api/v1/auth/me code=unauthorized
+[401] me [header with extra field]                               GET    /api/v1/auth/me code=unauthorized
+[401] me [payload not JSON]                                      GET    /api/v1/auth/me code=unauthorized
+[401] me [payload is a JSON array]                               GET    /api/v1/auth/me code=unauthorized
+[401] me [two segments only]                                     GET    /api/v1/auth/me code=unauthorized
+[401] me [four segments]                                         GET    /api/v1/auth/me code=unauthorized
+[401] me [truncated token]                                       GET    /api/v1/auth/me code=unauthorized
+[401] me [empty string]                                          GET    /api/v1/auth/me code=unauthorized
+[401] me [dots only]                                             GET    /api/v1/auth/me code=unauthorized
+[401] me [valid signature over 5000-byte payload (over length cap)] GET    /api/v1/auth/me code=unauthorized
+[401] me [signature not base64url]                               GET    /api/v1/auth/me code=unauthorized
+[401] me [payload not base64url]                                 GET    /api/v1/auth/me code=unauthorized
+
+====================================================================================================
+CRITERION 4 — per-mailbox isolation
+====================================================================================================
+[201] A asks a question (expect 201) id=9f614660-70a8-4f5a-ad60-eb05ed45b928 POST   /api/v1/questions 
+[200] A history (expect own record)                              GET    /api/v1/questions 
+[200] A reads own record (expect 200 + marker)                   GET    /api/v1/questions/9f614660-70a8-4f5a-ad60-eb05ed45b928 leak=True
+[200] B history (expect empty, no marker)                        GET    /api/v1/questions leak=False id_present=False
+[200] B history offset=0 (expect empty, no marker)               GET    /api/v1/questions leak=False id_present=False
+[200] B history offset=1 (expect empty, no marker)               GET    /api/v1/questions leak=False id_present=False
+[200] B history offset=5 (expect empty, no marker)               GET    /api/v1/questions leak=False id_present=False
+[200] B history offset=100 (expect empty, no marker)             GET    /api/v1/questions leak=False id_present=False
+[200] B history offset=100000 (expect empty, no marker)          GET    /api/v1/questions leak=False id_present=False
+[404] B GET A's record (expect 404, no marker)                   GET    /api/v1/questions/9f614660-70a8-4f5a-ad60-eb05ed45b928 leak=False
+[404] B DELETE A's record (expect 404, no marker)                DELETE /api/v1/questions/9f614660-70a8-4f5a-ad60-eb05ed45b928 leak=False
+[200] A still reads own record after B's DELETE (expect 200)     GET    /api/v1/questions/9f614660-70a8-4f5a-ad60-eb05ed45b928 
+[404] B DELETE id='9F614660-70A8-4F5A-AD60-EB05ED45B928'         DELETE /api/v1/questions/9F614660-70A8-4F5A-AD60-EB05ED45B928 
+[404] B DELETE id='9f61466070a84f5aad60eb05ed45b928'             DELETE /api/v1/questions/9f61466070a84f5aad60eb05ed45b928 
+[404] B DELETE id='9f614660-70a8-4f5a-ad60-eb05ed45b928x'        DELETE /api/v1/questions/9f614660-70a8-4f5a-ad60-eb05ed45b928x 
+[400] B DELETE id='..'                                           DELETE /api/v1/questions/.. 
+[400] B DELETE id='%2e%2e'                                       DELETE /api/v1/questions/%2e%2e 
+[400] B GET path-traversal id                                    GET    /api/v1/questions/..%2f..%2fetc%2fpasswd 
+
+wrote evidence/independent-verifier/probe_backend.json (120 probes)

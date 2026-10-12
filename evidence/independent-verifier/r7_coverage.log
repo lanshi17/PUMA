@@ -1,0 +1,79 @@
+################ C1 --base 79bfab4（你主张 3/3）
+$ pipeline/.venv/bin/python tools/coverage_changed_lines.py --base 79bfab4
+基线：79bfab4
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+pipeline/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /mnt/data/Projects/Applications/Web/PUMA/pipeline/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+pipeline/.venv/lib/python3.12/site-packages/starlette/testclient.py:53
+  /mnt/data/Projects/Applications/Web/PUMA/pipeline/.venv/lib/python3.12/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 2 warnings in 6.28s
+改动行覆盖（SUBSTITUTED, sys.settrace，测试集 pipeline/tests/test_records_paging.py pipeline/tests/test_data.py）：命中 3/3
+rc=0
+
+################ C2 --base e5f7269（交付提交，应 vacuous）
+$ pipeline/.venv/bin/python tools/coverage_changed_lines.py --base e5f7269
+改动行覆盖（SUBSTITUTED，基线 e5f7269）：相对基线没有 pipeline/puma/app.py 的改动 → 无目标行，本层 vacuous（不构成覆盖证明）
+rc=0
+
+################ C3 不给 --base（今天走兜底，看基线是谁）
+$ pipeline/.venv/bin/python tools/coverage_changed_lines.py
+改动行覆盖（SUBSTITUTED，基线 6305f5346da3079253e0d8ba87073e222111b733）：相对基线没有 pipeline/puma/app.py 的改动 → 无目标行，本层 vacuous（不构成覆盖证明）
+rc=0
+
+################ C4 不存在 revision（应 rc=2）
+$ pipeline/.venv/bin/python tools/coverage_changed_lines.py --base deadbeefdeadbeef
+检查器故障：git diff 失败：fatal: bad revision 'deadbeefdeadbeef'
+rc=2
+
+################ C5 --self-test（负控）
+$ pipeline/.venv/bin/python tools/coverage_changed_lines.py --self-test
+负控：把 pipeline/puma/app.py:6（注释行）当作目标行，期望未命中
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+pipeline/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /mnt/data/Projects/Applications/Web/PUMA/pipeline/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+pipeline/.venv/lib/python3.12/site-packages/starlette/testclient.py:53
+  /mnt/data/Projects/Applications/Web/PUMA/pipeline/.venv/lib/python3.12/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 2 warnings in 6.30s
+改动行覆盖（SUBSTITUTED, sys.settrace，测试集 pipeline/tests/test_records_paging.py pipeline/tests/test_data.py）：命中 0/1
+  未命中 pipeline/puma/app.py:6
+负控通过：检查器确实会失败（已知坏例走得到失败路径）
+rc=0
+
+################ C6 --self-test --base deadbeef（负控是否仍依赖 diff）
+$ pipeline/.venv/bin/python tools/coverage_changed_lines.py --self-test --base deadbeefdeadbeef
+检查器故障：git diff 失败：fatal: bad revision 'deadbeefdeadbeef'
+rc=2
+
+################ C7 PUMA_COVERAGE_BASE=e5f7269（env 优先级）
+$ env PUMA_COVERAGE_BASE=e5f7269 pipeline/.venv/bin/python tools/coverage_changed_lines.py
+改动行覆盖（SUBSTITUTED，基线 e5f7269）：相对基线没有 pipeline/puma/app.py 的改动 → 无目标行，本层 vacuous（不构成覆盖证明）
+rc=0
+
+### C8 未跟踪的新生产文件（不 git add）
+$ git status --porcelain -- pipeline
+?? pipeline/puma/r7_untracked_probe.py
+$ git diff --name-only HEAD -- pipeline
+(以上为空 = git 看不见未跟踪文件)
+$ coverage_changed_lines.py --base HEAD
+改动行覆盖（SUBSTITUTED，基线 HEAD）：相对基线没有 pipeline/puma/app.py 的改动 → 无目标行，本层 vacuous（不构成覆盖证明）
+rc=0
+(探针已删)
+
+### C9 只改非生产文件 pipeline/tests/test_data.py（临时，立刻还原）
+$ coverage_changed_lines.py --base HEAD
+检查器故障：pipeline/ 下有改动（pipeline/tests/test_data.py）但被验证的生产文件里没有改动行 —— 边界写错了？
+rc=2
+还原校验：before=647f39a671105d2728c541496ce5e771e8025f57238f2759138e0447f430c3f5 after=647f39a671105d2728c541496ce5e771e8025f57238f2759138e0447f430c3f5 一致✅
+

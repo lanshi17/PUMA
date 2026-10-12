@@ -1,0 +1,14 @@
+  ✅ tools/capture_parse_inputs.py  8ef8355eb4346170
+  ✅ tools/citation_probe.py  e9a2f98cc253a183
+  ✅ tools/coverage_changed_lines.py  dec46f6596e83939
+  ✅ tools/evidence_fit_probe.py  148c2d8e1b475653
+  ✅ tools/gauntlet-api-sdk.sh  87851ce9a7cfc1c7
+  ✅ tools/gauntlet.sh  6ca9904902b6181b
+  ✅ tools/manual_mutants.py  4fb3993da52724a9
+  ✅ tools/mutants_api_sdk.py  205e9aaf2b37bccd
+  ✅ tools/mutate_contract_clause.py  f00cb4298f75b8ac
+  ✅ tools/mutate_parse_js.py  dfab477cbba85d99
+  ✅ tools/secret_scan.py  102e9972aac347ed
+  ✅ tools/source_state.py  018e2c3d58769436
+  ✅ tools/test_parse_js.mjs  a9a865d08a338a36
+13（13）个工具哈希全部一致 ✅

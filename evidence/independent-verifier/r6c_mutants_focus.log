@@ -1,0 +1,9 @@
+唯一性预检通过：2 个变异体，涉及 1 个文件
+MUT-BE-37    ✅ 杀死  [S27] 请求了 STARTTLS 却静默按明文投递（把传输安全降级成摆设）  例: SmtpMailSenderTest.startTlsIsRequiredWhenConfiguredAndNeverFallsBackToPlaintext, SmtpMailSenderTlsTest.aCertificateOutsideTheConfiguredTrustStoreIsRefused, SmtpMailSenderTlsTest.aTrustedCertificateForTheWrongNameIsRefusedBeforeAnyCredentialIsSent, SmtpMailSenderTlsTest.aTrustedCertificateForTheConnectedAddressIsAcceptedAndTheCodeIsDelivered  (11.9s)
+MUT-BE-38    ✅ 杀死  [S27] 配置了凭据却从不认证：需要 AUTH 的服务器上静默失败/被拒  例: SmtpMailSenderTlsTest.aTrustedCertificateForTheConnectedAddressIsAcceptedAndTheCodeIsDelivered, SmtpMailSenderTest.authenticatesWithBase64CredentialsWhenConfigured  (11.8s)
+
+还原自证：全部目标文件 sha256 与变异前一致 ✅
+还原后 backend 套件（mvn -o -B -f backend/pom.xml test）：✅ 全过
+
+手工变异：2/2 杀死，0 存活，0 编译失败
+报告：evidence/independent-verifier/r6c_mutation-report.json

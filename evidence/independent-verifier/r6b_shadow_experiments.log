@@ -1,0 +1,30 @@
+########## CASE rollback: 去掉 noRollbackFor ##########
+===== case=rollback =====
+  exit=1  totals=('9', '2', '0', '0')
+    FAILED: MailboxOwnershipTest.attemptBudgetIsChargedPerChallenge
+    FAILED: MailboxOwnershipTest.wrongCodesExhaustTheAttemptBudgetAndEvenTheRightCodeThenFails
+  (脚本退出码 0 ；0=按预期变红)
+
+########## CASE forget: 把整批删台账加回去 ##########
+===== case=forget =====
+  exit=1  totals=('7', '1', '0', '0')
+    FAILED: TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable
+  (脚本退出码 0 ；0=按预期变红)
+
+########## CASE dejti_alone: 只去掉 D3 载荷的 jti（源码不动） ##########
+===== case=dejti_alone =====
+  已从 D3 载荷里删掉 4 处 jti
+  exit=0  totals=('4', '0', '0', '0')
+  (脚本退出码 1 ；1=仍绿，符合预期)
+
+########## CASE dejti_mut15: 去 jti + MUT-BE-15（exp 类型检查失效）##########
+===== case=dejti_mut15 =====
+  已从 D3 载荷里删掉 4 处 jti
+  exit=0  totals=('4', '0', '0', '0')
+  (脚本退出码 1 ；1=仍绿 => 变异体存活 => 空断言机理属实)
+
+########## CASE pristine_mut15: 原样载荷 + MUT-BE-15 ##########
+===== case=pristine_mut15 =====
+  exit=1  totals=('4', '1', '0', '0')
+    FAILED: TokenServicePropertyTest.enforcesExpiryAndIssuedAtBoundariesInBothDirections:163->assertUnauthorized
+  (脚本退出码 0 ；0=变红 => 变异体被杀死)

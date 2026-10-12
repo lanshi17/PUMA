@@ -1,0 +1,25 @@
+=== 镜像探针：mode 写错/留空（我自己加的） ===
+################ mode='cod' + delivery=sink ################
+健康: 200   整份启动日志的 WARN 数: 0
+POST /auth/token {email}（不带 code）→ HTTP 200
+   响应: {"email":"stu1@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic3R1MUBzdHUucGt1LmVkdS5jbiIsImlhdCI6MTc5MDY3OTIyNCwiZXh
+POST /auth/challenge {email} → HTTP 400
+
+################ mode='' + delivery=sink ################
+健康: 200   整份启动日志的 WARN 数: 0
+POST /auth/token {email}（不带 code）→ HTTP 200
+   响应: {"email":"stu1@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic3R1MUBzdHUucGt1LmVkdS5jbiIsImlhdCI6MTc5MDY3OTIyOSwiZXh
+POST /auth/challenge {email} → HTTP 400
+
+################ mode='off' + delivery=sink ################
+健康: 200   整份启动日志的 WARN 数: 0
+POST /auth/token {email}（不带 code）→ HTTP 200
+   响应: {"email":"stu1@stu.pku.edu.cn","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwdW1hIiwic3ViIjoic3R1MUBzdHUucGt1LmVkdS5jbiIsImlhdCI6MTc5MDY3OTIzMywiZXh
+POST /auth/challenge {email} → HTTP 400
+
+################ mode='code' + delivery=sink ################
+健康: 200   整份启动日志的 WARN 数: 1
+POST /auth/token {email}（不带 code）→ HTTP 401
+   响应: {"detail":"A valid bearer token is required","code":"unauthorized","status":401}
+POST /auth/challenge {email} → HTTP 202
+

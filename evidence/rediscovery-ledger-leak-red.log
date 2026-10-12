@@ -1,0 +1,12 @@
+# RED 演练：把"整批删掉该邮箱台账行"的写法临时加回 RevocationStore.revokeAll
+# 目的：证明新用例 mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable
+#       确实承载这条不变量（而不是一条永远为绿的摆设）。
+# 命令：rm -rf backend/target && mvn -o -B -f backend/pom.xml test \
+#         -Dtest='TokenRevocationTest#mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable'
+# 结果：变红（且失败文案正是预期的那一句）。演练后已还原，源码与冻结修订一致。
+
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.718 s <<< FAILURE! -- in org.puma.auth.TokenRevocationTest
+[吊销后仍要能在账本里看到这些 jti，否则并发签发的那一枚会永久逃逸]
+[ERROR]   TokenRevocationTest.mailboxRevocationKeepsTheLedgerSoATokenIssuedInTheWindowStaysRevocable:144
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

@@ -1,0 +1,43 @@
+=== A. plain /api/v1 private routes without a token (control) ===
+[401] plain /api/v1/questions                              GET    /api/v1/questions                      '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] plain /api/v1/datasets                               GET    /api/v1/datasets                       '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] plain /api/v1/experiments                            GET    /api/v1/experiments                    '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] plain /api/v1/strategies                             GET    /api/v1/strategies                     '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] plain /api/v1/auth/me                                GET    /api/v1/auth/me                        '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+
+=== B. same routes with the '/api' prefix percent-encoded, no token ===
+[401] encoded /%61pi/v1/questions                          GET    /%61pi/v1/questions                    '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] encoded /%61pi/v1/datasets                           GET    /%61pi/v1/datasets                     '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] encoded /%61pi/v1/experiments                        GET    /%61pi/v1/experiments                  '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] encoded /%61pi/v1/strategies                         GET    /%61pi/v1/strategies                   '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] encoded /%61pi/v1/auth/me                            GET    /%61pi/v1/auth/me                      '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] encoded /%61pi/v1/datasets/records                   GET    /%61pi/v1/datasets/records             '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[200] encoded /%61pi/v1/health                             GET    /%61pi/v1/health                       '{"status":"ok","service":"puma-backend","pipeline":{"provider_configured":true,"strategies":["direct_vqa","rag'
+
+=== C. other prefix spellings that dodge the '/api/' prefix check ===
+[401] dodge /./api/v1/auth/me                              GET    /./api/v1/auth/me                      '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] dodge /./api/v1/questions                            GET    /./api/v1/questions                    '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] dodge /api/./v1/auth/me                              GET    /api/./v1/auth/me                      '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[400] dodge /%2fapi/v1/auth/me                             GET    /%2fapi/v1/auth/me                     '<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {'
+[400] dodge /api%2fv1%2fauth%2fme                          GET    /api%2fv1%2fauth%2fme                  '<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {'
+[401] dodge /%61%70%69/v1/auth/me                          GET    /%61%70%69/v1/auth/me                  '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[400] dodge /api/v1/auth/me%00                             GET    /api/v1/auth/me%00                     '<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {'
+[401] dodge /%61pi/v1/auth/me/                             GET    /%61pi/v1/auth/me/                     '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] dodge /%61pi//v1/auth/me                             GET    /%61pi//v1/auth/me                     '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+
+=== D. bad token on an encoded private route (bad tokens must always fail) ===
+[401] bad token /api/v1/auth/me                            GET    /api/v1/auth/me                        '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] bad token /%61pi/v1/auth/me                          GET    /%61pi/v1/auth/me                      '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+
+=== E. unauthenticated WRITE through the encoded prefix ===
+[401] POST encoded questions (anon write)                  POST   /%61pi/v1/questions                    '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+[401] GET encoded history (should show the record)         GET    /%61pi/v1/questions                    '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+    anonymous write stored id: None marker in history: False
+[401] POST encoded experiments (anon 202)                  POST   /%61pi/v1/experiments                  '{"detail":"A valid bearer token is required","code":"unauthorized","status":401}'
+
+=== F. is a real bearer required to READ the anonymous record back? ===
+
+=== G. control: an eligible user's token still works on the plain path ===
+[200] plain me with valid token                            GET    /api/v1/auth/me                        '{"email":"verify-student@stu.pku.edu.cn","authenticated":true,"policy":"1ce80aa35379e2ae"}'
+
+wrote evidence/independent-verifier/probe_bypass.json

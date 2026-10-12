@@ -1,0 +1,19 @@
+################ 影子（无主机名校验）wrong_name ################
+driver: RESULT=OK
+  tls=True negotiated=TLSv1.3
+  客户端发出的协议行数: 20
+  含 AUTH/MAIL 吗: True
+
+################ 影子（无主机名校验）correct_name ################
+driver: RESULT=OK
+  tls=True negotiated=TLSv1.3
+  客户端发出的协议行数: 20
+  含 AUTH/MAIL 吗: True
+
+################ 影子（无主机名校验）untrusted ################
+driver: RESULT=org.puma.api.ApiException :: mail delivery failed; no access code was sent
+  tls=False negotiated=None
+  handshake_error: SSLError: [SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] ssl/tls alert certificate unknown (_ssl.c:1081)
+  客户端发出的协议行数: 2
+  含 AUTH/MAIL 吗: False
+

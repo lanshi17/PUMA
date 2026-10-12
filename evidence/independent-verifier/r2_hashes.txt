@@ -1,0 +1,10 @@
+85883c209166bb69cc58871d6f3038e0c2a4a7e021c8867c0764bc8246addd3a  backend/src/main/java/org/puma/auth/AuthFilter.java
+a4ac6fed15602b347cc175ca675b0313c345e600c2bbe7995d8827a798642709  backend/src/main/java/org/puma/auth/TokenService.java
+79353232c40c315c7cf9355ba84441dc80f65d490148ff6d177f5501b41b3098  backend/src/main/java/org/puma/auth/AuthProperties.java
+1668b21cafb3e253984986df5dda784435a9f9f16c97bbdd50efb8574f00d761  backend/src/main/java/org/puma/auth/EmailPolicy.java
+9f7ad23998a48536a6a3ba886806abbbe5560be2cf513d51c34edfc7bdf527e5  sdk/java/src/main/java/org/puma/sdk/HttpTransport.java
+1300622b6cfc3edf1a2aba31579c31b485e6ab601f085e52cbb8859dcd15c3f5  backend/src/test/java/org/puma/auth/EncodedPathAuthBypassTest.java
+052c3b78a6b7021b4f20269a673e7284f56e2b0c0dc0321f68fccdba91fa5b6a  backend/src/test/java/org/puma/auth/TokenServicePropertyTest.java
+50b790362aeb038f73e776a187f3945a999f9cf781bd44d57d1ebc3bb7cb4d52  backend/src/test/java/org/puma/auth/EmailPolicyTest.java
+3beafdf9d6a40404f8a4f7a9e9f1ad87588c704d14af9a53723414fd6c989221  pipeline/puma/app.py
+334da40cdc4e68f09845159191fbd4351944f90948f950cb3a34424a1e644ce8  docs/openapi/puma-v1.json

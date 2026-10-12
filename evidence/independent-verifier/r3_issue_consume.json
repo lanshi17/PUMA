@@ -1,0 +1,133 @@
+[
+ {
+  "email": "zhang@stu.pku.edu.cn",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"zhang@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "  zhang@stu.pku.edu.cn  ",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"zhang@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "zhang+phd@stu.pku.edu.cn",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"zhang+phd@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "o'brien@stu.pku.edu.cn",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"o'brien@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "A.B@STU.PKU.EDU.CN",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"a.b@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "a@students.pku.edu.cn",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"a@students.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "a@stupa.pku.edu.cn",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"a@stupa.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "a@stu.edu.com",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"a@stu.edu.com\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "a@mail.stu.pku.edu.cn",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"a@mail.stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "x@stu.example.edu",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"x@stu.example.edu\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "a@xn--bcher-kva.edu",
+  "issuer": 403,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "user_1@sub.example.edu",
+  "issuer": 403,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "a@b.c",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "ü@stu.pku.edu.cn",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "\"a b\"@stu.pku.edu.cn",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "a@stu.pku.edu.cn.",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "a@-stu.pku.edu.cn",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "a@stu..pku.edu.cn",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ },
+ {
+  "email": "a@stu.pku.edu.cn\u0000",
+  "issuer": 200,
+  "consume": 200,
+  "ok": true,
+  "body": "{\"email\":\"a@stu.pku.edu.cn\",\"authenticated\":true,\"policy\":\"1ce80aa35379e2ae\"}"
+ },
+ {
+  "email": "a@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.edu",
+  "issuer": 400,
+  "consume": null,
+  "ok": true
+ }
+]

@@ -1,0 +1,2 @@
+lint 负控通过：故意坏样本被报 F401（检查器确实在看代码）
+All checks passed!
