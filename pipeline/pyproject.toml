@@ -2,6 +2,7 @@
 name = "puma-pipeline"
 version = "0.1.0"
 description = "Prenatal Ultrasound Multimodal Assistant research pipeline"
+license = "MIT"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "fastapi>=0.115,<1",

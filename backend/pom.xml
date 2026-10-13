@@ -12,6 +12,13 @@
   <version>0.1.0</version>
   <name>PUMA Backend</name>
   <description>Prenatal Ultrasound Multimodal Assistant business API</description>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
   <properties><java.version>21</java.version></properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>

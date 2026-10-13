@@ -12,6 +12,13 @@
   <version>0.1.0</version>
   <name>PUMA Java SDK</name>
   <description>Java client for the PUMA backend API. No Spring dependency at runtime.</description>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
 
   <properties>
     <java.version>21</java.version>
