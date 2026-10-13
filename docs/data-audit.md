@@ -162,6 +162,8 @@ v2 重验的 `tool_observation` 落盘（schema v2）使核对环节首次可解
 
 ### 外部基线与门限-精度谱（顶会导向补充，2026-09-12）
 
+> ⚠️ **本条已撤回（2026-10-12）**：下面的 `108.4 mm` 外部旗舰基线**无产物**。`data/experiments/runs/` 里 11 个 run 的模型全是 `qwen3.8-flash`，没有任何 run 用过 `qwen3.8-max-0902`；整个仓库（除本节外）与论文工作区都搜不到 `108.4`。按本仓库自己的口径（论文里的数字必须有产物、产物必须进论文），这条既不可复现也未进入当前论文——论文已改用 FETAL_PLANES_DB 外部队列（`gpt-6`，exact match 0.72）。原文保留在此仅供追溯，**不得再被引用为证据**。
+
 外部基线（可获 key 白名单内的非被测生态旗舰 `qwen3.8-max-0902`，直接看图、无工具、temperature 0、96 题全量）：**允许弃权组 96/96 全部弃权**；**强制作答组仅 3/96 给出数值且全部 >7 mm 错**（MAE 108.4 mm、最大 152 mm）。通用 VLM 在毫米级产前测量上无可用能力——「测量必须由确定性管线承担」获得独立于被测模型的外部佐证；局限：单外部模型（白名单限制），不构成对全部前沿 VLM 的覆盖。对照：交付配置 66/96、MAE 1.76、错答 1。
 
 交付 run 的门限-精度谱（工具值盲采纳口径）：coverage≥0.75 以下为平台（67 题、>7 mm 2 题——其一即模型诚实弃权而工具给出观测的大错题，模型弃权使其不进入端到端），cov≥1.0 收紧到 45 题 MAE 1.47 零错答。零改写性质在 best-of-6 下复验成立（采纳行答案与工具值分歧 0 行）；曲线数据支持把「选择性评估」从审稿弱点转述为门限-精度 Pareto 主图。经典方法对照点引用 HC18 challenge 公开榜（约 2–4 mm MAE、全集作答），与本管线选择性口径并置时必须注明作答率差异。
@@ -187,3 +189,35 @@ v2 重验的 `tool_observation` 落盘（schema v2）使核对环节首次可解
 工程验证包含 Range 续传、服务端忽略 Range 的正确覆盖处理、ZIP 路径与符号链接拒绝、未知测试金标准、否定/干扰选项误筛、HC18 同名文件分离、跨源文本及图像传递分组，以及本机真实 JSONL 的无活跃 split 泄漏检查。实际 Agent 效果必须通过已配置的真实模型 API 实验得出，数据准备没有生成任何虚构的模型效果或“最优框架”结论。
 
 选择与测试现状：既有唯一锁定 selection（v1.2 时代、`rag_vqa`）已在 v1.2 指纹下消耗过一次最终 test 运行；v1.3/v1.4 改变答案协议与指纹后按规则不可复用旧 selection，而 HC18 官方 test 无公开 gold、可评分 test 分区尚未补充新数据——在引入新未见测试集之前，`tool_vqa` 的最终测试评测无法执行，上文 B1/A2/A3 全部属于 validation 选优层证据，不构成外部测试分数。
+
+## 论文对齐与版本溯源（2026-10-12）
+
+论文工作区 `puma_paper/` ↔ 本仓库的一致性审计结论：
+
+- **论文数字都有产物、且能从仓库数据重算**：`puma_paper/analysis/audit_claims.py` exit 0（登记的 35 个值在 main/tmi/journal 三版都出现）；6 个确定性产物从 HEAD 代码 + 冻结数据重算与工作区冻结副本**逐字节一致**：`benchmark_table.json`、`sub50_breakdown.json`、`refreeze/tau_cost.json`、`gate_frontier.json`、`conic_roundtrip.json`、`refreeze/runs/fig_failures.json`（末项仅 CPU 路径一致，见下）。
+- **复现脚本已入库**：`paper/`（见其 `README.md`），是工作区 `puma_paper/analysis/**` 文本类文件与两处出图脚本的逐字节副本（39 文件 `MANIFEST.sha256`；未纳入的见该 README 的排除表）。数据与权重仍不入库（`data/`、`artifacts/` 被 `.gitignore` 覆盖）。
+- **协议版本漂移**：论文正文与下表全部 run 记录的是 v1.4 及更早；仓库 HEAD 的 `pipeline/puma/agent.py` 已声明 `puma-v1.5`（`e5f7269`，2026-09-30，重写 prompt：注入加固、答案形态规则、`parse_status`）。用 HEAD 重跑基准**不复现**论文那一批生成。run 记录里没有 commit 字段，`protocol` 是唯一能收窄代码版本的线索（v1.4 → `d7f3fbb..e5f7269^`）。
+
+run 溯源表（出自 `data/experiments/runs/*.json`）：
+
+| run | 协议 | 日期 | 策略 | limit |
+| --- | --- | --- | --- | --- |
+| c9e5490f | puma-v1.0 | 2026-09-06 | direct, rag, staged | 12 |
+| f4ce48dc | puma-v1.0 | 2026-09-06 | direct, rag, staged | 12 |
+| a5d9f101 | puma-v1.0 | 2026-09-07 | direct, rag, staged | 60 |
+| 6d89534e | puma-v1.1 | 2026-09-07 | direct, rag, staged | 60 |
+| f7c2813f | puma-v1.1 | 2026-09-08 | direct, rag, staged | 200 |
+| 0b63cadd | puma-v1.2 | 2026-09-09 | rag | 200 |
+| c68fc4f0 | puma-v1.2 | 2026-09-09 | rag | 200 |
+| 89d79bf1 | puma-v1.4 | 2026-09-11 | direct, rag, staged, tool | 200 |
+| 78dd9c56 | puma-v1.4 | 2026-09-12 | tool | 200 |
+| c3fa9a48 | puma-v1.4 | 2026-09-12 | tool | 200 |
+| 98364160 | puma-v1.4 | 2026-09-12 | tool | 200 |
+
+论文表 1 前四行来自 `89d79bf1`（唯一含 direct/rag/staged 的 run），交付行来自 `98364160`；两者都是 v1.4，与正文声明一致。
+
+其余两处已知偏差（同样记在 `paper/README.md`）：
+
+1. `refreeze/fig_failures.py` 会重跑分割模型，产物与设备相关——CPU 得 `recovered_hc_mm=51.65`（等于冻结值），CUDA 得 `51.61`；论文印 51.7 / 52 mm，差 0.04 mm 不动结论。
+2. 委员会 `Fleiss κ=0.931`（80 行非数值响应）只存在于 `puma_paper/analysis/PANEL_AUDIT.md` 的正文，没有机器可读产物；`54/66` 与 `18/80` 有产物（`analysis/panel/regpt-v1/*`）。
+
