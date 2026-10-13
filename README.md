@@ -4,6 +4,64 @@ Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数�
 
 本仓库不再包含 Web 前端：对外只有后端服务 **Spring Boot 4.1.1**（唯一入口），配套 **Java SDK**（`sdk/java/`，jar 形式），AI 与数据流水线为 **Python / FastAPI**。第一版通过兼容 OpenAI 的多模态 Chat Completions API 推理。GPU 不是启动依赖；本地模型微调尚未实现。
 
+## 项目概览
+
+仓库同时承载两条线，共用一份数据与代码：
+
+- **研究线**：在预注册划分上审计「工具接地测量」的选择性风险。论文、复现脚本、审计记录与已知偏差见 [paper/README.md](paper/README.md) 与[数据审计](docs/data-audit.md)。
+- **服务线**：把测量与问答做成只有后端的服务——Spring Boot 入口、Python 流水线、Java SDK。鉴权、令牌吊销、契约测试与红队证据见 [evidence/README.md](evidence/README.md)。
+
+术语与论文同口径：
+
+| 术语 | 含义 |
+| --- | --- |
+| HC | 胎儿头围：分割轮廓 → 椭圆拟合 → Ramanujan 周长 × pixel spacing，单位 mm |
+| 平面题 | 母胎超声切面分类，由 FETAL_PLANES_DB 标签构造 |
+| 完整度 `c` | 拟合中心周围 16 个角分箱中，被轮廓像素占据的比例 |
+| 门限 `τ` | 候选只有 `c ≥ τ` 才进入模型核对；原始 run 用 0.70 |
+| 允许区间 `[L, 450]` mm | 解剖学可测量范围，`L` 为下限；原始 run 用 25 mm，审计另测 50/55/70 mm |
+| 作答率 / 弃答 | 只有通过门限的观测才可能被作答，其余由模型诚实弃答；作答率因此是结果的一部分 |
+
+## 仓库结构
+
+| 路径 | 内容 | 入口 |
+| --- | --- | --- |
+| `backend/` | Spring Boot 服务，对外唯一入口，前缀 `/api/v1` | [服务说明](backend/README.md) · [接口约定](docs/api-contract.md) · [OpenAPI](docs/openapi/puma-v1.json) |
+| `sdk/java/` | Java SDK（jar 形式）：令牌获取与续期、重试、多部分上传、分页 | [SDK 用法](docs/sdk-java.md) |
+| `pipeline/` | Python：FastAPI 代理、Agent 策略、数据准备与分区、评分与重评分、CV 头围测量工具、实验管理器 | 命令见下文《数据准备》 |
+| `spec/` | 三份规格与测试夹具 | [仅后端交付](spec/SPEC-backend-only-api-sdk.md) · [证据适配](spec/SPEC-evidence-fit.md) · [令牌吊销与邮箱归属](spec/SPEC-token-revocation-mailbox-ownership.md) |
+| `docs/` | 数据审计、盲评协议、设计计划 | [数据审计](docs/data-audit.md) · [盲评协议](docs/blind-review-protocol.md) · [设计](docs/plans/2026-09-06-puma-design.md) · [实现计划](docs/plans/2026-09-06-puma-implementation.md) · [仅后端化计划](docs/plans/2026-09-25-backend-only-api-sdk.md) |
+| `evidence/` | 交付验证与红队审计链：gauntlet 13 层、变异体、源码冻结、独立验证者轮次 | [证据索引](evidence/README.md) |
+| `tools/` | 检查器：gauntlet、密钥扫描、变异工具、源码状态钉哈希 | `--help` |
+| `scripts/` | 端到端冒烟 | `scripts/smoke_api.py`、`scripts/sdk_smoke.java` |
+| `paper/` | 论文复现脚本与审计记录的版本化副本（不含数据与稿件） | [复现说明](paper/README.md) |
+| `data/` `artifacts/` `storage/` | **不入库**（`.gitignore`）：原始语料、预测与 run 记录、训练权重、业务数据库 | 目录清单见下文《数据准备》 |
+
+## 项目状态
+
+| 状态 | 项 |
+| --- | --- |
+| 已验证（服务侧） | 三套测试（Python / 后端 / SDK）、`make smoke` 端到端、gauntlet 13 层、变异体全杀、源码冻结可复算——逐项以 [evidence/CLOSURE-CHECKLIST.md](evidence/CLOSURE-CHECKLIST.md) 为准 |
+| 已验证（研究侧） | 论文数字都有产物、且能从仓库数据重算；`paper/analysis/audit_claims.py` exit 0，6 个确定性产物逐字节一致 |
+| 未实现 | VLM 本地微调；多租户隔离；前端（已移除，只留后端 + SDK） |
+| 未执行 | HC18 官方 test 无公开 gold，`tool_vqa` 的最终测试评测无法进行（现有结论都是 validation 选优层证据）；医师盲评未做，判定来自 AI 委员会 |
+| 受限 | `tool_vqa` 需要额外 torch 与自训练权重（不入库），开箱只能用其余三种策略；Agent 质量比较依赖你自己配置的多模态 API |
+| 在投 | 论文处于投稿/评审流程；仓库与论文有三处已知偏差（协议版本、出图设备相关、κ 无机器产物），见 [paper/README.md](paper/README.md) |
+
+## 常用任务
+
+| 命令 | 作用 |
+| --- | --- |
+| `make setup` | 安装 Python 依赖与 Java SDK |
+| `make pipeline` / `make backend` | 起 Python 流水线（:8000）/ Spring 服务（:8080） |
+| `make data` | 下载并准备数据（`puma_data bootstrap` = `download` + `prepare`；先跑 `catalog` 可只看来源清单） |
+| `make test` | 三套测试 |
+| `make smoke` | 端到端冒烟：真 SDK → 真后端 → 本地模型替身（无需真实供应商配置） |
+| `make build` | 打 SDK 与后端 jar |
+| `bash tools/gauntlet-api-sdk.sh` | 13 层交付闸门（后端与 SDK 线，约 12 分钟；逐层日志见 `evidence/gauntlet-logs/`） |
+| `python3 tools/secret_scan.py --scan <路径>` | 密钥扫描，交付边界内一次命中即失败 |
+| `bash tools/gauntlet.sh` | 证据适配线的分层重跑入口：离线层默认全跑，平台层需显式给 `appId`（会调用真模型，未给则记 SKIPPED 而非通过） |
+
 ## 启动
 
 需要 Java 21+、Maven、uv。已在本机 Java 25、Python 3.12 上进行验证。
@@ -271,15 +329,6 @@ uv run --project pipeline ruff check --config pipeline/pyproject.toml pipeline/p
 
 Python 测试覆盖图像安全、训练／测试隔离、供应商错误、预算、评分及实验冻结；模拟模型仅用于工程测试。Spring 测试使用真实 HTTP 本地替身验证 Python 调用和 H2 持久化，并用路由漂移测试守着 OpenAPI 契约。Java SDK 测试用本地桩服务覆盖令牌、重试与反序列化；`make smoke` 会让 SDK 真正跑一遍后端（Java 接口 → Python → 本地模型替身）。
 
-目录与协议：
-
-- [接口约定](docs/api-contract.md)
-- [OpenAPI 契约](docs/openapi/puma-v1.json)
-- [Java SDK](docs/sdk-java.md)
-- [已批准设计](docs/plans/2026-09-06-puma-design.md)
-- [实现计划](docs/plans/2026-09-06-puma-implementation.md)
-- [仅后端化改造计划](docs/plans/2026-09-25-backend-only-api-sdk.md)
-- [业务服务说明](backend/README.md)
-- [论文复现脚本](paper/README.md)（论文工作区 `puma_paper/analysis` 的版本化副本与 sha256 清单；数据、权重、稿件本体不入库）
+目录与协议：文档入口统一列在上文《仓库结构》表格里（接口约定与 OpenAPI 契约、Java SDK、三份规格、数据审计与盲评协议、证据索引、论文复现脚本、三份设计计划）。
 
 训练／验证／测试划分是为后续实验准备的数据产物，不意味着已完成模型参数训练。真实 Agent 质量比较需要你配置的多模态 API；本仓库的工程测试结果不能替代这一实验。
