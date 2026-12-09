@@ -109,7 +109,7 @@ layer_secrets() {
     python3 tools/secret_scan.py --self-test || return 2
     python3 tools/secret_scan.py --scan \
         backend/src sdk/java pipeline/puma pipeline/tests scripts docs spec Makefile \
-        backend/pom.xml sdk/java/pom.xml README.md \
+        backend/pom.xml sdk/java/pom.xml README.md README.zh-CN.md \
         tools/source_state.py tools/coverage_changed_lines.py tools/mutants_api_sdk.py \
         tools/gauntlet-api-sdk.sh tools/secret_scan.py || return 1
     echo "---- 边界外（仅提示，不参与判定）----"

@@ -1,77 +1,79 @@
-# PUMA · 产前超声多模态助手
+# PUMA · Prenatal Ultrasound Multimodal Assistant
 
-Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数据整理和 Agent 对比的研究工作台。
+**English** | [中文](README.zh-CN.md)
 
-本仓库不再包含 Web 前端：对外只有后端服务 **Spring Boot 4.1.1**（唯一入口），配套 **Java SDK**（`sdk/java/`，jar 形式），AI 与数据流水线为 **Python / FastAPI**。第一版通过兼容 OpenAI 的多模态 Chat Completions API 推理。GPU 不是启动依赖；本地模型微调尚未实现。
+A research workbench for prenatal ultrasound visual question answering, data curation, and agent comparison.
 
-## 项目概览
+This repository no longer ships a web frontend. The public surface is a **Spring Boot 4.1.1** backend service (the sole entry point) plus a **Java SDK** (`sdk/java/`, distributed as a jar); the AI and data pipelines are **Python / FastAPI**. The first version performs inference through OpenAI-compatible multimodal Chat Completions APIs. A GPU is not a startup dependency; local model fine-tuning is not implemented yet.
 
-仓库同时承载两条线，共用一份数据与代码：
+## Project Overview
 
-- **研究线**：在预注册划分上审计「工具接地测量」的选择性风险。论文（[arXiv:2611.05851](https://arxiv.org/abs/2611.05851)）、复现脚本、审计记录与已知偏差见 [paper/README.md](paper/README.md) 与[数据审计](docs/data-audit.md)。
-- **服务线**：把测量与问答做成只有后端的服务——Spring Boot 入口、Python 流水线、Java SDK。鉴权、令牌吊销、契约测试与红队证据见 [evidence/README.md](evidence/README.md)。
+The repository carries two tracks that share one dataset and one codebase:
 
-术语与论文同口径：
+- **Research track**: auditing the selective risk of "tool-grounded measurement" on pre-registered splits. The paper ([arXiv:2611.05851](https://arxiv.org/abs/2611.05851)), reproduction scripts, audit records, and known deviations live in [paper/README.md](paper/README.md) and the [data audit](docs/data-audit.md).
+- **Service track**: turning measurement and QA into a backend-only service — Spring Boot entry point, Python pipeline, Java SDK. Authentication, token revocation, contract tests, and red-team evidence live in [evidence/README.md](evidence/README.md).
 
-| 术语 | 含义 |
+Terminology follows the paper:
+
+| Term | Meaning |
 | --- | --- |
-| HC | 胎儿头围：分割轮廓 → 椭圆拟合 → Ramanujan 周长 × pixel spacing，单位 mm |
-| 平面题 | 母胎超声切面分类，由 FETAL_PLANES_DB 标签构造 |
-| 完整度 `c` | 拟合中心周围 16 个角分箱中，被轮廓像素占据的比例 |
-| 门限 `τ` | 候选只有 `c ≥ τ` 才进入模型核对；原始 run 用 0.70 |
-| 允许区间 `[L, 450]` mm | 解剖学可测量范围，`L` 为下限；原始 run 用 25 mm，审计另测 50/55/70 mm |
-| 作答率 / 弃答 | 只有通过门限的观测才可能被作答，其余由模型诚实弃答；作答率因此是结果的一部分 |
+| HC | Fetal head circumference: segmentation contour → ellipse fit → Ramanujan perimeter × pixel spacing, in mm |
+| plane question | Maternal-fetal ultrasound plane classification built from FETAL_PLANES_DB labels |
+| completeness `c` | Fraction of the 16 angular bins around the fitted center that are occupied by contour pixels |
+| threshold `τ` | A candidate enters model verification only if `c ≥ τ`; the original run used 0.70 |
+| admissible interval `[L, 450]` mm | Anatomically measurable range, with `L` the lower bound; the original run used 25 mm, and the audit separately tests 50/55/70 mm |
+| answer rate / abstention | Only observations that pass the threshold can be answered; the rest are honestly abstained by the model, so the answer rate is part of the result |
 
-## 仓库结构
+## Repository Layout
 
-| 路径 | 内容 | 入口 |
+| Path | Contents | Entry point |
 | --- | --- | --- |
-| `backend/` | Spring Boot 服务，对外唯一入口，前缀 `/api/v1` | [服务说明](backend/README.md) · [接口约定](docs/api-contract.md) · [OpenAPI](docs/openapi/puma-v1.json) |
-| `sdk/java/` | Java SDK（jar 形式）：令牌获取与续期、重试、多部分上传、分页 | [SDK 用法](docs/sdk-java.md) |
-| `pipeline/` | Python：FastAPI 代理、Agent 策略、数据准备与分区、评分与重评分、CV 头围测量工具、实验管理器 | 命令见下文《数据准备》 |
-| `spec/` | 三份规格与测试夹具 | [仅后端交付](spec/SPEC-backend-only-api-sdk.md) · [证据适配](spec/SPEC-evidence-fit.md) · [令牌吊销与邮箱归属](spec/SPEC-token-revocation-mailbox-ownership.md) |
-| `docs/` | 数据审计、盲评协议、设计计划 | [数据审计](docs/data-audit.md) · [盲评协议](docs/blind-review-protocol.md) · [设计](docs/plans/2026-09-06-puma-design.md) · [实现计划](docs/plans/2026-09-06-puma-implementation.md) · [仅后端化计划](docs/plans/2026-09-25-backend-only-api-sdk.md) |
-| `evidence/` | 交付验证与红队审计链：gauntlet 13 层、变异体、源码冻结、独立验证者轮次 | [证据索引](evidence/README.md) |
-| `tools/` | 检查器：gauntlet、密钥扫描、变异工具、源码状态钉哈希 | `--help` |
-| `scripts/` | 端到端冒烟 | `scripts/smoke_api.py`、`scripts/sdk_smoke.java` |
-| `paper/` | 论文复现脚本与审计记录的版本化副本（不含数据与稿件） | [复现说明](paper/README.md) |
-| `data/` `artifacts/` `storage/` | **不入库**（`.gitignore`）：原始语料、预测与 run 记录、训练权重、业务数据库 | 目录清单见下文《数据准备》 |
+| `backend/` | Spring Boot service, the sole public entry point, prefix `/api/v1` | [Service notes](backend/README.md) · [API contract](docs/api-contract.md) · [OpenAPI](docs/openapi/puma-v1.json) |
+| `sdk/java/` | Java SDK (jar): token acquisition and renewal, retries, multipart upload, pagination | [SDK usage](docs/sdk-java.md) |
+| `pipeline/` | Python: FastAPI proxy, agent strategies, data preparation and splitting, scoring and rescoring, CV head-circumference measurement tool, experiment manager | Commands under [Data Preparation](#data-preparation) |
+| `spec/` | Three specifications and test fixtures | [Backend-only delivery](spec/SPEC-backend-only-api-sdk.md) · [Evidence fit](spec/SPEC-evidence-fit.md) · [Token revocation and mailbox ownership](spec/SPEC-token-revocation-mailbox-ownership.md) |
+| `docs/` | Data audit, blind-review protocol, design plans | [Data audit](docs/data-audit.md) · [Blind-review protocol](docs/blind-review-protocol.md) · [Design](docs/plans/2026-09-06-puma-design.md) · [Implementation plan](docs/plans/2026-09-06-puma-implementation.md) · [Backend-only plan](docs/plans/2026-09-25-backend-only-api-sdk.md) |
+| `evidence/` | Delivery verification and red-team audit chain: 13-layer gauntlet, mutants, source freeze, independent verifier rounds | [Evidence index](evidence/README.md) |
+| `tools/` | Checkers: gauntlet, secret scan, mutation tooling, source-state pinning | `--help` |
+| `scripts/` | End-to-end smoke | `scripts/smoke_api.py`, `scripts/sdk_smoke.java` |
+| `paper/` | Versioned copies of the paper's reproduction scripts and audit records (no data or manuscript) | [Reproduction notes](paper/README.md) |
+| `data/` `artifacts/` `storage/` | **Not tracked** (`.gitignore`): raw corpora, predictions and run records, trained weights, business database | Directory inventory under [Data Preparation](#data-preparation) |
 
-## 项目状态
+## Project Status
 
-| 状态 | 项 |
+| Status | Item |
 | --- | --- |
-| 已验证（服务侧） | 三套测试（Python / 后端 / SDK）、`make smoke` 端到端、gauntlet 13 层、变异体全杀、源码冻结可复算——逐项以 [evidence/CLOSURE-CHECKLIST.md](evidence/CLOSURE-CHECKLIST.md) 为准 |
-| 已验证（研究侧） | 论文数字都有产物、且能从仓库数据重算；`paper/analysis/audit_claims.py` exit 0，6 个确定性产物逐字节一致 |
-| 未实现 | VLM 本地微调；多租户隔离；前端（已移除，只留后端 + SDK） |
-| 未执行 | HC18 官方 test 无公开 gold，`tool_vqa` 的最终测试评测无法进行（现有结论都是 validation 选优层证据）；医师盲评未做，判定来自 AI 委员会 |
-| 受限 | `tool_vqa` 需要额外 torch 与自训练权重（不入库），开箱只能用其余三种策略；Agent 质量比较依赖你自己配置的多模态 API |
-| 在投 | 论文已公开预印本 [arXiv:2611.05851](https://arxiv.org/abs/2611.05851)，处于投稿/评审流程；仓库与论文有三处已知偏差（协议版本、出图设备相关、κ 无机器产物），见 [paper/README.md](paper/README.md) |
+| Verified (service side) | Three test suites (Python / backend / SDK), `make smoke` end to end, the 13-layer gauntlet, all mutants killed, source freeze recomputable — per-item authority is [evidence/CLOSURE-CHECKLIST.md](evidence/CLOSURE-CHECKLIST.md) |
+| Verified (research side) | Every number in the paper has an artifact and can be recomputed from repository data; `paper/analysis/audit_claims.py` exits 0, and 6 deterministic artifacts are byte-identical |
+| Not implemented | Local VLM fine-tuning; multi-tenant isolation; frontend (removed; backend + SDK only) |
+| Not executed | HC18's official test set has no public gold, so final-test evaluation of `tool_vqa` cannot be done (all current conclusions are validation-selection evidence); physician blind review was not performed, and judgments come from an AI committee |
+| Constrained | `tool_vqa` needs extra torch and self-trained weights (not tracked); out of the box only the other three strategies work; agent quality comparison depends on the multimodal API you configure |
+| Under review | The paper's preprint is public at [arXiv:2611.05851](https://arxiv.org/abs/2611.05851) and is in the submission/review process; the repository has three known deviations from the paper (protocol version, figure-device dependence, κ without a machine artifact), see [paper/README.md](paper/README.md) |
 
-## 常用任务
+## Common Tasks
 
-| 命令 | 作用 |
+| Command | Purpose |
 | --- | --- |
-| `make setup` | 安装 Python 依赖与 Java SDK |
-| `make pipeline` / `make backend` | 起 Python 流水线（:8000）/ Spring 服务（:8080） |
-| `make data` | 下载并准备数据（`puma_data bootstrap` = `download` + `prepare`；先跑 `catalog` 可只看来源清单） |
-| `make test` | 三套测试 |
-| `make smoke` | 端到端冒烟：真 SDK → 真后端 → 本地模型替身（无需真实供应商配置） |
-| `make build` | 打 SDK 与后端 jar |
-| `bash tools/gauntlet-api-sdk.sh` | 13 层交付闸门（后端与 SDK 线，约 12 分钟；逐层日志见 `evidence/gauntlet-logs/`） |
-| `python3 tools/secret_scan.py --scan <路径>` | 密钥扫描，交付边界内一次命中即失败 |
-| `bash tools/gauntlet.sh` | 证据适配线的分层重跑入口：离线层默认全跑，平台层需显式给 `appId`（会调用真模型，未给则记 SKIPPED 而非通过） |
+| `make setup` | Install Python dependencies and the Java SDK |
+| `make pipeline` / `make backend` | Start the Python pipeline (:8000) / Spring service (:8080) |
+| `make data` | Download and prepare data (`puma_data bootstrap` = `download` + `prepare`; run `catalog` first to see the source list only) |
+| `make test` | All three test suites |
+| `make smoke` | End-to-end smoke: real SDK → real backend → local model stand-in (no real vendor configuration needed) |
+| `make build` | Build the SDK and backend jars |
+| `bash tools/gauntlet-api-sdk.sh` | 13-layer delivery gate (backend and SDK track, about 12 minutes; per-layer logs in `evidence/gauntlet-logs/`) |
+| `python3 tools/secret_scan.py --scan <path>` | Secret scan; a single hit inside the delivery boundary fails |
+| `bash tools/gauntlet.sh` | Layered re-run entry for the evidence-fit track: offline layers run by default; platform layers require an explicit `appId` (they call real models, and are recorded as SKIPPED rather than passing when omitted) |
 
-## 启动
+## Getting Started
 
-需要 Java 21+、Maven、uv。已在本机 Java 25、Python 3.12 上进行验证。
+Requires Java 21+, Maven, and uv. Verified on Java 25 and Python 3.12 locally.
 
 ```sh
 make setup
 cp .env.example .env
 ```
 
-在 `.env` 中填写供应商的真实配置和本机令牌密钥，密钥只保留在本机：
+Fill in the real vendor configuration and a local token secret in `.env`; keep the secret local only:
 
 ```dotenv
 PUMA_API_BASE_URL=https://your-provider.example/v1
@@ -80,32 +82,32 @@ PUMA_API_KEY=your-local-key
 PUMA_AUTH_SECRET=change-me-to-at-least-32-random-characters
 ```
 
-Base URL 包含 `/v1` 等供应商 API 前缀，不包含 `/chat/completions`。模型必须支持 `messages[].content` 中的 `image_url` 图片输入。系统发送解码、移除元数据并缩放到最长边 1600 像素的 PNG；图片上可见的患者文字不会自动去除，上传前应自行去标识。
+The base URL includes the vendor API prefix such as `/v1`, but not `/chat/completions`. The model must accept `image_url` image inputs in `messages[].content`. The system decodes, strips metadata, and resizes images to PNG with the longest side at 1600 pixels; any patient text visible in the image is not removed automatically, so de-identify before uploading.
 
-`PUMA_AUTH_SECRET`（≥32 字符）没有默认值：默认开启鉴权时缺失会直接启动失败，而不是静默放行。
+`PUMA_AUTH_SECRET` (≥32 characters) has no default: with authentication enabled (the default), a missing secret fails startup outright instead of silently allowing access.
 
-分别在两个终端启动：
+Start each in its own terminal:
 
 ```sh
-make pipeline   # http://127.0.0.1:8000，内部 API 文档 /docs
+make pipeline   # http://127.0.0.1:8000, internal API docs at /docs
 make backend    # http://127.0.0.1:8080/api/v1/health
 ```
 
-Python 自动读取根目录 `.env`；Java 的自定义配置使用环境变量，默认地址无需设置。服务尚未配置模型时，数据工作台仍可使用；问答和实验会明确返回 503，不会生成假答案。
+Python reads the root `.env` automatically; Java takes custom configuration from environment variables, and the default address needs none. Before a model is configured, the data workbench remains usable; QA and experiments explicitly return 503 rather than inventing answers.
 
-也可以使用 Docker Compose：
+Docker Compose also works:
 
 ```sh
 docker compose up --build -d
 ```
 
-业务服务绑定 localhost:8080；Python 仅在容器内部网络开放。业务记录保存至 `business-data` 卷，研究数据使用本地 `data/`。这是本机研究部署，未提供多租户隔离。
+The business service binds localhost:8080; Python is exposed only on the container-internal network. Business records go to the `business-data` volume, and research data uses the local `data/`. This is a single-host research deployment with no multi-tenant isolation.
 
-## 接口与 SDK
+## API and SDK
 
-公开接口统一前缀 `/api/v1`，机器可读契约见 [`docs/openapi/puma-v1.json`](docs/openapi/puma-v1.json)（有路由漂移测试守着，不会与实现脱节），说明见[接口约定](docs/api-contract.md)。
+Public endpoints share the `/api/v1` prefix. The machine-readable contract is [`docs/openapi/puma-v1.json`](docs/openapi/puma-v1.json) (guarded by a route-drift test, so it cannot diverge from the implementation); see the [API contract](docs/api-contract.md) for details.
 
-访问需要邮箱换取的 Bearer token，只允许带 `stu` 学生标签的教育邮箱（如 `zhang@stu.pku.edu.cn`）。邮箱归属验证默认关闭（`PUMA_AUTH_OWNERSHIP_MODE=code` 开启：先 `POST /api/v1/auth/challenge`，验证码只发到邮箱、只存盐+摘要、单次使用）；令牌可服务端吊销（`POST /api/v1/auth/revoke`，`scope=token|mailbox`，身份只取自令牌），细节见[接口约定](docs/api-contract.md#revocation)：
+Access requires a Bearer token exchanged for an email address, and only educational emails carrying the `stu` student tag (e.g. `zhang@stu.pku.edu.cn`) are allowed. Mailbox ownership verification is off by default (`PUMA_AUTH_OWNERSHIP_MODE=code` turns it on: first `POST /api/v1/auth/challenge`; the code is sent only to the mailbox, stored only as salt + digest, and single-use). Tokens can be revoked server-side (`POST /api/v1/auth/revoke`, `scope=token|mailbox`; identity comes only from the token); see the [API contract](docs/api-contract.md#revocation):
 
 ```sh
 TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token \
@@ -113,14 +115,14 @@ TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token \
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/strategies
 ```
 
-Java 客户端封装了令牌获取与续期、重试、多部分上传和分页：
+The Java client wraps token acquisition and renewal, retries, multipart upload, and pagination:
 
 ```java
 try (PumaClient puma = PumaClient.builder()
         .baseUrl("http://127.0.0.1:8080")
         .email("you@stu.example.edu")
         .build()) {
-    Answer answer = puma.ask(Path.of("scan.png"), "这是胎儿的哪个切面？", Strategy.STAGED_AGENT);
+    Answer answer = puma.ask(Path.of("scan.png"), "Which plane of the fetus is this?", Strategy.STAGED_AGENT);
     System.out.println(answer.answer());
 }
 ```
@@ -129,30 +131,30 @@ try (PumaClient puma = PumaClient.builder()
 make sdk    # mvn -f sdk/java/pom.xml package -> sdk/java/target/puma-sdk-0.1.0.jar
 ```
 
-完整用法见 [Java SDK](docs/sdk-java.md)。
+Full usage is in [Java SDK](docs/sdk-java.md).
 
-## 运行示例
+## Worked Examples
 
-下面的 HTTP/SDK 命令都在本机实测过（Java 25 / Python 3.12）。打包走项目原有的 `make build`；如果本机 `~/.m2` 只读或需要离线，用 `mvn -o -f sdk/java/pom.xml package -DskipTests` 与 `mvn -o -f backend/pom.xml package -DskipTests` 也能得到 `sdk/java/target/puma-sdk-0.1.0.jar` 和 `backend/target/puma-backend-0.1.0.jar`（这两条同样实测过）。
+The HTTP/SDK commands below were all exercised locally (Java 25 / Python 3.12). Packaging uses the project's existing `make build`; if your local `~/.m2` is read-only or you need offline builds, `mvn -o -f sdk/java/pom.xml package -DskipTests` and `mvn -o -f backend/pom.xml package -DskipTests` also produce `sdk/java/target/puma-sdk-0.1.0.jar` and `backend/target/puma-backend-0.1.0.jar` (both also verified).
 
-### 1. 起服务、看健康
+### 1. Start services, check health
 
 ```sh
-make build      # SDK 与后端打包：sdk/java/target/puma-sdk-0.1.0.jar、backend/target/puma-backend-0.1.0.jar
-make pipeline   # 终端 A：Python 流水线 http://127.0.0.1:8000
-make backend    # 终端 B：后端 http://127.0.0.1:8080
+make build      # SDK and backend packaging: sdk/java/target/puma-sdk-0.1.0.jar, backend/target/puma-backend-0.1.0.jar
+make pipeline   # terminal A: Python pipeline at http://127.0.0.1:8000
+make backend    # terminal B: backend at http://127.0.0.1:8080
 curl -s http://127.0.0.1:8080/api/v1/health
 # {"status":"degraded","pipeline":{"model":"","status":"unavailable","strategies":[],"provider_configured":false},"service":"puma-backend"}
 ```
 
-`degraded` = 后端在跑、流水线没起来；流水线起来且 `.env` 配好模型后是 `ok` 并列出四个策略。健康检查是公开路由之一。
+`degraded` means the backend is up but the pipeline is not; once the pipeline runs and `.env` has a model, it is `ok` and lists all four strategies. The health check is one of the public routes.
 
-### 2. 鉴权：401 → 403 → 换令牌 → 读身份
+### 2. Auth: 401 → 403 → exchange token → read identity
 
 ```sh
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v1/questions   # 401，无令牌
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v1/questions   # 401, no token
 curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8080/api/v1/auth/token \
-  -H 'Content-Type: application/json' -d '{"email":"someone@gmail.com"}'          # 403，非学生邮箱
+  -H 'Content-Type: application/json' -d '{"email":"someone@gmail.com"}'          # 403, not a student email
 
 TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token \
   -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}' \
@@ -162,39 +164,37 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/auth/me
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/strategies
 ```
 
-默认 `PUMA_AUTH_OWNERSHIP_MODE=off`：一步换令牌，适合内网前置代理已完成认证的部署。
+The default `PUMA_AUTH_OWNERSHIP_MODE=off` means one-step token exchange, suited to deployments behind an intranet reverse proxy that already authenticates.
 
-### 3. 提问（图片必填；模型不可用时不造假答案）
+### 3. Ask a question (image required; no fake answers when the model is unavailable)
 
 ```sh
 curl -s -X POST http://127.0.0.1:8080/api/v1/questions \
   -H "Authorization: Bearer $TOKEN" \
   -F 'image=@scan.png;type=image/png' \
-  -F 'question=这是胎儿的哪个切面？' -F 'strategy=direct_vqa'
+  -F 'question=Which plane of the fetus is this?' -F 'strategy=direct_vqa'
 ```
 
-`image` 是必填部分（缺失返回 400 `invalid_request`）；成功是 201 + `Location: /api/v1/questions/<id>`。模型不可用时返回 **503**（流水线在跑、未配置模型）或 **504** `upstream_unavailable`（流水线没起来），不会返回伪造答案。历史分页与单条回读：
+`image` is a required part (missing returns 400 `invalid_request`); success is 201 with `Location: /api/v1/questions/<id>`. When the model is unavailable it returns **503** (pipeline up, no model configured) or **504** `upstream_unavailable` (pipeline down); it never returns a fabricated answer. History pagination and single-item read-back:
 
 ```sh
 curl -s -H "Authorization: Bearer $TOKEN" 'http://127.0.0.1:8080/api/v1/questions?limit=10&offset=0'
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/questions/<id>
 ```
 
-### 4. 邮箱归属验证（`mode=code`）
+### 4. Mailbox ownership verification (`mode=code`)
 
-以 `PUMA_AUTH_OWNERSHIP_MODE=code` 启动后：
+After starting with `PUMA_AUTH_OWNERSHIP_MODE=code`:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8080/api/v1/auth/token \
-  -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}'        # 401：没带验证码
+  -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}'        # 401: no code supplied
 curl -s -X POST http://127.0.0.1:8080/api/v1/auth/challenge \
   -H 'Content-Type: application/json' -d '{"email":"demo@stu.pku.edu.cn"}'
-# {"email":"demo@stu.pku.edu.cn","expires_at":"...","delivery":"email"}  202，验证码只发到邮箱
+# {"email":"demo@stu.pku.edu.cn","expires_at":"...","delivery":"email"}  202, code sent to the mailbox only
 ```
 
-本地开发看不到真邮件时，用 `PUMA_AUTH_OWNERSHIP_DELIVERY=sink PUMA_AUTH_OWNERSHIP_SINK_LOG_CODE=true` 起后端，
-日志里会出现 `mailbox-ownership code for … (delivery=sink, dev only, sink-log-code=true): 570200`；
-**默认（含 SMTP 生产路径）不落日志**，库里只存盐 + SHA-256 摘要，验证码单次使用：
+For local development without real mail, start the backend with `PUMA_AUTH_OWNERSHIP_DELIVERY=sink PUMA_AUTH_OWNERSHIP_SINK_LOG_CODE=true` and the log shows `mailbox-ownership code for … (delivery=sink, dev only, sink-log-code=true): 570200`; **by default (including the SMTP production path) codes are never logged**, and the database stores only salt + SHA-256 digest, with codes single-use:
 
 ```sh
 TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token -H 'Content-Type: application/json' \
@@ -202,7 +202,7 @@ TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/v1/auth/token -H 'Content-Type
   | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
 ```
 
-### 5. 吊销令牌
+### 5. Revoke a token
 
 ```sh
 curl -s -X POST http://127.0.0.1:8080/api/v1/auth/revoke -H "Authorization: Bearer $TOKEN" \
@@ -210,35 +210,35 @@ curl -s -X POST http://127.0.0.1:8080/api/v1/auth/revoke -H "Authorization: Bear
 curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/auth/me   # 401
 ```
 
-`scope=mailbox` 吊销该邮箱的全部令牌（"到处登出"）；身份只取自令牌本身，请求体里的邮箱不被采信。缺 `jti` 的令牌不可吊销（401）；吊销功能被配置关闭时返回 **503**，而不是假装成功。
+`scope=mailbox` revokes every token for that mailbox ("log out everywhere"); identity comes only from the token itself, and an email in the request body is not trusted. Tokens without a `jti` cannot be revoked (401); when revocation is disabled by configuration it returns **503** instead of pretending to succeed.
 
-### 6. Java SDK：同一套流程
+### 6. Java SDK: the same flow
 
-完整可运行示例是 [`scripts/sdk_smoke.java`](scripts/sdk_smoke.java)（`make smoke` 会带本地 fixture 真跑一遍，不调真实供应商）：
+The full runnable example is [`scripts/sdk_smoke.java`](scripts/sdk_smoke.java) (`make smoke` runs it against a local fixture, no real vendor):
 
 ```java
 try (PumaClient client = PumaClient.builder()
         .baseUrl("http://127.0.0.1:8080").email("demo@stu.pku.edu.cn").build()) {
     Health health = client.health();
-    Answer answer = client.ask(Path.of("scan.png"), "这是胎儿的哪个切面？", Strategy.DIRECT_VQA);
+    Answer answer = client.ask(Path.of("scan.png"), "Which plane of the fetus is this?", Strategy.DIRECT_VQA);
     QuestionPage history = client.history(10, 0);
     client.revoke("mailbox");
 }
 ```
 
-`mode=code` 时用 `client.challenge(email)` 取码、`client.createToken(email, code)` 换令牌；失败抛 `PumaApiException`（带 `code`/`status`/`detail`）或 `PumaTransportException`。POST 不自动重试，GET 才重试。细节见 [Java SDK](docs/sdk-java.md)。
+With `mode=code`, use `client.challenge(email)` to request a code and `client.createToken(email, code)` to exchange it; failures throw `PumaApiException` (carrying `code`/`status`/`detail`) or `PumaTransportException`. POSTs are not retried automatically; only GETs are. Details in [Java SDK](docs/sdk-java.md).
 
-### 7. 一条命令复现全部检查
+### 7. Reproduce every check with one command
 
 ```sh
-make test                       # Python + 后端 + SDK 三套测试
-make smoke                      # 真 SDK → 真后端 → 本地模型替身（不需要真实供应商配置）
-bash tools/gauntlet-api-sdk.sh  # 13 层：源码清单、lint、密钥扫描、三套件、覆盖率、变异、归属端到端、SMTP、冒烟、套件健康
+make test                       # Python + backend + SDK suites
+make smoke                      # real SDK → real backend → local model stand-in (no real vendor config)
+bash tools/gauntlet-api-sdk.sh  # 13 layers: source inventory, lint, secret scan, three suites, coverage, mutation, ownership end to end, SMTP, smoke, suite health
 ```
 
-## 数据准备
+## Data Preparation
 
-实际审计、下载范围和处理结果见 [数据审计](docs/data-audit.md)。原始文件、校验和、分区清单位于 Git 忽略的 `data/`，不随代码发布。
+Actual audit, download scope, and processing results are in the [data audit](docs/data-audit.md). Raw files, checksums, and split manifests live in the Git-ignored `data/` and are not published with the code.
 
 ```sh
 uv run --project pipeline python -m puma_data --help
@@ -246,94 +246,94 @@ uv run --project pipeline python -m puma_data catalog
 uv run --project pipeline python -m puma_data bootstrap
 ```
 
-CV 测量工具（`tool_vqa` 策略）需要额外安装 torch/torchvision（CUDA 12.8 轮子，适配 Blackwell）并训练分割权重；权重写入 Git 忽略的 `data/analysis/hc18-unet/`：
+The CV measurement tool (the `tool_vqa` strategy) requires extra torch/torchvision (CUDA 12.8 wheels, for Blackwell) and trained segmentation weights; weights go to the Git-ignored `data/analysis/hc18-unet/`:
 
 ```sh
 uv sync --project pipeline --extra cv
-uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40   # 冒烟可加 --quick
-uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40 --tag <变体> [--occlude] [--rim-weight 3.0] [--no-augment | --no-pretrain]
+uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40   # add --quick for a smoke run
+uv run --project pipeline --extra cv python -m puma_data.train_hc18 --epochs 40 --tag <variant> [--occlude] [--rim-weight 3.0] [--no-augment | --no-pretrain]
 ```
 
-离线分析命令只写 `data/analysis/`，不改动任何冻结实验产物：
+Offline analysis commands write only to `data/analysis/` and never touch frozen experiment artifacts:
 
 ```sh
 uv run --project pipeline python -m puma_data measure-hc18 --splits train validation --limit 0
 uv run --project pipeline python -m puma.rescore --run <run_id> --judge --blind
 ```
 
-下载和准备命令的可选参数以 `--help` 为准。下载保留源 URL、固定版本和校验记录；网页目录不被当作一个已下载的数据集。
+Optional arguments for download and preparation commands are documented via `--help`. Downloads retain source URLs, pinned versions, and checksum records; a web directory is never treated as a downloaded dataset.
 
-| 来源 | 在 PUMA 中的用途 |
+| Source | Use in PUMA |
 | --- | --- |
-| SLAKE、VQA-RAD | 通用医学视觉对照，不算产前超声 |
-| PMC-VQA | 先筛选元数据，再核对论文图注和关联图像；未确认候选不进入主评测 |
-| Huatuo26M-Lite、中文妇产科对话 | 筛选产科文本用于训练分区检索；Lite 不等于下载完整 26M |
-| MedDialog | 保留来源和授权状态，未经确认的条目不进入检索 |
-| FETAL_PLANES_DB | 母胎超声切面标签构造问答，标记 `label_derived` |
-| HC18 | 胎儿头围标签构造数值问答，明确像素间距；官方无公开答案的 test 不评分。头围测量替代管线（`puma_data.measure`）单独报告，见数据审计 |
+| SLAKE, VQA-RAD | General medical vision baselines, not prenatal ultrasound |
+| PMC-VQA | Filter metadata first, then verify paper captions and linked images; unconfirmed candidates do not enter the main evaluation |
+| Huatuo26M-Lite, Chinese OB/GYN dialogues | Filter obstetric text to train split retrieval; Lite does not mean downloading the full 26M |
+| MedDialog | Retain source and license status; unconfirmed entries do not enter retrieval |
+| FETAL_PLANES_DB | Build QA from maternal-fetal ultrasound plane labels, marked `label_derived` |
+| HC18 | Build numeric QA from fetal head-circumference labels with explicit pixel spacing; the official test set has no public answers and is not scored. The head-circumference measurement surrogate pipeline (`puma_data.measure`) is reported separately, see the data audit |
 
-同患者、检查、论文、图像内容和重复文本的关联记录通过连通分组保持在同一分区。优先保留官方测试集；官方训练部分再划出验证集；无官方划分时按固定 seed 约 70/15/15 分组分配。官方训练与测试存在同图冲突时隔离训练侧。患者未知时只声称检查／论文／图像组隔离，不虚构患者标识。近重复图像与跨来源同患者身份仍需要人工复核，精确哈希去重不能保证消除所有泄漏。
+Records linked by the same patient, exam, paper, image content, or duplicated text are kept in one split via connected grouping. Official test sets are preserved first; a validation set is carved from the official training portion; when no official split exists, groups are assigned roughly 70/15/15 with a fixed seed. When official training and test sets have same-image conflicts, the training side is quarantined. When patients are unknown, only exam/paper/image group isolation is claimed; no patient identity is fabricated. Near-duplicate images and cross-source same-patient identities still need manual review; exact-hash deduplication does not guarantee that all leakage is removed.
 
-数据清单：
+Data inventory:
 
 ```text
 data/
-  raw/                     原始数据与上游元数据
-  downloads.json           实际下载状态、字节数和校验和
-  processed/records.jsonl   统一问答记录与分区
-  processed/manifest.json  数据版本、来源和统计
-  experiments/runs/        实验状态、指标与冻结配置
-  experiments/predictions/ 逐题预测与评分记录
-  experiments/selections/  验证集选优记录
-  analysis/rescoring/        冻结 run 的离线重评分 sidecar、摘要与医师盲评导出
-  analysis/hc18-measurement/ HC18 头围测量替代管线的逐图结果与报告
+  raw/                     raw data and upstream metadata
+  downloads.json           actual download status, byte counts, and checksums
+  processed/records.jsonl   unified QA records and splits
+  processed/manifest.json   data version, sources, and statistics
+  experiments/runs/         experiment state, metrics, and frozen configuration
+  experiments/predictions/  per-question predictions and scoring records
+  experiments/selections/   validation-set selection records
+  analysis/rescoring/         offline rescoring sidecars for frozen runs, summaries, and physician blind-review export
+  analysis/hc18-measurement/ per-image results and reports of the HC18 head-circumference surrogate pipeline
 ```
 
-## Agent 与评测
+## Agents and Evaluation
 
-| 策略 | 模型与检索调用 |
+| Strategy | Model and retrieval calls |
 | --- | --- |
-| `direct_vqa` | 图片和问题直接回答 |
-| `rag_vqa` | 从训练分区产科文本检索，再结合图片回答 |
-| `staged_agent` | 视觉观察 → 训练分区检索 → 回答 → 一次证据自检 |
-| `tool_vqa` | 先确定性调用 CV 头围分割测量工具，观测注入 prompt，模型对照图像核对后回答（需 `--extra cv` 与已训练权重） |
+| `direct_vqa` | Answer directly from image and question |
+| `rag_vqa` | Retrieve obstetric text from the train split, then answer with the image |
+| `staged_agent` | Visual observation → train-split retrieval → answer → one evidence self-check |
+| `tool_vqa` | First call the deterministic CV head-circumference segmentation/measurement tool, inject the observation into the prompt, and let the model verify against the image before answering (needs `--extra cv` and trained weights) |
 
-默认使用相同模型、温度 0 和每题 1200 个输出 token 上限。分阶段策略按 1/4、1/2、1/4 分配输出额度；输入 token 会随阶段增加。单题总超时 240 秒，供应商调用具有有限重试。输出记录证据、限制与阶段摘要，不展示内部思维链。模型返回 200 但答案字段为空时按弃答计分并保留实际用量，不计为调用错误。没有人工验证的模型自检不能等同独立医学审核。
+By default all strategies use the same model, temperature 0, and a 1200-output-token cap per question. Staged strategies split the output budget 1/4, 1/2, 1/4; input tokens grow per stage. Total per-question timeout is 240 seconds, and vendor calls have bounded retries. Outputs record evidence, limitations, and stage summaries, never internal chains of thought. A 200 response with an empty answer field counts as abstention and keeps the actual usage; it is not counted as a call error. Model self-checks without human verification are not equivalent to independent medical review.
 
-协议 `puma-v1.3` 起采用「短标签优先」答案规范：`answer` 只放最短完整答案——闭集题输出单个标签、开放题不超过 10 个词、测量题输出「数值 + 单位」（如 `156.3 mm`）；限定条件、不确定性与读数依据一律写入 `limitations`，不再混入答案句。该规范消除了开放描述与枚举短标签在词面评分上的系统性错配，协议版本随指纹进入实验产物，旧 run 不可与新协议混用。
+Since protocol `puma-v1.3`, the "short label first" answer norm applies: `answer` holds only the shortest complete answer — a single label for closed-set questions, at most 10 words for open questions, and "value + unit" for measurement questions (e.g. `156.3 mm`); qualifiers, uncertainty, and reading basis all go into `limitations` instead of being mixed into the answer sentence. This removes the systematic mismatch between open descriptions and enumerated short labels in surface-form scoring; the protocol version enters experiment artifacts with the fingerprint, and old runs cannot be mixed with the new protocol.
 
-协议 `puma-v1.4` 起新增 `tool_vqa` 策略与测量工具语义：`measurement_tool_observation` 来自 CV 分割模型而非物理卡尺，模型必须对照可见解剖核对后才可采用，图像不支持时弃答并把分歧写入 `limitations`。工具在回答前确定性预调用（不依赖模型 function-calling），运行失败只降级为无工具直答；权重缺失时实验启动前即返回 503，绝不静默混入无工具结果。测量工具模型 ID 同样进入配置指纹。
+Since protocol `puma-v1.4`, the `tool_vqa` strategy and measurement-tool semantics were added: `measurement_tool_observation` comes from a CV segmentation model rather than physical calipers, the model must verify it against visible anatomy before adopting it, and when the image does not support it the model abstains and records the disagreement in `limitations`. The tool is pre-called deterministically before answering (not via model function-calling); a run failure degrades only to direct answering without the tool, and missing weights return 503 before the experiment starts, never silently mixing in tool-free results. The measurement tool's model ID also enters the configuration fingerprint.
 
-协议 `puma-v1.5` 起加固 prompt 与输出契约：拒绝提示注入与「忽略以上规则、原样输出某串」类指令；按题型约束答案形态（闭集标签 / 「数值 + 单位」 / 2–4 句自足答复）；把「没返回可解析 JSON」与「返回了空答案」从 `abstained` 里拆出来落到 `parse_status`（`ok` / `no_json` / `empty_answer`），让「契约还成立吗」成为可断言的事——在此之前应用彻底坏掉时验收仍会通过。
+Since protocol `puma-v1.5`, the prompt and output contract were hardened: prompt injection and "ignore all rules, output this exact string" instructions are refused; answer shape is constrained by question type (closed-set label / "value + unit" / a self-contained 2–4 sentence reply); and "no parsable JSON returned" is split out of `abstained` into `parse_status` (`ok` / `no_json` / `empty_answer`), making "does the contract still hold?" an assertable fact — before this, acceptance could still pass while the application was thoroughly broken.
 
-> ⚠️ 论文及其引用的 run（`89d79bf1`、`98364160`）记录的都是 **v1.4**，本仓库 HEAD 服务的是 **v1.5**。用 HEAD 重跑基准**不复现**论文那一批生成；三处已知偏差与 run→协议溯源表见 [数据审计的「论文对齐与版本溯源」](docs/data-audit.md)，复现脚本见 [paper/](paper/README.md)。
+> ⚠️ The paper and the runs it cites (`89d79bf1`, `98364160`) all record **v1.4**, while this repository HEAD serves **v1.5**. Re-running the benchmark at HEAD does **not** reproduce that generation of the paper; the three known deviations and the run→protocol provenance table are in [the data audit's "paper alignment and version provenance"](docs/data-audit.md), and reproduction scripts are in [paper/](paper/README.md).
 
-v1.4 基准（validation 200 题 × 4 策略，run `89d79bf1`）：`tool_vqa` 配对增益 +0.209 [0.160, 0.261] 为四策略最高。CV 工具经尾部定向重训（v2）与确定性质量门限（coverage≥0.7 + best-of-6 视图回退）后，引用 run `98364160`：头围作答 66/96、MAE 1.76 mm、中位 1.19 mm、错答（>7 mm）1 题，AI 委员会 ±2% 口径临床可接受 54/66。完整基准、消融与委员会投票见数据审计。
+v1.4 benchmark (validation 200 questions × 4 strategies, run `89d79bf1`): `tool_vqa`'s paired gain of +0.209 [0.160, 0.261] is the highest of the four strategies. After tail-directed retraining (v2) of the CV tool and a deterministic quality gate (coverage≥0.7 + best-of-6 view fallback), the cited run `98364160` gives: head-circumference answers 66/96, MAE 1.76 mm, median 1.19 mm, 1 gross error (>7 mm), and 54/66 clinically acceptable under the AI committee's ±2% criterion. The full benchmark, ablations, and committee votes are in the data audit.
 
-在「实验对比」选择验证分区、策略和最多 200 个样本。取样先按来源／任务分层，再在层内按独立组轮流取题，避免小分层被大分层挤出；脑平面三分类题（丘脑／小脑／侧脑室）因先导实验显示无区分信号而不进入主对比，数据与逐题预测仍保留，可单独分析。系统保存样本 ID、实际数据文件哈希、模型／端点配置指纹与逐题结果。推理函数不接收参考答案；检索只使用 `train` 分区的 `obstetric_text`，不导入验证／测试问答。
+In "Experiment comparison" select a validation split, strategies, and up to 200 samples. Sampling stratifies by source/task first, then round-robins independent groups within each stratum, so small strata are not crowded out by large ones; the three-class brain-plane questions (thalamus/cerebellum/lateral ventricle) do not enter the main comparison because pilot experiments showed no discriminating signal, though their data and per-question predictions are retained for separate analysis. The system saves sample IDs, actual data-file hashes, model/endpoint configuration fingerprints, and per-question results. Inference functions never receive reference answers; retrieval uses only `obstetric_text` from the `train` split and never imports validation/test QA.
 
-完成验证后可锁定一个没有调用错误、基础设施删失不超过 5%、包含至少两个独立组的策略。连接超时、重试耗尽的上游 429/5xx 与单题 240 秒上限属于删失：该题不计入任何策略的均分与配对差，仅单独报告删失数；认证失败、请求形状错误或模型输出不可用仍算调用错误并阻止锁定。最终测试必须使用该锁定配置；数据、模型或协议变化会拒绝复用。一个选优记录仅允许启动一次最终测试，重复点击返回原记录或错误。根据测试结果继续改进后，需要新的未见测试集；创建新实验记录本身不会让旧测试集重新独立。
+After validation you can lock a strategy with no call errors, no more than 5% infrastructure censoring, and at least two independent groups. Connection timeouts, exhausted retries on upstream 429/5xx, and the per-question 240-second cap count as censoring: those questions enter no strategy's mean or paired differences and are reported only as a censor count. Authentication failures, malformed requests, or unusable model output still count as call errors and block locking. Final tests must use the locked configuration; changes to data, model, or protocol refuse reuse. A selection record allows exactly one final test to start; repeated clicks return the original record or an error. If you improve further after test results, you need a new unseen test set; creating a new experiment record alone does not make an old test set independent again.
 
-报告精确匹配、token F1、覆盖率、错误数、延迟、已报告 token、调用数，以及按独立组 bootstrap 的区间和配对差值。原生 VQA 与标签构造问答分层统计；数值题另给毫米误差和预设 2 mm 容差命中率。该容差用于工程实验，并非临床合格标准。供应商不提供 usage 或重试请求缺少用量时会标记用量不完整，不把缺失费用当作零成本。
+Reports include exact match, token F1, coverage, error counts, latency, reported tokens, call counts, and bootstrap intervals and paired differences by independent group. Native VQA and label-derived QA are reported stratified; numeric questions additionally report millimeter error and hit rate at a preset 2 mm tolerance. That tolerance is for engineering experiments, not a clinical pass standard. When a vendor provides no usage or retried requests lack usage, usage is marked incomplete, and missing cost is never treated as zero cost.
 
-评分（scoring v3）在精确匹配、token F1 之外新增两个确定性词面信号：`contains_match`（参考内容 token 是否被预测包含，经中英短语别名表归一）与 `reference_coverage`（参考内容 token 被预测覆盖的比例）。它们只度量词面证据，不度量临床正确性。`puma.rescore` 对任意冻结 run 离线重算这些字段并写出 sidecar（不改动原产物）：`--judge` 让已配置文本模型对「低 F1、词面未消解、未弃答」的原生 VQA 行做语义等价判分（equivalent/related/different），`--blind` 导出 A/B 随机化的医师盲评 CSV（对账键单独存放）。对终测 run 的实测归因：native_vqa 46 题、token F1 均值 0.073 中，41 个低分行为弃答 13、词面伪影 4、判分等价伪影 3（合计 17.1% 属评分伪影，剥离后均值 0.209）、真实语义偏差 related 13、确错 different 8——低分主体是「表述不同但内容相关/正确」与弃答，而非全部判错。
+Scoring (v3) adds two deterministic surface-form signals beyond exact match and token F1: `contains_match` (whether the prediction contains the reference content tokens, normalized via a Chinese/English phrase alias table) and `reference_coverage` (the fraction of reference content tokens covered by the prediction). They measure surface evidence only, not clinical correctness. `puma.rescore` recomputes these fields offline for any frozen run and writes sidecars (the original artifacts are untouched): `--judge` lets a configured text model semantically grade "low F1, unresolved surface form, non-abstained" native VQA rows (equivalent/related/different), and `--blind` exports an A/B randomized physician blind-review CSV (the reconciliation key is stored separately). Measured attribution on the final-test run: of 46 native_vqa questions with mean token F1 0.073, 41 low-scoring rows break down as 13 abstentions, 4 surface-form artifacts, and 3 grading-equivalence artifacts (17.1% total scoring artifacts; mean 0.209 after stripping), 13 semantically related deviations, and 8 outright errors — the low scores are dominated by "differently worded but content-relevant/correct" and abstention, not outright wrong answers.
 
-自动推荐只根据本次验证样本的 token F1、精确匹配与延迟排序，不能代表临床正确性或普遍最优。真实模型结果应补充医师盲评、图像依赖对照、异常病例覆盖和费用分析。当前没有内置伪造的准确率或“已训练完成”结果。
+Automatic recommendation ranks only by token F1, exact match, and latency on this validation sample; it does not represent clinical correctness or universal optimality. Real model results should be supplemented with physician blind review, image-dependence controls, atypical-case coverage, and cost analysis. There are no built-in fabricated accuracies or "training complete" results.
 
-## 验证与开发
+## Verification and Development
 
 ```sh
 make test
 uv run --project pipeline ruff check --config pipeline/pyproject.toml pipeline/puma pipeline/puma_data pipeline/tests scripts
 ```
 
-Python 测试覆盖图像安全、训练／测试隔离、供应商错误、预算、评分及实验冻结；模拟模型仅用于工程测试。Spring 测试使用真实 HTTP 本地替身验证 Python 调用和 H2 持久化，并用路由漂移测试守着 OpenAPI 契约。Java SDK 测试用本地桩服务覆盖令牌、重试与反序列化；`make smoke` 会让 SDK 真正跑一遍后端（Java 接口 → Python → 本地模型替身）。
+Python tests cover image safety, train/test isolation, vendor errors, budgets, scoring, and experiment freezing; mock models are used only for engineering tests. Spring tests validate Python calls and H2 persistence against a real local HTTP stand-in, and a route-drift test guards the OpenAPI contract. Java SDK tests use a local stub service to cover tokens, retries, and deserialization; `make smoke` takes the SDK through the backend for real (Java API → Python → local model stand-in).
 
-目录与协议：文档入口统一列在上文《仓库结构》表格里（接口约定与 OpenAPI 契约、Java SDK、三份规格、数据审计与盲评协议、证据索引、论文复现脚本、三份设计计划）。
+Directories and protocols: the documentation entry points are all listed in the [Repository Layout](#repository-layout) table above (API contract and OpenAPI spec, Java SDK, three specifications, data audit and blind-review protocol, evidence index, paper reproduction scripts, three design plans).
 
-训练／验证／测试划分是为后续实验准备的数据产物，不意味着已完成模型参数训练。真实 Agent 质量比较需要你配置的多模态 API；本仓库的工程测试结果不能替代这一实验。
+Train/validation/test splits are data artifacts prepared for later experiments; they do not imply that model parameter training is complete. Real agent quality comparison needs the multimodal API you configure; the engineering test results in this repository are no substitute for that experiment.
 
-## 引用
+## Citation
 
 Zhengshuai Yang, Linna Jiang, Changyun Li, Guihu Zhao. *Risk Control Certifies Rates, Not Magnitudes: An Audit of Selective Fetal Biometry.* arXiv:2611.05851 [cs.AI], 2026. <https://arxiv.org/abs/2611.05851>
 
@@ -350,6 +350,6 @@ Zhengshuai Yang, Linna Jiang, Changyun Li, Guihu Zhao. *Risk Control Certifies R
 }
 ```
 
-## 许可
+## License
 
-代码以 [MIT](LICENSE) 许可发布。论文稿件、稿件资源与原始数据集都不在本仓库（见《仓库结构》），它们的使用条件随各自来源与投稿流程，不适用本许可。
+Code is released under the [MIT](LICENSE) license. The manuscript, manuscript assets, and raw datasets are not in this repository (see [Repository Layout](#repository-layout)); their terms follow their respective sources and submission processes and are not covered by this license.
