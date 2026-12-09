@@ -195,7 +195,6 @@ v2 重验的 `tool_observation` 落盘（schema v2）使核对环节首次可解
 论文工作区 `puma_paper/` ↔ 本仓库的一致性审计结论：
 
 - **论文数字都有产物、且能从仓库数据重算**：`puma_paper/analysis/audit_claims.py` exit 0（登记的 35 个值在 main/tmi/journal 三版都出现）；6 个确定性产物从 HEAD 代码 + 冻结数据重算与工作区冻结副本**逐字节一致**：`benchmark_table.json`、`sub50_breakdown.json`、`refreeze/tau_cost.json`、`gate_frontier.json`、`conic_roundtrip.json`、`refreeze/runs/fig_failures.json`（末项仅 CPU 路径一致，见下）。
-- **复现脚本已入库**：`paper/`（见其 `README.md`），是工作区 `puma_paper/analysis/**` 文本类文件与两处出图脚本的逐字节副本（39 文件 `MANIFEST.sha256`；未纳入的见该 README 的排除表）。数据与权重仍不入库（`data/`、`artifacts/` 被 `.gitignore` 覆盖）。
 - **复现脚本不入库**：`paper/` 整体被 `.gitignore` 覆盖，工作区 `Papers/05_puma-paper/` 及其本地副本都只存在于磁盘（本地副本仍是 `analysis/**` 文本类文件与两处出图脚本的逐字节副本，39 文件 `MANIFEST.sha256`；未纳入的见该 README 的排除表）。数据与权重同样不入库（`data/`、`artifacts/` 被 `.gitignore` 覆盖）。
 - **协议版本漂移**：论文正文与下表全部 run 记录的是 v1.4 及更早；仓库 HEAD 的 `pipeline/puma/agent.py` 已声明 `puma-v1.5`（`e5f7269`，2026-09-30，重写 prompt：注入加固、答案形态规则、`parse_status`）。用 HEAD 重跑基准**不复现**论文那一批生成。run 记录里没有 commit 字段，`protocol` 是唯一能收窄代码版本的线索（v1.4 → `d7f3fbb..e5f7269^`）。
 
