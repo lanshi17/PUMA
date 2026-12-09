@@ -46,28 +46,10 @@ evidence/independent-verifier/r7_startup_run.sh
 evidence/independent-verifier/probe_backend.json
 evidence/independent-verifier/r6b_probe_code.log
 
-# --- 论文相关（2026-12-09）：只版本化 paper/ 下的文本类脚本与记录 ---
-# 依据 paper/README.md 的纳入规则：生成数据、出图成品、稿件本体与 LaTeX 中间文件不入库。
-# 这些文件由本机复现脚本产生（audit_claims.py、benchmark_table.py、make_figures.py、gen_svg.py 等），
-# 目前没有被跟踪的文件落入以下模式。
-paper/**/*.json
-paper/**/*.jsonl
-paper/**/*.pdf
-paper/**/*.png
-paper/**/*.svg
-paper/**/*.pt
-paper/**/*.log
-paper/**/*.tex
-paper/**/*.docx
-paper/**/*.zip
-paper/**/*.aux
-paper/**/*.bbl
-paper/**/*.blg
-paper/**/*.fls
-paper/**/*.fdb_latexmk
-paper/**/*.out
-paper/**/*.toc
-paper/analysis/writing_review_*/
+# --- 论文相关（2026-12-09）：论文整体不入库 ---
+# paper/ 是论文工作区（Papers/05_puma-paper）的本地副本：脚本、审计记录、稿件与产物
+# 一律留在本地，不进版本库。需要取证时按 paper/README.md 在工作区校验 MANIFEST.sha256。
+paper/
 
 # Added by ggshield
 .cache_ggshield
