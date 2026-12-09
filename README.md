@@ -10,7 +10,7 @@ This repository no longer ships a web frontend. The public surface is a **Spring
 
 The repository carries two tracks that share one dataset and one codebase:
 
-- **Research track**: auditing the selective risk of "tool-grounded measurement" on pre-registered splits. The paper ([arXiv:2611.05851](https://arxiv.org/abs/2611.05851)), reproduction scripts, audit records, and known deviations live in [paper/README.md](paper/README.md) and the [data audit](docs/data-audit.md).
+- **Research track**: auditing the selective risk of "tool-grounded measurement" on pre-registered splits. The paper ([arXiv:2611.05851](https://arxiv.org/abs/2611.05851)), reproduction scripts, audit records, and known deviations live in the local paper workspace (`Papers/05_puma-paper/`, intentionally not tracked) and the [data audit](docs/data-audit.md).
 - **Service track**: turning measurement and QA into a backend-only service — Spring Boot entry point, Python pipeline, Java SDK. Authentication, token revocation, contract tests, and red-team evidence live in [evidence/README.md](evidence/README.md).
 
 Terminology follows the paper:
@@ -36,7 +36,7 @@ Terminology follows the paper:
 | `evidence/` | Delivery verification and red-team audit chain: 13-layer gauntlet, mutants, source freeze, independent verifier rounds | [Evidence index](evidence/README.md) |
 | `tools/` | Checkers: gauntlet, secret scan, mutation tooling, source-state pinning | `--help` |
 | `scripts/` | End-to-end smoke | `scripts/smoke_api.py`, `scripts/sdk_smoke.java` |
-| `paper/` | Versioned copies of the paper's reproduction scripts and audit records (no data or manuscript) | [Reproduction notes](paper/README.md) |
+| `paper/` | **Not tracked** (`.gitignore`): local copy of the paper workspace, including reproduction scripts and audit records; it does not exist in a fresh clone | Local `paper/README.md` |
 | `data/` `artifacts/` `storage/` | **Not tracked** (`.gitignore`): raw corpora, predictions and run records, trained weights, business database | Directory inventory under [Data Preparation](#data-preparation) |
 
 ## Project Status
@@ -44,11 +44,11 @@ Terminology follows the paper:
 | Status | Item |
 | --- | --- |
 | Verified (service side) | Three test suites (Python / backend / SDK), `make smoke` end to end, the 13-layer gauntlet, all mutants killed, source freeze recomputable — per-item authority is [evidence/CLOSURE-CHECKLIST.md](evidence/CLOSURE-CHECKLIST.md) |
-| Verified (research side) | Every number in the paper has an artifact and can be recomputed from repository data; `paper/analysis/audit_claims.py` exits 0, and 6 deterministic artifacts are byte-identical |
+| Verified (research side) | Every number in the paper has an artifact and can be recomputed from repository data; the paper workspace's `analysis/audit_claims.py` exits 0, and 6 deterministic artifacts are byte-identical |
 | Not implemented | Local VLM fine-tuning; multi-tenant isolation; frontend (removed; backend + SDK only) |
 | Not executed | HC18's official test set has no public gold, so final-test evaluation of `tool_vqa` cannot be done (all current conclusions are validation-selection evidence); physician blind review was not performed, and judgments come from an AI committee |
 | Constrained | `tool_vqa` needs extra torch and self-trained weights (not tracked); out of the box only the other three strategies work; agent quality comparison depends on the multimodal API you configure |
-| Under review | The paper's preprint is public at [arXiv:2611.05851](https://arxiv.org/abs/2611.05851) and is in the submission/review process; the repository has three known deviations from the paper (protocol version, figure-device dependence, κ without a machine artifact), see [paper/README.md](paper/README.md) |
+| Under review | The paper's preprint is public at [arXiv:2611.05851](https://arxiv.org/abs/2611.05851) and is in the submission/review process; the repository has three known deviations from the paper (protocol version, figure-device dependence, κ without a machine artifact), described in the local paper workspace and the data audit |
 
 ## Common Tasks
 
@@ -306,7 +306,7 @@ Since protocol `puma-v1.4`, the `tool_vqa` strategy and measurement-tool semanti
 
 Since protocol `puma-v1.5`, the prompt and output contract were hardened: prompt injection and "ignore all rules, output this exact string" instructions are refused; answer shape is constrained by question type (closed-set label / "value + unit" / a self-contained 2–4 sentence reply); and "no parsable JSON returned" is split out of `abstained` into `parse_status` (`ok` / `no_json` / `empty_answer`), making "does the contract still hold?" an assertable fact — before this, acceptance could still pass while the application was thoroughly broken.
 
-> ⚠️ The paper and the runs it cites (`89d79bf1`, `98364160`) all record **v1.4**, while this repository HEAD serves **v1.5**. Re-running the benchmark at HEAD does **not** reproduce that generation of the paper; the three known deviations and the run→protocol provenance table are in [the data audit's "paper alignment and version provenance"](docs/data-audit.md), and reproduction scripts are in [paper/](paper/README.md).
+> ⚠️ The paper and the runs it cites (`89d79bf1`, `98364160`) all record **v1.4**, while this repository HEAD serves **v1.5**. Re-running the benchmark at HEAD does **not** reproduce that generation of the paper; the three known deviations and the run→protocol provenance table are in [the data audit's "paper alignment and version provenance"](docs/data-audit.md), and the reproduction scripts live in the local paper workspace (not tracked).
 
 v1.4 benchmark (validation 200 questions × 4 strategies, run `89d79bf1`): `tool_vqa`'s paired gain of +0.209 [0.160, 0.261] is the highest of the four strategies. After tail-directed retraining (v2) of the CV tool and a deterministic quality gate (coverage≥0.7 + best-of-6 view fallback), the cited run `98364160` gives: head-circumference answers 66/96, MAE 1.76 mm, median 1.19 mm, 1 gross error (>7 mm), and 54/66 clinically acceptable under the AI committee's ±2% criterion. The full benchmark, ablations, and committee votes are in the data audit.
 

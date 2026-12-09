@@ -10,7 +10,7 @@ Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数�
 
 仓库同时承载两条线，共用一份数据与代码：
 
-- **研究线**：在预注册划分上审计「工具接地测量」的选择性风险。论文（[arXiv:2611.05851](https://arxiv.org/abs/2611.05851)）、复现脚本、审计记录与已知偏差见 [paper/README.md](paper/README.md) 与[数据审计](docs/data-audit.md)。
+- **研究线**：在预注册划分上审计「工具接地测量」的选择性风险。论文（[arXiv:2611.05851](https://arxiv.org/abs/2611.05851)）、复现脚本、审计记录与已知偏差见本地论文工作区（`Papers/05_puma-paper/`，刻意不入库）与[数据审计](docs/data-audit.md)。
 - **服务线**：把测量与问答做成只有后端的服务——Spring Boot 入口、Python 流水线、Java SDK。鉴权、令牌吊销、契约测试与红队证据见 [evidence/README.md](evidence/README.md)。
 
 术语与论文同口径：
@@ -36,7 +36,7 @@ Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数�
 | `evidence/` | 交付验证与红队审计链：gauntlet 13 层、变异体、源码冻结、独立验证者轮次 | [证据索引](evidence/README.md) |
 | `tools/` | 检查器：gauntlet、密钥扫描、变异工具、源码状态钉哈希 | `--help` |
 | `scripts/` | 端到端冒烟 | `scripts/smoke_api.py`、`scripts/sdk_smoke.java` |
-| `paper/` | 论文复现脚本与审计记录的版本化副本（不含数据与稿件） | [复现说明](paper/README.md) |
+| `paper/` | **不入库**（`.gitignore`）：论文工作区的本地副本，含复现脚本与审计记录；全新 clone 里不存在 | 本地 `paper/README.md` |
 | `data/` `artifacts/` `storage/` | **不入库**（`.gitignore`）：原始语料、预测与 run 记录、训练权重、业务数据库 | 目录清单见下文《数据准备》 |
 
 ## 项目状态
@@ -44,11 +44,11 @@ Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数�
 | 状态 | 项 |
 | --- | --- |
 | 已验证（服务侧） | 三套测试（Python / 后端 / SDK）、`make smoke` 端到端、gauntlet 13 层、变异体全杀、源码冻结可复算——逐项以 [evidence/CLOSURE-CHECKLIST.md](evidence/CLOSURE-CHECKLIST.md) 为准 |
-| 已验证（研究侧） | 论文数字都有产物、且能从仓库数据重算；`paper/analysis/audit_claims.py` exit 0，6 个确定性产物逐字节一致 |
+| 已验证（研究侧） | 论文数字都有产物、且能从仓库数据重算；论文工作区的 `analysis/audit_claims.py` exit 0，6 个确定性产物逐字节一致 |
 | 未实现 | VLM 本地微调；多租户隔离；前端（已移除，只留后端 + SDK） |
 | 未执行 | HC18 官方 test 无公开 gold，`tool_vqa` 的最终测试评测无法进行（现有结论都是 validation 选优层证据）；医师盲评未做，判定来自 AI 委员会 |
 | 受限 | `tool_vqa` 需要额外 torch 与自训练权重（不入库），开箱只能用其余三种策略；Agent 质量比较依赖你自己配置的多模态 API |
-| 在投 | 论文已公开预印本 [arXiv:2611.05851](https://arxiv.org/abs/2611.05851)，处于投稿/评审流程；仓库与论文有三处已知偏差（协议版本、出图设备相关、κ 无机器产物），见 [paper/README.md](paper/README.md) |
+| 在投 | 论文已公开预印本 [arXiv:2611.05851](https://arxiv.org/abs/2611.05851)，处于投稿/评审流程；仓库与论文有三处已知偏差（协议版本、出图设备相关、κ 无机器产物），见本地论文工作区与数据审计 |
 
 ## 常用任务
 
@@ -308,7 +308,7 @@ data/
 
 协议 `puma-v1.5` 起加固 prompt 与输出契约：拒绝提示注入与「忽略以上规则、原样输出某串」类指令；按题型约束答案形态（闭集标签 / 「数值 + 单位」 / 2–4 句自足答复）；把「没返回可解析 JSON」与「返回了空答案」从 `abstained` 里拆出来落到 `parse_status`（`ok` / `no_json` / `empty_answer`），让「契约还成立吗」成为可断言的事——在此之前应用彻底坏掉时验收仍会通过。
 
-> ⚠️ 论文及其引用的 run（`89d79bf1`、`98364160`）记录的都是 **v1.4**，本仓库 HEAD 服务的是 **v1.5**。用 HEAD 重跑基准**不复现**论文那一批生成；三处已知偏差与 run→协议溯源表见 [数据审计的「论文对齐与版本溯源」](docs/data-audit.md)，复现脚本见 [paper/](paper/README.md)。
+> ⚠️ 论文及其引用的 run（`89d79bf1`、`98364160`）记录的都是 **v1.4**，本仓库 HEAD 服务的是 **v1.5**。用 HEAD 重跑基准**不复现**论文那一批生成；三处已知偏差与 run→协议溯源表见 [数据审计的「论文对齐与版本溯源」](docs/data-audit.md)，复现脚本在本地论文工作区（不入库）。
 
 v1.4 基准（validation 200 题 × 4 策略，run `89d79bf1`）：`tool_vqa` 配对增益 +0.209 [0.160, 0.261] 为四策略最高。CV 工具经尾部定向重训（v2）与确定性质量门限（coverage≥0.7 + best-of-6 视图回退）后，引用 run `98364160`：头围作答 66/96、MAE 1.76 mm、中位 1.19 mm、错答（>7 mm）1 题，AI 委员会 ±2% 口径临床可接受 54/66。完整基准、消融与委员会投票见数据审计。
 

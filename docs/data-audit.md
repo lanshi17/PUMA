@@ -216,7 +216,7 @@ run 溯源表（出自 `data/experiments/runs/*.json`）：
 
 论文表 1 前四行来自 `89d79bf1`（唯一含 direct/rag/staged 的 run），交付行来自 `98364160`；两者都是 v1.4，与正文声明一致。
 
-其余两处已知偏差（同样记在 `paper/README.md`）：
+其余两处已知偏差（同样记在工作区 `Papers/05_puma-paper/README.md`，本地副本 `paper/README.md`）：
 
 1. `refreeze/fig_failures.py` 会重跑分割模型，产物与设备相关——CPU 得 `recovered_hc_mm=51.65`（等于冻结值），CUDA 得 `51.61`；论文印 51.7 / 52 mm，差 0.04 mm 不动结论。
 2. 委员会 `Fleiss κ=0.931`（80 行非数值响应）只存在于 `puma_paper/analysis/PANEL_AUDIT.md` 的正文，没有机器可读产物；`54/66` 与 `18/80` 有产物（`analysis/panel/regpt-v1/*`）。
