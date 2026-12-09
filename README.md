@@ -8,7 +8,7 @@ Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数�
 
 仓库同时承载两条线，共用一份数据与代码：
 
-- **研究线**：在预注册划分上审计「工具接地测量」的选择性风险。论文、复现脚本、审计记录与已知偏差见 [paper/README.md](paper/README.md) 与[数据审计](docs/data-audit.md)。
+- **研究线**：在预注册划分上审计「工具接地测量」的选择性风险。论文（[arXiv:2611.05851](https://arxiv.org/abs/2611.05851)）、复现脚本、审计记录与已知偏差见 [paper/README.md](paper/README.md) 与[数据审计](docs/data-audit.md)。
 - **服务线**：把测量与问答做成只有后端的服务——Spring Boot 入口、Python 流水线、Java SDK。鉴权、令牌吊销、契约测试与红队证据见 [evidence/README.md](evidence/README.md)。
 
 术语与论文同口径：
@@ -46,7 +46,7 @@ Prenatal Ultrasound Multimodal Assistant：用于产前超声视觉问答、数�
 | 未实现 | VLM 本地微调；多租户隔离；前端（已移除，只留后端 + SDK） |
 | 未执行 | HC18 官方 test 无公开 gold，`tool_vqa` 的最终测试评测无法进行（现有结论都是 validation 选优层证据）；医师盲评未做，判定来自 AI 委员会 |
 | 受限 | `tool_vqa` 需要额外 torch 与自训练权重（不入库），开箱只能用其余三种策略；Agent 质量比较依赖你自己配置的多模态 API |
-| 在投 | 论文处于投稿/评审流程；仓库与论文有三处已知偏差（协议版本、出图设备相关、κ 无机器产物），见 [paper/README.md](paper/README.md) |
+| 在投 | 论文已公开预印本 [arXiv:2611.05851](https://arxiv.org/abs/2611.05851)，处于投稿/评审流程；仓库与论文有三处已知偏差（协议版本、出图设备相关、κ 无机器产物），见 [paper/README.md](paper/README.md) |
 
 ## 常用任务
 
@@ -332,6 +332,23 @@ Python 测试覆盖图像安全、训练／测试隔离、供应商错误、预�
 目录与协议：文档入口统一列在上文《仓库结构》表格里（接口约定与 OpenAPI 契约、Java SDK、三份规格、数据审计与盲评协议、证据索引、论文复现脚本、三份设计计划）。
 
 训练／验证／测试划分是为后续实验准备的数据产物，不意味着已完成模型参数训练。真实 Agent 质量比较需要你配置的多模态 API；本仓库的工程测试结果不能替代这一实验。
+
+## 引用
+
+Zhengshuai Yang, Linna Jiang, Changyun Li, Guihu Zhao. *Risk Control Certifies Rates, Not Magnitudes: An Audit of Selective Fetal Biometry.* arXiv:2611.05851 [cs.AI], 2026. <https://arxiv.org/abs/2611.05851>
+
+```bibtex
+@misc{yang2026riskcontrol,
+  title         = {Risk Control Certifies Rates, Not Magnitudes: An Audit of Selective Fetal Biometry},
+  author        = {Yang, Zhengshuai and Jiang, Linna and Li, Changyun and Zhao, Guihu},
+  year          = {2026},
+  eprint        = {2611.05851},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  doi           = {10.48550/arXiv.2611.05851},
+  url           = {https://arxiv.org/abs/2611.05851}
+}
+```
 
 ## 许可
 
